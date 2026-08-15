@@ -1,0 +1,423 @@
+/**
+ * Triết lý “Bản đồ quy hoạch điều hành”: sidebar phân tầng rõ, thao tác layer
+ * trong một đến hai lần nhấp, dùng navy + amber và typography kỹ thuật.
+ */
+import {
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type DragEvent,
+} from "react";
+import type { LucideIcon } from "lucide-react";
+import {
+  ChevronDown,
+  CircleDot,
+  Eye,
+  EyeOff,
+  FileArchive,
+  Focus,
+  Gauge,
+  Layers3,
+  Map as MapIcon,
+  MapPin,
+  Moon,
+  Orbit,
+  Route,
+  Satellite,
+  TrainFront,
+  UploadCloud,
+  X,
+} from "lucide-react";
+import type {
+  BasemapId,
+  LayerGroupId,
+  MapLayerDefinition,
+} from "@/types/webgis";
+
+interface LayerSidebarProps {
+  open: boolean;
+  layers: MapLayerDefinition[];
+  selectedLayerId: string | null;
+  basemap: BasemapId;
+  isUploading: boolean;
+  onClose: () => void;
+  onBasemapChange: (basemap: BasemapId) => void;
+  onSelectLayer: (id: string) => void;
+  onToggleLayer: (id: string) => void;
+  onToggleGroup: (group: LayerGroupId, visible: boolean) => void;
+  onFitLayer: (id: string) => void;
+  onUploadFiles: (files: File[]) => void;
+}
+
+interface GroupMeta {
+  id: LayerGroupId;
+  title: string;
+  subtitle: string;
+  color: string;
+  icon: LucideIcon;
+}
+
+const GROUPS: GroupMeta[] = [
+  {
+    id: "metro",
+    title: "Đường sắt đô thị",
+    subtitle: "Các tuyến Metro",
+    color: "#17844B",
+    icon: TrainFront,
+  },
+  {
+    id: "stations",
+    title: "Nhà ga Metro",
+    subtitle: "Điểm ga & đầu mối",
+    color: "#D39B2C",
+    icon: MapPin,
+  },
+  {
+    id: "tod",
+    title: "Khu vực TOD",
+    subtitle: "Vùng phát triển quanh ga",
+    color: "#E97836",
+    icon: CircleDot,
+  },
+  {
+    id: "ringRoads",
+    title: "Đường Vành đai",
+    subtitle: "Vành đai 1–4",
+    color: "#C46A0A",
+    icon: Orbit,
+  },
+  {
+    id: "expressways",
+    title: "Đường Cao tốc",
+    subtitle: "Hành lang kết nối vùng",
+    color: "#0C7C75",
+    icon: Route,
+  },
+  {
+    id: "uploaded",
+    title: "Dữ liệu tải lên",
+    subtitle: "KML / KMZ của phiên",
+    color: "#4F46A5",
+    icon: FileArchive,
+  },
+];
+
+const BASEMAP_OPTIONS: Array<{
+  id: BasemapId;
+  label: string;
+  icon: LucideIcon;
+}> = [
+  { id: "osm", label: "OSM", icon: MapIcon },
+  { id: "satellite", label: "Vệ tinh", icon: Satellite },
+  { id: "dark", label: "Nền tối", icon: Moon },
+];
+
+function LayerSwatch({ layer }: { layer: MapLayerDefinition }) {
+  if (layer.kind === "point") {
+    return (
+      <span
+        className="layer-swatch layer-swatch-point"
+        style={{
+          borderColor: layer.style.strokeColor,
+          background: layer.style.fillColor,
+        }}
+      />
+    );
+  }
+
+  if (layer.kind === "polygon") {
+    return (
+      <span
+        className="layer-swatch layer-swatch-polygon"
+        style={{
+          borderColor: layer.style.strokeColor,
+          background: `${layer.style.fillColor}52`,
+        }}
+      />
+    );
+  }
+
+  return (
+    <span
+      className="layer-swatch layer-swatch-line"
+      style={{
+        borderTopColor: layer.style.strokeColor,
+        borderTopStyle: layer.style.dashArray ? "dashed" : "solid",
+        borderTopWidth: Math.max(2, Math.min(layer.style.weight, 5)),
+      }}
+    />
+  );
+}
+
+function LayerGroup({
+  meta,
+  layers,
+  selectedLayerId,
+  onSelectLayer,
+  onToggleLayer,
+  onToggleGroup,
+  onFitLayer,
+}: {
+  meta: GroupMeta;
+  layers: MapLayerDefinition[];
+  selectedLayerId: string | null;
+  onSelectLayer: (id: string) => void;
+  onToggleLayer: (id: string) => void;
+  onToggleGroup: (group: LayerGroupId, visible: boolean) => void;
+  onFitLayer: (id: string) => void;
+}) {
+  const [expanded, setExpanded] = useState(meta.id !== "uploaded");
+  const visibleCount = layers.filter((layer) => layer.visible).length;
+  const allVisible = layers.length > 0 && visibleCount === layers.length;
+  const GroupIcon = meta.icon;
+
+  if (meta.id === "uploaded" && layers.length === 0) return null;
+
+  return (
+    <section className="layer-group" style={{ "--group-color": meta.color } as CSSProperties}>
+      <div className="layer-group-header">
+        <button
+          type="button"
+          className="group-disclosure"
+          onClick={() => setExpanded((current) => !current)}
+          aria-expanded={expanded}
+        >
+          <span className="group-icon"><GroupIcon size={15} strokeWidth={2} /></span>
+          <span className="group-copy">
+            <strong>{meta.title}</strong>
+            <small>{meta.subtitle}</small>
+          </span>
+          <span className="group-count">{visibleCount}/{layers.length}</span>
+          <ChevronDown className={expanded ? "is-open" : ""} size={15} />
+        </button>
+        <button
+          type="button"
+          className="group-visibility"
+          onClick={() => onToggleGroup(meta.id, !allVisible)}
+          aria-label={allVisible ? `Ẩn toàn bộ ${meta.title}` : `Hiện toàn bộ ${meta.title}`}
+          title={allVisible ? "Ẩn toàn bộ" : "Hiện toàn bộ"}
+        >
+          {allVisible ? <Eye size={14} /> : <EyeOff size={14} />}
+        </button>
+      </div>
+
+      {expanded && (
+        <div className="layer-list">
+          {layers.map((layer) => (
+            <div
+              key={layer.id}
+              className={`layer-row ${layer.visible ? "" : "is-hidden"} ${selectedLayerId === layer.id ? "is-selected" : ""}`}
+            >
+              <button
+                type="button"
+                className="layer-main"
+                onClick={() => onSelectLayer(layer.id)}
+                aria-label={`Chọn ${layer.name} để tùy chỉnh`}
+              >
+                <LayerSwatch layer={layer} />
+                <span className="layer-copy">
+                  <strong>{layer.name}</strong>
+                  <small>{layer.tag} · chỉnh hiển thị</small>
+                </span>
+              </button>
+              <button
+                type="button"
+                className="layer-action"
+                onClick={() => onFitLayer(layer.id)}
+                aria-label={`Phóng đến ${layer.name}`}
+                title="Phóng đến lớp"
+              >
+                <Focus size={13} />
+              </button>
+              <button
+                type="button"
+                className="layer-action"
+                onClick={() => onToggleLayer(layer.id)}
+                aria-label={layer.visible ? `Ẩn ${layer.name}` : `Hiện ${layer.name}`}
+                title={layer.visible ? "Ẩn lớp" : "Hiện lớp"}
+              >
+                {layer.visible ? <Eye size={14} /> : <EyeOff size={14} />}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default function LayerSidebar({
+  open,
+  layers,
+  selectedLayerId,
+  basemap,
+  isUploading,
+  onClose,
+  onBasemapChange,
+  onSelectLayer,
+  onToggleLayer,
+  onToggleGroup,
+  onFitLayer,
+  onUploadFiles,
+}: LayerSidebarProps) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const activeLayerCount = layers.filter((layer) => layer.visible).length;
+  const uploadedLayerCount = layers.filter((layer) => layer.source === "uploaded").length;
+  const groupedLayers = useMemo(
+    () =>
+      Object.fromEntries(
+        GROUPS.map((group) => [
+          group.id,
+          layers.filter((layer) => layer.group === group.id),
+        ]),
+      ) as Record<LayerGroupId, MapLayerDefinition[]>,
+    [layers],
+  );
+
+  const acceptFiles = (files: FileList | File[]) => {
+    const validFiles = Array.from(files).filter((file) =>
+      /\.(kml|kmz)$/i.test(file.name),
+    );
+    if (validFiles.length) onUploadFiles(validFiles);
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+    acceptFiles(event.dataTransfer.files);
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        className={`sidebar-backdrop ${open ? "is-open" : ""}`}
+        onClick={onClose}
+        aria-label="Đóng danh mục lớp"
+      />
+      <aside className={`layer-sidebar ${open ? "is-open" : ""}`} aria-label="Danh mục lớp bản đồ">
+        <div className="sidebar-mobile-head">
+          <div>
+            <span>Dữ liệu không gian</span>
+            <strong>Danh mục lớp</strong>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Đóng sidebar"><X size={18} /></button>
+        </div>
+
+        <div className="sidebar-scroll">
+          <section className="overview-card">
+            <div className="overview-kicker"><Layers3 size={13} /> Tình trạng hệ thống</div>
+            <div className="overview-stats">
+              <div>
+                <strong>{activeLayerCount}</strong>
+                <span>Lớp đang hiển thị</span>
+              </div>
+              <div>
+                <strong>{uploadedLayerCount}</strong>
+                <span>Lớp người dùng</span>
+              </div>
+              <div>
+                <strong>WGS84</strong>
+                <span>Hệ tọa độ</span>
+              </div>
+            </div>
+          </section>
+
+          <section className="sidebar-block basemap-block">
+            <div className="sidebar-block-title">
+              <span>Nền bản đồ</span>
+              <small>Chọn ngữ cảnh hiển thị</small>
+            </div>
+            <div className="basemap-switcher">
+              {BASEMAP_OPTIONS.map((option) => {
+                const Icon = option.icon;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className={basemap === option.id ? "is-active" : ""}
+                    onClick={() => onBasemapChange(option.id)}
+                    aria-pressed={basemap === option.id}
+                  >
+                    <Icon size={14} />
+                    <span>{option.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="sidebar-block upload-block">
+            <div className="sidebar-block-title">
+              <span>Nhập dữ liệu</span>
+              <small>Xử lý trực tiếp trên trình duyệt</small>
+            </div>
+            <input
+              ref={inputRef}
+              type="file"
+              accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz"
+              multiple
+              hidden
+              onChange={(event) => {
+                if (event.target.files) acceptFiles(event.target.files);
+                event.target.value = "";
+              }}
+            />
+            <div
+              className={`upload-dropzone ${isDragging ? "is-dragging" : ""}`}
+              onDragEnter={(event) => {
+                event.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragOver={(event) => event.preventDefault()}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+            >
+              <div className="upload-visual" aria-hidden="true">
+                <img src="/manus-storage/kml-upload-illustration_1666f3e8.png" alt="" />
+              </div>
+              <div className="upload-copy">
+                <strong>{isUploading ? "Đang phân tích dữ liệu…" : "Nhập tệp KML/KMZ"}</strong>
+                <span>Kéo thả tệp hoặc chọn từ máy tính</span>
+              </div>
+              <button
+                type="button"
+                className="upload-button"
+                disabled={isUploading}
+                onClick={() => inputRef.current?.click()}
+              >
+                <UploadCloud size={15} />
+                {isUploading ? "Đang xử lý" : "Chọn tệp"}
+              </button>
+            </div>
+            <p className="upload-note">
+              KML dùng WGS84; Leaflet tự chiếu tọa độ lên bản đồ Web Mercator.
+            </p>
+          </section>
+
+          <div className="layer-catalog-heading">
+            <div><Gauge size={14} /><span>Danh mục chuyên đề</span></div>
+            <small>{layers.length} lớp</small>
+          </div>
+
+          <div className="layer-groups">
+            {GROUPS.map((group) => (
+              <LayerGroup
+                key={group.id}
+                meta={group}
+                layers={groupedLayers[group.id]}
+                selectedLayerId={selectedLayerId}
+                onSelectLayer={onSelectLayer}
+                onToggleLayer={onToggleLayer}
+                onToggleGroup={onToggleGroup}
+                onFitLayer={onFitLayer}
+              />
+            ))}
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}

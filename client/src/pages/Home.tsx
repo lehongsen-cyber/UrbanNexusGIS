@@ -1,25 +1,427 @@
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
-
 /**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Best Practices, Design Guide and Common Pitfalls
+ * Triết lý “Bản đồ quy hoạch điều hành”: map-first SPA, sidebar dữ liệu bên trái,
+ * Style Panel bên phải và status bar kỹ thuật; navy + amber từ nhận diện logo.
  */
+import { useCallback, useMemo, useState } from "react";
+import JSZip from "jszip";
+import { kml as kmlToGeoJson } from "@tmcw/togeojson";
+import type { FeatureCollection, Geometry } from "geojson";
+import {
+  Crosshair,
+  Database,
+  Layers3,
+  LocateFixed,
+  Menu,
+  MousePointer2,
+  PanelLeftClose,
+  Route,
+  Wifi,
+} from "lucide-react";
+import { toast } from "sonner";
+import LayerSidebar from "@/components/webgis/LayerSidebar";
+import MapCanvas from "@/components/webgis/MapCanvas";
+import StylePanel from "@/components/webgis/StylePanel";
+import { DEFAULT_LAYERS } from "@/data/mockLayers";
+import type {
+  BasemapId,
+  FitRequest,
+  LayerGeometryKind,
+  LayerStyle,
+  MapLayerDefinition,
+} from "@/types/webgis";
+
+const UPLOAD_COLORS = ["#4F46A5", "#C24172", "#0F766E", "#B45309", "#2563A8"];
+
+function cloneDefaultLayers(): MapLayerDefinition[] {
+  return DEFAULT_LAYERS.map((layer) => ({
+    ...layer,
+    style: { ...layer.style },
+    initialStyle: { ...layer.initialStyle },
+    geojson: JSON.parse(JSON.stringify(layer.geojson)) as FeatureCollection,
+  }));
+}
+
+function geometryTypes(geometry: Geometry | null): string[] {
+  if (!geometry) return [];
+  if (geometry.type === "GeometryCollection") {
+    return geometry.geometries.flatMap((item) => geometryTypes(item));
+  }
+  return [geometry.type];
+}
+
+function inferGeometryKind(collection: FeatureCollection): LayerGeometryKind {
+  const types = new Set(
+    collection.features.flatMap((feature) => geometryTypes(feature.geometry)),
+  );
+  const hasPoints = types.has("Point") || types.has("MultiPoint");
+  const hasLines = types.has("LineString") || types.has("MultiLineString");
+  const hasPolygons = types.has("Polygon") || types.has("MultiPolygon");
+  const count = [hasPoints, hasLines, hasPolygons].filter(Boolean).length;
+  if (count > 1) return "mixed";
+  if (hasPoints) return "point";
+  if (hasPolygons) return "polygon";
+  return "line";
+}
+
+function uploadedStyle(kind: LayerGeometryKind, index: number): LayerStyle {
+  const color = UPLOAD_COLORS[index % UPLOAD_COLORS.length];
+  return {
+    strokeColor: color,
+    fillColor: color,
+    weight: kind === "point" ? 2.5 : 4,
+    dashArray: "",
+    opacity: 0.95,
+    fillOpacity: kind === "polygon" || kind === "mixed" ? 0.28 : 0.9,
+    radius: 7,
+    shadow: true,
+    glow: false,
+    highlight: false,
+  };
+}
+
+function parseKmlText(text: string): FeatureCollection {
+  const xml = new DOMParser().parseFromString(text, "text/xml");
+  if (xml.querySelector("parsererror")) {
+    throw new Error("Nội dung KML không hợp lệ hoặc bị hỏng.");
+  }
+
+  // KML chuẩn lưu tọa độ theo WGS84 [longitude, latitude]. Leaflet nhận LatLng
+  // và tự chiếu sang EPSG:3857 khi hiển thị, không cần Google Maps hay backend.
+  const collection = kmlToGeoJson(xml) as FeatureCollection;
+  if (!collection.features.length) {
+    throw new Error("Không tìm thấy đối tượng không gian trong tệp KML.");
+  }
+  return collection;
+}
+
+function safeLayerName(value: string): string {
+  return value.replace(/\.(kml|kmz)$/i, "").replaceAll("_", " ").trim();
+}
+
 export default function Home() {
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  const [layers, setLayers] = useState<MapLayerDefinition[]>(cloneDefaultLayers);
+  const [basemap, setBasemap] = useState<BasemapId>("satellite");
+  const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [coordinates, setCoordinates] = useState({ lat: 10.7769, lng: 106.7009 });
+  const [fitRequest, setFitRequest] = useState<FitRequest>(() => ({
+    ids: DEFAULT_LAYERS.map((layer) => layer.id),
+    token: Date.now(),
+  }));
+
+  const selectedLayer = useMemo(
+    () => layers.find((layer) => layer.id === selectedLayerId) ?? null,
+    [layers, selectedLayerId],
+  );
+  const visibleCount = layers.filter((layer) => layer.visible).length;
+  const uploadedCount = layers.filter((layer) => layer.source === "uploaded").length;
+
+  const fitIds = useCallback((ids: string[]) => {
+    setFitRequest({ ids, token: Date.now() });
+  }, []);
+
+  const updateLayerStyle = useCallback(
+    (layerId: string, patch: Partial<LayerStyle>) => {
+      setLayers((current) =>
+        current.map((layer) => {
+          if (layer.id === layerId) {
+            return { ...layer, style: { ...layer.style, ...patch } };
+          }
+          if (patch.highlight) {
+            return { ...layer, style: { ...layer.style, highlight: false } };
+          }
+          return layer;
+        }),
+      );
+    },
+    [],
+  );
+
+  const toggleLayer = useCallback((layerId: string) => {
+    setLayers((current) =>
+      current.map((layer) =>
+        layer.id === layerId ? { ...layer, visible: !layer.visible } : layer,
+      ),
+    );
+  }, []);
+
+  const toggleGroup = useCallback(
+    (group: MapLayerDefinition["group"], visible: boolean) => {
+      setLayers((current) =>
+        current.map((layer) =>
+          layer.group === group ? { ...layer, visible } : layer,
+        ),
+      );
+    },
+    [],
+  );
+
+  const createUploadedLayer = useCallback(
+    (
+      geojson: FeatureCollection,
+      name: string,
+      fileName: string,
+      index: number,
+    ): MapLayerDefinition => {
+      const kind = inferGeometryKind(geojson);
+      const style = uploadedStyle(kind, index);
+      return {
+        id: `uploaded-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 7)}`,
+        name,
+        group: "uploaded",
+        kind,
+        tag: fileName.toLowerCase().endsWith(".kmz") ? "KMZ" : "KML",
+        description: `Lớp được đọc trực tiếp từ ${fileName}; dữ liệu chỉ tồn tại trong phiên trình duyệt hiện tại.`,
+        geojson,
+        style: { ...style },
+        initialStyle: { ...style },
+        visible: true,
+        source: "uploaded",
+        fileName,
+      };
+    },
+    [],
+  );
+
+  const uploadFiles = useCallback(
+    async (files: File[]) => {
+      setIsUploading(true);
+      const imported: MapLayerDefinition[] = [];
+      const errors: string[] = [];
+
+      for (const file of files) {
+        try {
+          if (file.name.toLowerCase().endsWith(".kml")) {
+            const geojson = parseKmlText(await file.text());
+            imported.push(
+              createUploadedLayer(
+                geojson,
+                safeLayerName(file.name),
+                file.name,
+                imported.length,
+              ),
+            );
+          } else if (file.name.toLowerCase().endsWith(".kmz")) {
+            // KMZ là ZIP: JSZip giải nén client-side, từng KML được chuyển GeoJSON.
+            const archive = await JSZip.loadAsync(file);
+            const entries = Object.values(archive.files).filter(
+              (entry) => !entry.dir && entry.name.toLowerCase().endsWith(".kml"),
+            );
+            if (!entries.length) throw new Error("KMZ không chứa tệp KML.");
+
+            entries.sort((a, b) => {
+              const aMain = /(^|\/)doc\.kml$/i.test(a.name) ? -1 : 0;
+              const bMain = /(^|\/)doc\.kml$/i.test(b.name) ? -1 : 0;
+              return aMain - bMain;
+            });
+
+            for (const entry of entries) {
+              const geojson = parseKmlText(await entry.async("text"));
+              const entryBase = safeLayerName(
+                entry.name.split("/").pop() || entry.name,
+              );
+              const layerName =
+                entries.length === 1
+                  ? safeLayerName(file.name)
+                  : `${safeLayerName(file.name)} · ${entryBase}`;
+              imported.push(
+                createUploadedLayer(
+                  geojson,
+                  layerName,
+                  file.name,
+                  imported.length,
+                ),
+              );
+            }
+          } else {
+            throw new Error("Chỉ hỗ trợ định dạng .kml và .kmz.");
+          }
+        } catch (error) {
+          errors.push(
+            `${file.name}: ${error instanceof Error ? error.message : "Không thể đọc tệp."}`,
+          );
+        }
+      }
+
+      if (imported.length) {
+        setLayers((current) => [...current, ...imported]);
+        setSelectedLayerId(imported[imported.length - 1].id);
+        fitIds(imported.map((layer) => layer.id));
+        toast.success(`Đã thêm ${imported.length} lớp dữ liệu`, {
+          description: "Bản đồ đã tự động phóng đến phạm vi tệp vừa tải lên.",
+        });
+      }
+
+      if (errors.length) {
+        toast.error("Một số tệp không thể xử lý", {
+          description: errors.join(" · "),
+          duration: 7000,
+        });
+      }
+      setIsUploading(false);
+    },
+    [createUploadedLayer, fitIds],
+  );
+
+  const resetSelectedStyle = () => {
+    if (!selectedLayer) return;
+    setLayers((current) =>
+      current.map((layer) =>
+        layer.id === selectedLayer.id
+          ? { ...layer, style: { ...layer.initialStyle } }
+          : layer,
+      ),
+    );
+    toast.success("Đã khôi phục kiểu hiển thị ban đầu");
+  };
+
+  const deleteSelectedLayer = () => {
+    if (!selectedLayer || selectedLayer.source !== "uploaded") return;
+    setLayers((current) =>
+      current.filter((layer) => layer.id !== selectedLayer.id),
+    );
+    setSelectedLayerId(null);
+    toast.success("Đã xóa lớp tải lên khỏi phiên làm việc");
+  };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
+    <div className="gis-app-shell">
+      <header className="app-header">
+        <button
+          type="button"
+          className="header-menu-button"
+          onClick={() => setSidebarOpen((current) => !current)}
+          aria-label="Mở danh mục lớp"
+        >
+          <Menu size={19} />
+        </button>
+        <div className="brand-lockup">
+          <div className="brand-logo-frame">
+            <img
+              src="/manus-storage/logo_7bc03d6a.jpg"
+              alt="Pháp lý & Phát triển Dự án Group"
+            />
+          </div>
+          <span className="brand-divider" />
+          <div className="brand-copy">
+            <strong>Hệ thống Bản đồ Hạ tầng & Phát triển Dự án</strong>
+            <span>Hạ tầng giao thông · TOD · Phân tích không gian TP.HCM</span>
+          </div>
+        </div>
+        <div className="header-actions">
+          <div className="session-chip">
+            <span className="live-pulse" />
+            <div>
+              <small>Phiên bản đồ</small>
+              <strong>{visibleCount} lớp hoạt động</strong>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="header-fit-button"
+            onClick={() =>
+              fitIds(layers.filter((layer) => layer.visible).map((layer) => layer.id))
+            }
+          >
+            <LocateFixed size={16} />
+            <span>Toàn cảnh</span>
+          </button>
+        </div>
+      </header>
+
+      <main className="app-workspace">
+        <LayerSidebar
+          open={sidebarOpen}
+          layers={layers}
+          selectedLayerId={selectedLayerId}
+          basemap={basemap}
+          isUploading={isUploading}
+          onClose={() => setSidebarOpen(false)}
+          onBasemapChange={setBasemap}
+          onSelectLayer={(id) => {
+            setSelectedLayerId(id);
+            setLayers((current) =>
+              current.map((layer) =>
+                layer.id === id && !layer.visible
+                  ? { ...layer, visible: true }
+                  : layer,
+              ),
+            );
+          }}
+          onToggleLayer={toggleLayer}
+          onToggleGroup={toggleGroup}
+          onFitLayer={(id) => fitIds([id])}
+          onUploadFiles={uploadFiles}
+        />
+
+        <section className="map-workspace" aria-label="Không gian bản đồ">
+          <MapCanvas
+            layers={layers}
+            basemap={basemap}
+            selectedLayerId={selectedLayerId}
+            fitRequest={fitRequest}
+            onSelectLayer={setSelectedLayerId}
+            onCoordinatesChange={setCoordinates}
+          />
+
+          <div className="map-top-tools">
+            <button
+              type="button"
+              className="map-sidebar-toggle"
+              onClick={() => setSidebarOpen((current) => !current)}
+            >
+              {sidebarOpen ? <PanelLeftClose size={16} /> : <Layers3 size={16} />}
+              <span>{sidebarOpen ? "Thu gọn lớp" : "Danh mục lớp"}</span>
+            </button>
+            <div className="coordinate-readout">
+              <Crosshair size={14} />
+              <div>
+                <strong>{coordinates.lat.toFixed(5)}°N</strong>
+                <span>{coordinates.lng.toFixed(5)}°E</span>
+              </div>
+            </div>
+          </div>
+
+          {!selectedLayer && (
+            <div className="map-help-chip">
+              <MousePointer2 size={14} />
+              <span>Chọn một lớp trên bản đồ hoặc danh mục để chỉnh hiển thị</span>
+            </div>
+          )}
+
+          <StylePanel
+            layer={selectedLayer}
+            onClose={() => setSelectedLayerId(null)}
+            onStyleChange={(patch) => {
+              if (selectedLayer) updateLayerStyle(selectedLayer.id, patch);
+            }}
+            onReset={resetSelectedStyle}
+            onFit={() => selectedLayer && fitIds([selectedLayer.id])}
+            onDelete={deleteSelectedLayer}
+          />
+        </section>
       </main>
+
+      <footer className="status-bar">
+        <div className="status-primary">
+          <Wifi size={12} /><span>Nền tảng Leaflet</span><strong>SẴN SÀNG</strong>
+        </div>
+        <i />
+        <div>
+          <Database size={12} /><span>Lớp</span><strong>{visibleCount}/{layers.length}</strong>
+        </div>
+        <i />
+        <div>
+          <Route size={12} /><span>Nền bản đồ</span><strong>{basemap === "satellite" ? "VỆ TINH" : basemap === "dark" ? "NỀN TỐI" : "OSM"}</strong>
+        </div>
+        <i />
+        <div className="status-upload">
+          <span>Dữ liệu tải lên</span><strong>{uploadedCount}</strong>
+        </div>
+        <div className="status-spacer" />
+        <div><span>CRS</span><strong>EPSG:4326 → 3857</strong></div>
+      </footer>
     </div>
   );
 }
