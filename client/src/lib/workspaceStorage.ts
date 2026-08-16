@@ -9,7 +9,9 @@ import type {
   MapLayerDefinition,
 } from "@/types/webgis";
 
-const STORAGE_KEY = "hcmc-infrastructure-map:workspace:v1";
+// v2 thay geometry Metro mock bằng dữ liệu từ METROTP.HCM.kmz. Dùng khóa mới để
+// LocalStorage cũ không vô tình khôi phục các tuyến sai vị trí.
+const STORAGE_KEY = "hcmc-infrastructure-map:workspace:v2";
 
 interface SavedLayerState {
   id: string;
@@ -18,7 +20,7 @@ interface SavedLayerState {
 }
 
 interface SavedWorkspace {
-  version: 1;
+  version: 2;
   savedAt: string;
   basemap: BasemapId;
   layerStates: SavedLayerState[];
@@ -71,7 +73,7 @@ export function loadWorkspace(): HydratedWorkspace {
     if (!raw) return fallback;
 
     const saved = JSON.parse(raw) as Partial<SavedWorkspace>;
-    if (saved.version !== 1 || !Array.isArray(saved.layerStates)) return fallback;
+    if (saved.version !== 2 || !Array.isArray(saved.layerStates)) return fallback;
 
     const stateById = new Map(saved.layerStates.map((item) => [item.id, item]));
     const defaults = createDefaultLayers().map((layer) => {
@@ -108,7 +110,7 @@ export function saveWorkspace(
   basemap: BasemapId,
 ): number {
   const payload: SavedWorkspace = {
-    version: 1,
+    version: 2,
     savedAt: new Date().toISOString(),
     basemap,
     layerStates: layers

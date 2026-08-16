@@ -41,6 +41,12 @@ const BASEMAPS: Record<
   },
 };
 
+// Bao phủ lãnh thổ Việt Nam (đất liền và vùng lân cận) cho chế độ Toàn Việt Nam.
+const VIETNAM_BOUNDS: L.LatLngBoundsExpression = [
+  [8.18, 102.14],
+  [23.42, 109.62],
+];
+
 interface MapCanvasProps {
   layers: MapLayerDefinition[];
   basemap: BasemapId;
@@ -320,11 +326,11 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     if (!containerRef.current || mapRef.current) return;
 
     const map = L.map(containerRef.current, {
-      center: [10.7769, 106.7009],
-      zoom: 11,
+      center: [15.9, 105.8],
+      zoom: 5,
       zoomControl: false,
       preferCanvas: false,
-      minZoom: 8,
+      minZoom: 4,
       maxZoom: 20,
     });
 
@@ -350,6 +356,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     baseLayer.once("load", () => setReady(true));
     baseLayerRef.current = baseLayer;
     baseMapIdRef.current = basemap;
+    map.fitBounds(VIETNAM_BOUNDS, { padding: [18, 18], maxZoom: 6 });
 
     map.on("mousemove", (event) => {
       coordinateRef.current({ lat: event.latlng.lat, lng: event.latlng.lng });
@@ -501,7 +508,18 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !fitRequest?.ids.length) return;
+    if (!map || !fitRequest) return;
+
+    if (fitRequest.preset === "vietnam") {
+      map.flyToBounds(VIETNAM_BOUNDS, {
+        padding: [18, 18],
+        maxZoom: 6,
+        duration: 0.7,
+      });
+      return;
+    }
+
+    if (!fitRequest.ids.length) return;
 
     const bounds = L.latLngBounds([]);
     fitRequest.ids.forEach((id) => {
@@ -523,7 +541,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
 
   return (
     <div className="map-canvas-shell">
-      <div ref={containerRef} id="map" aria-label="Bản đồ hạ tầng TP.HCM" />
+      <div ref={containerRef} id="map" aria-label="Bản đồ hạ tầng Việt Nam" />
       <div className={`map-loading-state ${ready ? "is-ready" : ""}`}>
         <img
           src="/manus-storage/map-loading-illustration_13100aaa.png"
@@ -531,7 +549,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
         />
         <div>
           <strong>Đang dựng không gian bản đồ</strong>
-          <span>Nạp nền bản đồ và các lớp hạ tầng…</span>
+          <span>Nạp nền bản đồ và các lớp hạ tầng Việt Nam…</span>
         </div>
       </div>
     </div>

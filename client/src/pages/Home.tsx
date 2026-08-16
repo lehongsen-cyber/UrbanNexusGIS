@@ -111,9 +111,11 @@ export default function Home() {
   const [layers, setLayers] = useState<MapLayerDefinition[]>(initialWorkspace.layers);
   const [basemap, setBasemap] = useState<BasemapId>(initialWorkspace.basemap);
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => typeof window === "undefined" || window.innerWidth > 860,
+  );
   const [isUploading, setIsUploading] = useState(false);
-  const [coordinates, setCoordinates] = useState({ lat: 10.7769, lng: 106.7009 });
+  const [coordinates, setCoordinates] = useState({ lat: 15.9031, lng: 105.8067 });
   const [measurementMode, setMeasurementMode] = useState<MeasurementMode>(null);
   const [measurement, setMeasurement] = useState<MeasurementSummary | null>(null);
   const [clearMeasurementToken, setClearMeasurementToken] = useState(0);
@@ -123,8 +125,9 @@ export default function Home() {
   const [exportingFormat, setExportingFormat] = useState<ExportFormat | null>(null);
   const mapCanvasRef = useRef<MapCanvasHandle | null>(null);
   const [fitRequest, setFitRequest] = useState<FitRequest>(() => ({
-    ids: DEFAULT_LAYERS.map((layer) => layer.id),
+    ids: [],
     token: Date.now(),
+    preset: "vietnam",
   }));
 
   const selectedLayer = useMemo(
@@ -157,6 +160,10 @@ export default function Home() {
 
   const fitIds = useCallback((ids: string[]) => {
     setFitRequest({ ids, token: Date.now() });
+  }, []);
+
+  const fitVietnam = useCallback(() => {
+    setFitRequest({ ids: [], token: Date.now(), preset: "vietnam" });
   }, []);
 
   const updateLayerStyle = useCallback(
@@ -331,6 +338,7 @@ export default function Home() {
     setSelectedLayerId(null);
     setMeasurementMode(null);
     setClearMeasurementToken((token) => token + 1);
+    fitVietnam();
     toast.success("Đã đặt lại phiên bản đồ về mặc định");
   };
 
@@ -378,9 +386,10 @@ export default function Home() {
           type="button"
           className="header-menu-button"
           onClick={() => setSidebarOpen((current) => !current)}
-          aria-label="Mở danh mục lớp"
+          aria-label={sidebarOpen ? "Thu gọn danh mục lớp" : "Mở danh mục lớp"}
+          title={sidebarOpen ? "Thu gọn sidebar" : "Mở sidebar"}
         >
-          <Menu size={19} />
+          {sidebarOpen ? <PanelLeftClose size={19} /> : <Menu size={19} />}
         </button>
         <div className="brand-lockup">
           <div className="brand-logo-frame">
@@ -392,7 +401,7 @@ export default function Home() {
           <span className="brand-divider" />
           <div className="brand-copy">
             <strong>Hệ thống Bản đồ Hạ tầng & Phát triển Dự án</strong>
-            <span>Hạ tầng giao thông · TOD · Phân tích không gian TP.HCM</span>
+            <span>Hạ tầng giao thông · TOD · Phân tích không gian Việt Nam</span>
           </div>
         </div>
         <div className="header-actions">
@@ -406,12 +415,10 @@ export default function Home() {
           <button
             type="button"
             className="header-fit-button"
-            onClick={() =>
-              fitIds(layers.filter((layer) => layer.visible).map((layer) => layer.id))
-            }
+            onClick={fitVietnam}
           >
             <LocateFixed size={16} />
-            <span>Toàn cảnh</span>
+            <span>Toàn Việt Nam</span>
           </button>
         </div>
       </header>

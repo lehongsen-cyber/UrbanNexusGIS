@@ -58,4 +58,5 @@ export interface MapLayerDefinition {
 export interface FitRequest {
   ids: string[];
   token: number;
+  preset?: "vietnam";
 }

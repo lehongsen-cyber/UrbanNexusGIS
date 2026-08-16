@@ -15,6 +15,7 @@ import type {
   LayerStyle,
   MapLayerDefinition,
 } from "@/types/webgis";
+import { HCMC_METRO_SOURCE } from "@/data/hcmcMetroSource";
 
 type Coordinate = [number, number];
 type Station = [name: string, longitude: number, latitude: number];
@@ -111,196 +112,68 @@ function createLayer(input: {
   };
 }
 
-const metroLayers: MapLayerDefinition[] = [
-  createLayer({
-    id: "metro-line-1",
-    name: "Metro số 1 — Bến Thành · Suối Tiên",
-    group: "metro",
-    kind: "line",
-    tag: "M1",
-    description: "Tuyến metro trục Đông kết nối trung tâm với khu vực Suối Tiên.",
-    geojson: featureCollection([
-      lineFeature("Metro số 1", [
-        [106.6982, 10.7724],
-        [106.7009, 10.7756],
-        [106.7067, 10.7796],
-        [106.7147, 10.7905],
-        [106.7218, 10.8003],
-        [106.7349, 10.8111],
-        [106.7532, 10.8249],
-        [106.7711, 10.8431],
-        [106.7854, 10.8556],
-        [106.8015, 10.8668],
-      ], { status: "Khai thác / hoàn thiện" }),
-    ]),
-    style: { strokeColor: "#17844B", fillColor: "#17844B", weight: 5 },
-  }),
-  createLayer({
-    id: "metro-line-2",
-    name: "Metro số 2 — Bến Thành · Tham Lương",
-    group: "metro",
-    kind: "line",
-    tag: "M2",
-    description: "Tuyến metro hướng Tây Bắc qua khu vực Cách Mạng Tháng Tám.",
-    geojson: featureCollection([
-      lineFeature("Metro số 2", [
-        [106.6982, 10.7724],
-        [106.6921, 10.7782],
-        [106.6853, 10.7862],
-        [106.6787, 10.7975],
-        [106.6718, 10.8114],
-        [106.6628, 10.8275],
-        [106.6504, 10.8447],
-        [106.6381, 10.8588],
-        [106.6268, 10.8693],
-      ], { status: "Đang chuẩn bị đầu tư" }),
-    ]),
-    style: { strokeColor: "#D83B3E", fillColor: "#D83B3E", weight: 5 },
-  }),
-  createLayer({
-    id: "metro-line-3a",
-    name: "Metro số 3A — Bến Thành · Tân Kiên",
-    group: "metro",
-    kind: "line",
-    tag: "M3A",
-    description: "Tuyến metro hướng Tây Nam kết nối trung tâm và khu Tân Kiên.",
-    geojson: featureCollection([
-      lineFeature("Metro số 3A", [
-        [106.6982, 10.7724],
-        [106.6884, 10.7654],
-        [106.6772, 10.7574],
-        [106.6613, 10.7488],
-        [106.6435, 10.7412],
-        [106.6247, 10.7335],
-        [106.6047, 10.7239],
-        [106.5883, 10.7127],
-      ], { status: "Quy hoạch" }),
-    ]),
-    style: { strokeColor: "#D49A12", fillColor: "#D49A12", weight: 4.5, dashArray: "10 7" },
-  }),
-  createLayer({
-    id: "metro-line-4",
-    name: "Metro số 4 — Thạnh Xuân · Hiệp Phước",
-    group: "metro",
-    kind: "line",
-    tag: "M4",
-    description: "Trục Bắc – Nam dự kiến xuyên qua khu vực trung tâm thành phố.",
-    geojson: featureCollection([
-      lineFeature("Metro số 4", [
-        [106.6663, 10.8996],
-        [106.6744, 10.8731],
-        [106.6822, 10.8478],
-        [106.6894, 10.8192],
-        [106.6961, 10.7904],
-        [106.6982, 10.7724],
-        [106.7087, 10.7399],
-        [106.7221, 10.7064],
-        [106.7354, 10.6762],
-        [106.7464, 10.6456],
-      ], { status: "Quy hoạch" }),
-    ]),
-    style: { strokeColor: "#356CC9", fillColor: "#356CC9", weight: 4.5, dashArray: "10 7" },
-  }),
-  createLayer({
-    id: "metro-line-5",
-    name: "Metro số 5 — Cầu Sài Gòn · Bến xe Cần Giuộc",
-    group: "metro",
-    kind: "line",
-    tag: "M5",
-    description: "Tuyến bán vành đai kết nối Đông Bắc với khu vực phía Tây Nam.",
-    geojson: featureCollection([
-      lineFeature("Metro số 5", [
-        [106.7246, 10.7997],
-        [106.7133, 10.7982],
-        [106.7014, 10.7942],
-        [106.6906, 10.7882],
-        [106.6784, 10.7815],
-        [106.6669, 10.7778],
-        [106.6547, 10.7839],
-        [106.6433, 10.7922],
-        [106.6308, 10.7861],
-        [106.6189, 10.7742],
-      ], { status: "Quy hoạch" }),
-    ]),
-    style: { strokeColor: "#914EC4", fillColor: "#914EC4", weight: 4.5, dashArray: "4 7" },
-  }),
-];
+const METRO_COLORS = [
+  "#17844B", "#D83B3E", "#1F6E8C", "#B66A15",
+  "#356CC9", "#6D4AB0", "#A43E62", "#0C7C75",
+] as const;
 
-const stationLayers: MapLayerDefinition[] = [
-  createLayer({
-    id: "stations-line-1",
-    name: "Nhà ga tuyến Metro số 1",
+/**
+ * Tuyến và ga được trích từ METROTP.HCM.kmz người dùng cung cấp, không còn
+ * dùng coordinate mock. Nguồn gốc WGS84 có trong data-source-notes.md.
+ */
+const metroLayers: MapLayerDefinition[] = HCMC_METRO_SOURCE.routes.map((route, index) => {
+  const color = METRO_COLORS[index % METRO_COLORS.length];
+  return createLayer({
+    id: route.id,
+    name: route.name,
+    group: "metro",
+    kind: "line",
+    tag: route.tag,
+    description: `Hướng tuyến “${route.sourceName}” từ METROTP.HCM.kmz · ${route.status.toLowerCase()} · ${route.sourceVertexCount} đỉnh nguồn.`,
+    geojson: featureCollection([
+      lineFeature(
+        route.name,
+        route.coordinates.map(([longitude, latitude]) => [longitude, latitude] as Coordinate),
+        { status: route.status, source: "METROTP.HCM.kmz" },
+      ),
+    ]),
+    style: {
+      strokeColor: color,
+      fillColor: color,
+      weight: index < 2 ? 5 : 4.25,
+      dashArray: index < 2 ? "" : "10 7",
+    },
+  });
+});
+
+const stationLayers: MapLayerDefinition[] = HCMC_METRO_SOURCE.routes.map((route, index) => {
+  const color = METRO_COLORS[index % METRO_COLORS.length];
+  const stations = HCMC_METRO_SOURCE.stations[route.id] ?? [];
+  return createLayer({
+    id: `${route.id}-stations`,
+    name: `Nhà ga · ${route.name}`,
     group: "stations",
     kind: "point",
-    tag: "GA M1",
-    description: "Các điểm ga minh họa dọc tuyến Metro số 1.",
-    geojson: featureCollection(pointFeatures([
-      ["Ga Bến Thành", 106.6982, 10.7724],
-      ["Ga Nhà hát Thành phố", 106.7033, 10.7769],
-      ["Ga Ba Son", 106.7108, 10.7871],
-      ["Ga Tân Cảng", 106.7193, 10.8015],
-      ["Ga Thảo Điền", 106.7355, 10.8094],
-      ["Ga An Phú", 106.7511, 10.8218],
-      ["Ga Suối Tiên", 106.8015, 10.8668],
-    ])),
+    tag: `GA ${route.tag}`,
+    description: `${stations.length} nhà ga được trích từ METROTP.HCM.kmz theo hướng tuyến ${route.sourceName}.`,
+    geojson: featureCollection(
+      pointFeatures(
+        stations.map(
+          (station) =>
+            [station.name, station.coordinates[0], station.coordinates[1]] as Station,
+        ),
+      ),
+    ),
     style: {
-      strokeColor: "#0E5730",
+      strokeColor: color,
       fillColor: "#FFFFFF",
-      weight: 2.5,
+      weight: 2.3,
       opacity: 1,
       fillOpacity: 1,
-      radius: 6,
+      radius: 5.8,
     },
-  }),
-  createLayer({
-    id: "stations-line-2",
-    name: "Nhà ga tuyến Metro số 2",
-    group: "stations",
-    kind: "point",
-    tag: "GA M2",
-    description: "Các điểm ga minh họa dọc tuyến Metro số 2.",
-    geojson: featureCollection(pointFeatures([
-      ["Ga Bến Thành", 106.6982, 10.7724],
-      ["Ga Tao Đàn", 106.6921, 10.7782],
-      ["Ga Dân Chủ", 106.6819, 10.7932],
-      ["Ga Bảy Hiền", 106.6607, 10.8311],
-      ["Ga Tân Bình", 106.6438, 10.8523],
-      ["Ga Tham Lương", 106.6268, 10.8693],
-    ])),
-    style: {
-      strokeColor: "#8D1F26",
-      fillColor: "#FFFFFF",
-      weight: 2.5,
-      opacity: 1,
-      fillOpacity: 1,
-      radius: 6,
-    },
-  }),
-  createLayer({
-    id: "stations-interchange",
-    name: "Ga trung chuyển trọng điểm",
-    group: "stations",
-    kind: "point",
-    tag: "HUB",
-    description: "Các ga giao cắt và đầu mối vận tải công cộng quan trọng.",
-    geojson: featureCollection(pointFeatures([
-      ["Hub Bến Thành", 106.6982, 10.7724],
-      ["Hub Tân Cảng", 106.7193, 10.8015],
-      ["Hub Thủ Thiêm", 106.7218, 10.7767],
-      ["Hub Bảy Hiền", 106.6607, 10.8311],
-      ["Hub An Phú", 106.7511, 10.8218],
-    ])),
-    style: {
-      strokeColor: "#102A43",
-      fillColor: "#F6D06F",
-      weight: 3,
-      opacity: 1,
-      fillOpacity: 0.96,
-      radius: 8,
-      shadow: true,
-    },
-  }),
-];
+  });
+});
 
 const todLayers: MapLayerDefinition[] = [
   ["tod-ben-thanh", "TOD Bến Thành", [106.6982, 10.7724] as Coordinate, 0.75, "#D88C3A"],

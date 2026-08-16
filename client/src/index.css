@@ -159,7 +159,7 @@
 }
 
 .header-menu-button {
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
   width: 38px;
@@ -347,6 +347,19 @@
   background: var(--surface);
   border-right: 1px solid var(--line);
   box-shadow: 8px 0 26px rgba(22, 46, 64, 0.06);
+  transition: width 230ms var(--ease-out), min-width 230ms var(--ease-out), opacity 180ms var(--ease-out), transform 230ms var(--ease-out), border-color 180ms var(--ease-out);
+}
+
+/* Desktop: thanh điều khiển trên header thu gọn/mở rộng toàn bộ panel trái. */
+@media (min-width: 861px) {
+  .layer-sidebar:not(.is-open) {
+    width: 0;
+    min-width: 0;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-24px);
+    border-right-color: transparent;
+  }
 }
 
 .sidebar-mobile-head {
@@ -2110,6 +2123,15 @@
     opacity: 0;
     transform: translateX(-102%);
     transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
+  }
+
+  .layer-sidebar:not(.is-open) {
+    width: min(90vw, 360px);
+    min-width: 0;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-102%);
+    border-right-color: var(--line);
   }
 
   .layer-sidebar.is-open {
