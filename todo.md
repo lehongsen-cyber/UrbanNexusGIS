@@ -1,5 +1,15 @@
 # Công việc mở rộng Web GIS
 
+## Yêu thích, TOD nâng cao và shape vẽ tay
+
+- [x] Rà soát metadata Metro/TOD để xác định tuyến và ga lân cận từng polygon.
+- [x] Thêm danh sách địa điểm yêu thích, lưu LocalStorage và thao tác phóng nhanh.
+- [x] Mở rộng popup TOD bằng tuyến/ga Metro lân cận dựa trên phân tích hình học.
+- [x] Thêm bộ lọc TOD theo nhóm quy hoạch và ngưỡng quy mô polygon.
+- [x] Tích hợp công cụ vẽ đa giác, đường, hình tròn, hình vuông và hình chữ nhật.
+- [x] Thêm Style Panel cho shape: màu, nét liền/gạch/chấm, độ dày, opacity, shadow/glow/highlight.
+- [x] Lưu và khôi phục shape vẽ tay; kiểm thử mọi luồng, build và checkpoint mới.
+
 ## Popup TOD, lọc Metro và tìm kiếm
 
 - [x] Chuẩn hóa thuộc tính popup cho các polygon TOD và tạo bảng thông tin khi click.
@@ -49,3 +59,6 @@
 - Hiệu ứng SVG: lỗi gắn class trước `addTo(map)` đã được sửa. Kiểm thử Metro số 1 xác nhận shadow, glow và highlight cùng hoạt động; tuyến focus có blur đa lớp, nét 8,2px/opacity 1, các lớp khác bị làm mờ 0,06/1px.
 - Tra cứu mới: bộ lọc “Đề xuất” chuyển đúng từ 2/2 sang 0/2 và tổng tuyến Metro từ 8/8 xuống 6/8. Tìm “Bến Thành” trả về tuyến và ga; chọn Nhà Hát Thành Phố tự phóng đến tọa độ ga với zoom 15.
 - Popup TOD: click Polygon_001 của TOD Bắc Hải mở bảng gồm nhóm quy hoạch, loại đối tượng, tên polygon và nguồn `TL-TT-LTVÀTOD(6).kmz`.
+- Yêu thích/shape: đã lưu vị trí con trỏ vào LocalStorage; hình tròn được tạo bằng hai click, trở thành lớp `SHAPE`, tự mở Style Panel với màu, nét liền/gạch/chấm, opacity và ba hiệu ứng hiện hữu.
+- Khôi phục: tải lại ứng dụng vẫn có danh sách yêu thích và `Shape vẽ tay` với hình tròn đã tạo. Popup `TOD Bắc Hải / Polygon_001` hiển thị 3 tuyến và 4 ga gần nhất, bao gồm khoảng cách xấp xỉ theo km/m.
+- Bộ lọc TOD: ẩn `TOD Bắc Hải` chuyển đúng 1/1 sang 0/1, giảm nhóm quy mô nhỏ từ 3/3 xuống 2/3; bật lại khôi phục toàn bộ. Build production, desktop và mobile đều xác nhận không có lỗi TypeScript hay runtime mới.

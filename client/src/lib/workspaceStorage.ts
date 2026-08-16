@@ -9,9 +9,9 @@ import type {
   MapLayerDefinition,
 } from "@/types/webgis";
 
-// v2 thay geometry Metro mock bằng dữ liệu từ METROTP.HCM.kmz. Dùng khóa mới để
-// LocalStorage cũ không vô tình khôi phục các tuyến sai vị trí.
-const STORAGE_KEY = "hcmc-infrastructure-map:workspace:v2";
+// v3 bổ sung shape do người dùng vẽ. Dùng khóa mới để giữ nguyên geometry Metro
+// chuẩn và không để workspace cũ thiếu trường drawnLayers gây lỗi khôi phục.
+const STORAGE_KEY = "hcmc-infrastructure-map:workspace:v3";
 
 interface SavedLayerState {
   id: string;
@@ -20,11 +20,12 @@ interface SavedLayerState {
 }
 
 interface SavedWorkspace {
-  version: 2;
+  version: 3;
   savedAt: string;
   basemap: BasemapId;
   layerStates: SavedLayerState[];
   uploadedLayers: MapLayerDefinition[];
+  drawnLayers: MapLayerDefinition[];
 }
 
 export interface HydratedWorkspace {
@@ -46,11 +47,11 @@ function isBasemap(value: unknown): value is BasemapId {
   return value === "osm" || value === "satellite" || value === "dark";
 }
 
-function isUploadedLayer(value: unknown): value is MapLayerDefinition {
+function isExternalLayer(value: unknown): value is MapLayerDefinition {
   if (!value || typeof value !== "object") return false;
   const layer = value as Partial<MapLayerDefinition>;
   return Boolean(
-    layer.source === "uploaded" &&
+    (layer.source === "uploaded" || layer.source === "drawn") &&
       typeof layer.id === "string" &&
       typeof layer.name === "string" &&
       layer.geojson &&
@@ -73,7 +74,7 @@ export function loadWorkspace(): HydratedWorkspace {
     if (!raw) return fallback;
 
     const saved = JSON.parse(raw) as Partial<SavedWorkspace>;
-    if (saved.version !== 2 || !Array.isArray(saved.layerStates)) return fallback;
+    if (saved.version !== 3 || !Array.isArray(saved.layerStates)) return fallback;
 
     const stateById = new Map(saved.layerStates.map((item) => [item.id, item]));
     const defaults = createDefaultLayers().map((layer) => {
@@ -86,17 +87,19 @@ export function loadWorkspace(): HydratedWorkspace {
       };
     });
 
-    const uploaded = Array.isArray(saved.uploadedLayers)
-      ? saved.uploadedLayers.filter(isUploadedLayer).map((layer) => ({
+    const restoreExternal = (items: unknown) => Array.isArray(items)
+      ? items.filter(isExternalLayer).map((layer) => ({
           ...layer,
           style: { ...layer.style },
           initialStyle: { ...layer.initialStyle },
           geojson: JSON.parse(JSON.stringify(layer.geojson)),
         }))
       : [];
+    const uploaded = restoreExternal(saved.uploadedLayers);
+    const drawn = restoreExternal(saved.drawnLayers);
 
     return {
-      layers: [...defaults, ...uploaded],
+      layers: [...defaults, ...uploaded, ...drawn],
       basemap: isBasemap(saved.basemap) ? saved.basemap : "satellite",
       restored: true,
     };
@@ -110,13 +113,14 @@ export function saveWorkspace(
   basemap: BasemapId,
 ): number {
   const payload: SavedWorkspace = {
-    version: 2,
+    version: 3,
     savedAt: new Date().toISOString(),
     basemap,
     layerStates: layers
       .filter((layer) => layer.source === "mock")
       .map(({ id, visible, style }) => ({ id, visible, style })),
     uploadedLayers: layers.filter((layer) => layer.source === "uploaded"),
+    drawnLayers: layers.filter((layer) => layer.source === "drawn"),
   };
 
   const serialized = JSON.stringify(payload);

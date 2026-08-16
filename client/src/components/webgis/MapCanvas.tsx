@@ -11,9 +11,11 @@ import {
 } from "react";
 import L, { type PathOptions } from "leaflet";
 import { toJpeg, toPng } from "html-to-image";
-import type { GeoJsonObject } from "geojson";
+import type { FeatureCollection, GeoJsonObject } from "geojson";
 import type {
   BasemapId,
+  DrawingCompletion,
+  DrawingMode,
   FitRequest,
   MapLayerDefinition,
   MapRegionPreset,
@@ -62,9 +64,13 @@ interface MapCanvasProps {
   fitRequest: FitRequest | null;
   measurementMode: MeasurementMode;
   clearMeasurementToken: number;
+  drawingMode: DrawingMode | null;
+  clearDrawingToken: number;
+  finishDrawingToken: number;
   onSelectLayer: (layerId: string | null) => void;
   onCoordinatesChange: (coordinates: { lat: number; lng: number }) => void;
   onMeasurementChange: (summary: MeasurementSummary | null) => void;
+  onDrawingComplete: (drawing: DrawingCompletion) => void;
 }
 
 export interface MapCanvasHandle {
@@ -127,6 +133,66 @@ function areaSummary(points: L.LatLng[]): MeasurementSummary | null {
   };
 }
 
+function closedCoordinates(points: L.LatLng[]): [number, number][] {
+  const coordinates = points.map((point) => [point.lng, point.lat] as [number, number]);
+  if (coordinates.length) coordinates.push([...coordinates[0]] as [number, number]);
+  return coordinates;
+}
+
+function rectangleCoordinates(start: L.LatLng, end: L.LatLng, square: boolean): [number, number][] {
+  const latDirection = end.lat >= start.lat ? 1 : -1;
+  const lngDirection = end.lng >= start.lng ? 1 : -1;
+  const latDelta = Math.abs(end.lat - start.lat);
+  const lngDelta = square
+    ? latDelta / Math.max(Math.cos((start.lat * Math.PI) / 180), 0.24)
+    : Math.abs(end.lng - start.lng);
+  const opposite = L.latLng(start.lat + latDirection * latDelta, start.lng + lngDirection * lngDelta);
+  return closedCoordinates([start, L.latLng(start.lat, opposite.lng), opposite, L.latLng(opposite.lat, start.lng)]);
+}
+
+function circleCoordinates(center: L.LatLng, edge: L.LatLng): [number, number][] {
+  const radius = center.distanceTo(edge);
+  const earthRadius = 6_378_137;
+  const radians = Math.PI / 180;
+  const centerLat = center.lat * radians;
+  const centerLng = center.lng * radians;
+  const angularDistance = radius / earthRadius;
+  const points: [number, number][] = [];
+  for (let index = 0; index <= 48; index += 1) {
+    const bearing = (index / 48) * Math.PI * 2;
+    const latitude = Math.asin(Math.sin(centerLat) * Math.cos(angularDistance) + Math.cos(centerLat) * Math.sin(angularDistance) * Math.cos(bearing));
+    const longitude = centerLng + Math.atan2(Math.sin(bearing) * Math.sin(angularDistance) * Math.cos(centerLat), Math.cos(angularDistance) - Math.sin(centerLat) * Math.sin(latitude));
+    points.push([longitude / radians, latitude / radians]);
+  }
+  return points;
+}
+
+function drawingCompletion(mode: DrawingMode, points: L.LatLng[]): DrawingCompletion | null {
+  if (mode === "polyline" && points.length >= 2) {
+    return {
+      geometry: { type: "FeatureCollection", features: [{ type: "Feature", properties: { drawingType: mode }, geometry: { type: "LineString", coordinates: points.map((point) => [point.lng, point.lat]) } }] } as FeatureCollection,
+      kind: "line",
+      label: "Đường vẽ tay",
+    };
+  }
+  if (mode === "polygon" && points.length >= 3) {
+    return {
+      geometry: { type: "FeatureCollection", features: [{ type: "Feature", properties: { drawingType: mode }, geometry: { type: "Polygon", coordinates: [closedCoordinates(points)] } }] } as FeatureCollection,
+      kind: "polygon",
+      label: "Đa giác vẽ tay",
+    };
+  }
+  if (points.length < 2) return null;
+  const [start, end] = points;
+  const coordinates = mode === "circle" ? circleCoordinates(start, end) : rectangleCoordinates(start, end, mode === "square");
+  const labels: Record<Exclude<DrawingMode, "polyline" | "polygon">, string> = { rectangle: "Hình chữ nhật", square: "Hình vuông", circle: "Hình tròn" };
+  return {
+    geometry: { type: "FeatureCollection", features: [{ type: "Feature", properties: { drawingType: mode }, geometry: { type: "Polygon", coordinates: [coordinates] } }] } as FeatureCollection,
+    kind: "polygon",
+    label: labels[mode as Exclude<DrawingMode, "polyline" | "polygon">],
+  };
+}
+
 function escapeHtml(value: unknown): string {
   return String(value ?? "")
     .replaceAll("&", "&amp;")
@@ -136,7 +202,82 @@ function escapeHtml(value: unknown): string {
     .replaceAll("'", "&#039;");
 }
 
+function collectCoordinates(value: unknown, target: Array<[number, number]>): void {
+  if (!Array.isArray(value)) return;
+  if (value.length >= 2 && typeof value[0] === "number" && typeof value[1] === "number") {
+    target.push([value[0], value[1]]);
+    return;
+  }
+  value.forEach((item) => collectCoordinates(item, target));
+}
+
+function geometryCenter(geometry: GeoJsonObject | null | undefined): [number, number] | null {
+  const coordinates: Array<[number, number]> = [];
+  collectCoordinates((geometry as { coordinates?: unknown } | null)?.coordinates, coordinates);
+  if (!coordinates.length) return null;
+  const [longitude, latitude] = coordinates.reduce(
+    ([sumLng, sumLat], [lng, lat]) => [sumLng + lng, sumLat + lat],
+    [0, 0],
+  );
+  return [longitude / coordinates.length, latitude / coordinates.length];
+}
+
+function distanceMeters(a: [number, number], b: [number, number]): number {
+  const radius = 6_371_000;
+  const radians = Math.PI / 180;
+  const dLat = (b[1] - a[1]) * radians;
+  const dLng = (b[0] - a[0]) * radians;
+  const lat1 = a[1] * radians;
+  const lat2 = b[1] * radians;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return radius * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+function nearbyTodContext(
+  todGeometry: GeoJsonObject | null | undefined,
+  layers: MapLayerDefinition[],
+): string {
+  const center = geometryCenter(todGeometry);
+  if (!center) return "";
+
+  const routes = layers
+    .filter((layer) => layer.group === "metro")
+    .flatMap((layer) => {
+      const points: Array<[number, number]> = [];
+      layer.geojson.features.forEach((feature) =>
+        collectCoordinates((feature.geometry as { coordinates?: unknown } | null)?.coordinates, points),
+      );
+      if (!points.length) return [];
+      return [{ name: layer.name, status: String(layer.geojson.features[0]?.properties?.status || "Metro"), meters: Math.min(...points.map((point) => distanceMeters(center, point))) }];
+    })
+    .sort((a, b) => a.meters - b.meters)
+    .slice(0, 3);
+
+  const stations = layers
+    .filter((layer) => layer.group === "stations")
+    .flatMap((layer) => layer.geojson.features.flatMap((feature) => {
+      if (feature.geometry?.type !== "Point") return [];
+      const [longitude, latitude] = feature.geometry.coordinates as [number, number];
+      return [{ name: String(feature.properties?.name || layer.name), route: layer.name.replace(/^Nhà ga · /, ""), meters: distanceMeters(center, [longitude, latitude]) }];
+    }))
+    .sort((a, b) => a.meters - b.meters)
+    .slice(0, 4);
+
+  const distanceLabel = (meters: number) => meters >= 1_000
+    ? `${(meters / 1_000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} km`
+    : `${Math.round(meters)} m`;
+  const routeRows = routes.length
+    ? routes.map((route) => `<li><strong>${escapeHtml(route.name)}</strong><span>${escapeHtml(route.status)} · ${distanceLabel(route.meters)}</span></li>`).join("")
+    : "<li><span>Chưa có dữ liệu tuyến Metro lân cận.</span></li>";
+  const stationRows = stations.length
+    ? stations.map((station) => `<li><strong>${escapeHtml(station.name)}</strong><span>${escapeHtml(station.route)} · ${distanceLabel(station.meters)}</span></li>`).join("")
+    : "<li><span>Chưa có dữ liệu nhà ga lân cận.</span></li>";
+
+  return `<section class="tod-nearby"><div class="tod-nearby-head"><span>HẠ TẦNG LÂN CẬN</span><small>Khoảng cách xấp xỉ</small></div><div class="tod-nearby-column"><strong>Tuyến Metro gần nhất</strong><ul>${routeRows}</ul></div><div class="tod-nearby-column"><strong>Nhà ga gần nhất</strong><ul>${stationRows}</ul></div></section>`;
+}
+
 function getPaneName(layer: MapLayerDefinition): string {
+  if (layer.group === "drawn") return "drawingPane";
   if (layer.kind === "polygon") return "todPane";
   if (layer.kind === "point") return "stationPane";
   return "routePane";
@@ -165,6 +306,8 @@ function getPathOptions(
 function popupHtml(
   layer: MapLayerDefinition,
   properties: Record<string, unknown> | null | undefined,
+  geometry: GeoJsonObject | null | undefined,
+  layers: MapLayerDefinition[],
 ): string {
   const featureName = properties?.name || properties?.Name || properties?.title;
   if (layer.group === "tod") {
@@ -185,6 +328,7 @@ function popupHtml(
         <div class="popup-kicker" style="--popup-accent:${escapeHtml(layer.style.strokeColor)}">THÔNG TIN TOD</div>
         <div class="popup-title">${escapeHtml(featureName || layer.name)}</div>
         <table class="tod-info-table"><tbody>${rows}</tbody></table>
+        ${nearbyTodContext(geometry, layers)}
         <div class="popup-hint">Polygon chi tiết · nhấp layer trong sidebar để tùy chỉnh hiển thị</div>
       </div>`;
   }
@@ -251,29 +395,43 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   fitRequest,
   measurementMode,
   clearMeasurementToken,
+  drawingMode,
+  clearDrawingToken,
+  finishDrawingToken,
   onSelectLayer,
   onCoordinatesChange,
   onMeasurementChange,
+  onDrawingComplete,
 }: MapCanvasProps, forwardedRef) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const baseLayerRef = useRef<L.TileLayer | null>(null);
   const baseMapIdRef = useRef<BasemapId>(basemap);
   const layerRefs = useRef(new Map<string, L.GeoJSON>());
+  const layerSnapshotRef = useRef(layers);
   const selectLayerRef = useRef(onSelectLayer);
   const coordinateRef = useRef(onCoordinatesChange);
   const measurementModeRef = useRef<MeasurementMode>(measurementMode);
   const measurementChangeRef = useRef(onMeasurementChange);
+  const drawingModeRef = useRef<DrawingMode>(drawingMode);
+  const drawingCompleteRef = useRef(onDrawingComplete);
   const measurementGroupRef = useRef<L.FeatureGroup | null>(null);
+  const drawingGroupRef = useRef<L.FeatureGroup | null>(null);
   const measurementPointsRef = useRef<L.LatLng[]>([]);
+  const drawingPointsRef = useRef<L.LatLng[]>([]);
   const previousMeasurementModeRef = useRef<MeasurementMode>(null);
+  const previousDrawingModeRef = useRef<DrawingMode>(null);
   const appendMeasurementPointRef = useRef<(latlng: L.LatLng) => void>(() => undefined);
+  const appendDrawingPointRef = useRef<(latlng: L.LatLng) => void>(() => undefined);
   const [ready, setReady] = useState(false);
 
   selectLayerRef.current = onSelectLayer;
   coordinateRef.current = onCoordinatesChange;
+  layerSnapshotRef.current = layers;
   measurementModeRef.current = measurementMode;
   measurementChangeRef.current = onMeasurementChange;
+  drawingModeRef.current = drawingMode;
+  drawingCompleteRef.current = onDrawingComplete;
 
   const redrawMeasurement = () => {
     const group = measurementGroupRef.current;
@@ -340,6 +498,60 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     redrawMeasurement();
   };
 
+  const redrawDrawing = () => {
+    const group = drawingGroupRef.current;
+    const mode = drawingModeRef.current;
+    if (!group || !mode) return;
+    const points = drawingPointsRef.current;
+    group.clearLayers();
+    const options: L.PathOptions = {
+      pane: "drawingPane",
+      color: "#E8562A",
+      weight: 3,
+      opacity: 1,
+      dashArray: "9 6",
+      fillColor: "#E8562A",
+      fillOpacity: 0.16,
+      interactive: false,
+    };
+    points.forEach((point, index) => {
+      L.circleMarker(point, { pane: "drawingPane", radius: 4.5, color: "#102A43", weight: 2, fillColor: "#F2A900", fillOpacity: 1, interactive: false })
+        .bindTooltip(String(index + 1), { permanent: true, direction: "center", className: "drawing-vertex-label" })
+        .addTo(group);
+    });
+    if (mode === "polyline" && points.length >= 2) L.polyline(points, options).addTo(group);
+    if (mode === "polygon") {
+      if (points.length >= 3) L.polygon(points, options).addTo(group);
+      else if (points.length >= 2) L.polyline(points, options).addTo(group);
+    }
+    if (["rectangle", "square", "circle"].includes(mode) && points.length >= 2) {
+      const preview = drawingCompletion(mode, points);
+      if (preview) L.geoJSON(preview.geometry as GeoJsonObject, { pane: "drawingPane", style: options }).addTo(group);
+    }
+  };
+
+  const finalizeDrawing = () => {
+    const mode = drawingModeRef.current;
+    if (!mode) return;
+    const completed = drawingCompletion(mode, drawingPointsRef.current);
+    if (!completed) return;
+    drawingPointsRef.current = [];
+    drawingGroupRef.current?.clearLayers();
+    drawingCompleteRef.current(completed);
+  };
+
+  appendDrawingPointRef.current = (latlng) => {
+    const mode = drawingModeRef.current;
+    if (!mode) return;
+    const current = drawingPointsRef.current;
+    const next = ["rectangle", "square", "circle"].includes(mode) && current.length >= 1
+      ? [current[0], latlng]
+      : [...current, latlng];
+    drawingPointsRef.current = next;
+    redrawDrawing();
+    if (["rectangle", "square", "circle"].includes(mode) && next.length === 2) finalizeDrawing();
+  };
+
   useImperativeHandle(
     forwardedRef,
     () => ({
@@ -389,8 +601,10 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     map.createPane("routePane").style.zIndex = "430";
     map.createPane("stationPane").style.zIndex = "450";
     map.createPane("measurementPane").style.zIndex = "480";
+    map.createPane("drawingPane").style.zIndex = "490";
 
     measurementGroupRef.current = L.featureGroup().addTo(map);
+    drawingGroupRef.current = L.featureGroup().addTo(map);
 
     L.control.zoom({ position: "bottomright" }).addTo(map);
     L.control.scale({
@@ -413,6 +627,10 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       coordinateRef.current({ lat: event.latlng.lat, lng: event.latlng.lng });
     });
     map.on("click", (event) => {
+      if (drawingModeRef.current) {
+        appendDrawingPointRef.current(event.latlng);
+        return;
+      }
       if (measurementModeRef.current) {
         appendMeasurementPointRef.current(event.latlng);
         return;
@@ -430,6 +648,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       mapRef.current = null;
       layerRefs.current.clear();
       measurementGroupRef.current = null;
+      drawingGroupRef.current = null;
     };
   }, []);
 
@@ -486,6 +705,8 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
               popupHtml(
                 definition,
                 feature.properties as Record<string, unknown> | null | undefined,
+                feature.geometry,
+                layerSnapshotRef.current,
               ),
               { maxWidth: 300, className: "planning-popup" },
             );
@@ -552,7 +773,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
         measurementChangeRef.current(null);
       }
       previousMeasurementModeRef.current = measurementMode;
-    } else {
+    } else if (!drawingModeRef.current) {
       map.doubleClickZoom.enable();
     }
   }, [measurementMode]);
@@ -562,6 +783,32 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     measurementGroupRef.current?.clearLayers();
     measurementChangeRef.current(null);
   }, [clearMeasurementToken]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !containerRef.current) return;
+    containerRef.current.classList.toggle("is-drawing", Boolean(drawingMode));
+    if (drawingMode) {
+      map.doubleClickZoom.disable();
+      if (drawingMode !== previousDrawingModeRef.current) {
+        drawingPointsRef.current = [];
+        drawingGroupRef.current?.clearLayers();
+      }
+      previousDrawingModeRef.current = drawingMode;
+    } else if (!measurementModeRef.current) {
+      map.doubleClickZoom.enable();
+    }
+  }, [drawingMode]);
+
+  useEffect(() => {
+    drawingPointsRef.current = [];
+    drawingGroupRef.current?.clearLayers();
+  }, [clearDrawingToken]);
+
+  useEffect(() => {
+    if (!finishDrawingToken) return;
+    finalizeDrawing();
+  }, [finishDrawingToken]);
 
   useEffect(() => {
     const map = mapRef.current;

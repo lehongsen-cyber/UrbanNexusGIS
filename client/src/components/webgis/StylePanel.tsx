@@ -219,7 +219,7 @@ export default function StylePanel({
           <div className="style-panel-actions">
             <button type="button" onClick={onFit}><Focus size={15} /> Phóng đến lớp</button>
             <button type="button" onClick={onReset}><RotateCcw size={15} /> Đặt lại</button>
-            {layer.source === "uploaded" && (
+            {(layer.source === "uploaded" || layer.source === "drawn") && (
               <button type="button" className="danger" onClick={onDelete}><Trash2 size={15} /> Xóa lớp</button>
             )}
           </div>

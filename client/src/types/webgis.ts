@@ -25,7 +25,8 @@ export type LayerGroupId =
   | "tod"
   | "ringRoads"
   | "expressways"
-  | "uploaded";
+  | "uploaded"
+  | "drawn";
 
 export type LayerGeometryKind = "line" | "point" | "polygon" | "mixed";
 
@@ -53,8 +54,35 @@ export interface MapLayerDefinition {
   style: LayerStyle;
   initialStyle: LayerStyle;
   visible: boolean;
-  source: "mock" | "uploaded";
+  source: "mock" | "uploaded" | "drawn";
   fileName?: string;
+}
+
+export type FavoriteKind = "route" | "station" | "location";
+
+export interface MapFavorite {
+  id: string;
+  name: string;
+  secondary: string;
+  kind: FavoriteKind;
+  layerId?: string;
+  center?: [latitude: number, longitude: number];
+  createdAt: string;
+}
+
+export type TodSizeFilter = "all" | "small" | "medium" | "large";
+
+export type DrawingMode =
+  | "polyline"
+  | "polygon"
+  | "rectangle"
+  | "square"
+  | "circle";
+
+export interface DrawingCompletion {
+  geometry: FeatureCollection;
+  kind: Extract<LayerGeometryKind, "line" | "polygon">;
+  label: string;
 }
 
 export interface FitRequest {

@@ -79,3 +79,6 @@ Mọi tệp CSS, component và page liên quan phải ghi chú ở đầu tệp 
 - Masthead ưu tiên một tiêu đề hệ thống rõ ràng; tên đơn vị, phụ đề, phiên bản và tọa độ là metadata có độ tương phản thấp hơn. Amber chỉ xuất hiện tại đường nhấn, CTA và trạng thái tác động.
 - Catalogue lớp dùng đường chỉ màu dữ liệu theo nhóm, swatch và metadata nhẹ để người dùng quét nhanh theo nhịp nhóm → layer → thao tác.
 - **Phạm vi mặc định vẫn là Toàn Việt Nam** theo yêu cầu trực tiếp của người dùng; TP.HCM, Đồng Nai và Bình Dương được cung cấp dưới dạng preset phóng nhanh thay vì ghi đè lựa chọn này.
+- Các control nổi trên canvas dùng chung vật liệu “operations console”: header navy, thân trắng tương phản có kiểm soát, viền mảnh, điểm kết nối dạng chấm và amber chỉ cho trạng thái active/CTA.
+- Barlow Condensed chỉ dành cho masthead, số liệu và nhãn kỹ thuật; IBM Plex Sans dành cho thao tác, metadata và microcopy nhằm tạo nhịp đọc dịu hơn.
+- Mô-típ “huy hiệu bản đồ + nút kết nối” được lặp lại bằng cặp chấm tín hiệu ở tool header, active group icon và thao tác xuất báo cáo.

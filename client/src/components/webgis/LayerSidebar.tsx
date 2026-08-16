@@ -10,6 +10,7 @@ import {
   type DragEvent,
 } from "react";
 import type { LucideIcon } from "lucide-react";
+import FavoritesPanel from "@/components/webgis/FavoritesPanel";
 import {
   ChevronDown,
   CircleDot,
@@ -23,6 +24,7 @@ import {
   MapPin,
   Moon,
   Orbit,
+  PenTool,
   Route,
   Satellite,
   TrainFront,
@@ -33,7 +35,9 @@ import type {
   BasemapId,
   LayerGroupId,
   MapLayerDefinition,
+  MapFavorite,
   MapRegionPreset,
+  TodSizeFilter,
 } from "@/types/webgis";
 
 interface LayerSidebarProps {
@@ -47,6 +51,12 @@ interface LayerSidebarProps {
   onBasemapChange: (basemap: BasemapId) => void;
   onRegionChange: (region: MapRegionPreset) => void;
   onMetroStatusVisibility: (status: string, visible: boolean) => void;
+  onTodGroupVisibility: (group: string, visible: boolean) => void;
+  onTodSizeVisibility: (size: TodSizeFilter, visible: boolean) => void;
+  favorites: MapFavorite[];
+  onFitFavorite: (favorite: MapFavorite) => void;
+  onRemoveFavorite: (id: string) => void;
+  onSaveCurrentLocation: () => void;
   onSelectLayer: (id: string) => void;
   onToggleLayer: (id: string) => void;
   onToggleGroup: (group: LayerGroupId, visible: boolean) => void;
@@ -105,6 +115,13 @@ const GROUPS: GroupMeta[] = [
     color: "#4F46A5",
     icon: FileArchive,
   },
+  {
+    id: "drawn",
+    title: "Shape vẽ tay",
+    subtitle: "Đối tượng khảo sát",
+    color: "#E8562A",
+    icon: PenTool,
+  },
 ];
 
 const BASEMAP_OPTIONS: Array<{
@@ -134,6 +151,23 @@ const METRO_STATUS_LEGEND = [
 function metroStatus(layer: MapLayerDefinition): string {
   return String(layer.geojson.features[0]?.properties?.status || "Chưa phân loại");
 }
+
+function todGroup(layer: MapLayerDefinition): string {
+  return String(layer.geojson.features[0]?.properties?.zone || layer.name);
+}
+
+function todSize(layer: MapLayerDefinition): Exclude<TodSizeFilter, "all"> {
+  const count = layer.geojson.features.length;
+  if (count >= 100) return "large";
+  if (count >= 10) return "medium";
+  return "small";
+}
+
+const TOD_SIZE_LABELS: Record<Exclude<TodSizeFilter, "all">, string> = {
+  small: "Nhỏ · dưới 10 vùng",
+  medium: "Trung bình · 10–99 vùng",
+  large: "Quy mô lớn · từ 100 vùng",
+};
 
 function LayerSwatch({ layer }: { layer: MapLayerDefinition }) {
   if (layer.kind === "point") {
@@ -194,7 +228,7 @@ function LayerGroup({
   const allVisible = layers.length > 0 && visibleCount === layers.length;
   const GroupIcon = meta.icon;
 
-  if (meta.id === "uploaded" && layers.length === 0) return null;
+  if ((meta.id === "uploaded" || meta.id === "drawn") && layers.length === 0) return null;
 
   return (
     <section className="layer-group" style={{ "--group-color": meta.color } as CSSProperties}>
@@ -280,6 +314,12 @@ export default function LayerSidebar({
   onBasemapChange,
   onRegionChange,
   onMetroStatusVisibility,
+  onTodGroupVisibility,
+  onTodSizeVisibility,
+  favorites,
+  onFitFavorite,
+  onRemoveFavorite,
+  onSaveCurrentLocation,
   onSelectLayer,
   onToggleLayer,
   onToggleGroup,
@@ -316,6 +356,28 @@ export default function LayerSidebar({
         summary.set(status, current);
       });
     return Array.from(summary, ([status, value]) => ({ status, ...value }));
+  }, [layers]);
+  const todGroupFilters = useMemo(() => {
+    const summary = new Map<string, { total: number; visible: number }>();
+    layers.filter((layer) => layer.group === "tod").forEach((layer) => {
+      const group = todGroup(layer);
+      const current = summary.get(group) ?? { total: 0, visible: 0 };
+      current.total += 1;
+      if (layer.visible) current.visible += 1;
+      summary.set(group, current);
+    });
+    return Array.from(summary, ([group, value]) => ({ group, ...value }));
+  }, [layers]);
+  const todSizeFilters = useMemo(() => {
+    const summary = new Map<Exclude<TodSizeFilter, "all">, { total: number; visible: number }>();
+    layers.filter((layer) => layer.group === "tod").forEach((layer) => {
+      const size = todSize(layer);
+      const current = summary.get(size) ?? { total: 0, visible: 0 };
+      current.total += 1;
+      if (layer.visible) current.visible += 1;
+      summary.set(size, current);
+    });
+    return Array.from(summary, ([size, value]) => ({ size, ...value }));
   }, [layers]);
 
   const acceptFiles = (files: FileList | File[]) => {
@@ -441,7 +503,38 @@ export default function LayerSidebar({
                 );
               })}
             </div>
+            <div className="tod-filter" aria-label="Lọc khu vực TOD">
+              <div className="metro-filter-heading">
+                <span>Lọc vùng TOD</span>
+                <small>Nhóm / quy mô</small>
+              </div>
+              <strong className="tod-filter-label">Nhóm quy hoạch</strong>
+              {todGroupFilters.map((item) => {
+                const allVisible = item.visible === item.total;
+                return (
+                  <button key={item.group} type="button" className={allVisible ? "is-active" : ""} onClick={() => onTodGroupVisibility(item.group, !allVisible)} aria-pressed={allVisible}>
+                    <span>{item.group}</span><strong>{item.visible}/{item.total}</strong>{allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                  </button>
+                );
+              })}
+              <strong className="tod-filter-label">Quy mô lớp</strong>
+              {todSizeFilters.map((item) => {
+                const allVisible = item.visible === item.total;
+                return (
+                  <button key={item.size} type="button" className={allVisible ? "is-active" : ""} onClick={() => onTodSizeVisibility(item.size, !allVisible)} aria-pressed={allVisible}>
+                    <span>{TOD_SIZE_LABELS[item.size]}</span><strong>{item.visible}/{item.total}</strong>{allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                  </button>
+                );
+              })}
+            </div>
           </section>
+
+          <FavoritesPanel
+            favorites={favorites}
+            onFit={onFitFavorite}
+            onRemove={onRemoveFavorite}
+            onSaveCurrentLocation={onSaveCurrentLocation}
+          />
 
           <section className="sidebar-block upload-block">
             <div className="sidebar-block-title">

@@ -20,9 +20,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import LayerSidebar from "@/components/webgis/LayerSidebar";
+import FavoritesPanel from "@/components/webgis/FavoritesPanel";
 import ExportMenu from "@/components/webgis/ExportMenu";
 import MapSearch, { type MapSearchEntry } from "@/components/webgis/MapSearch";
 import MapCanvas, { type MapCanvasHandle } from "@/components/webgis/MapCanvas";
+import DrawingToolbar from "@/components/webgis/DrawingToolbar";
 import MeasureToolbar from "@/components/webgis/MeasureToolbar";
 import StylePanel from "@/components/webgis/StylePanel";
 import { DEFAULT_LAYERS } from "@/data/mockLayers";
@@ -32,6 +34,7 @@ import {
   loadWorkspace,
   saveWorkspace,
 } from "@/lib/workspaceStorage";
+import { loadFavorites, saveFavorites } from "@/lib/favoritesStorage";
 import {
   downloadDataUrl,
   downloadPdfReport,
@@ -39,14 +42,18 @@ import {
 } from "@/lib/mapExport";
 import type {
   BasemapId,
+  DrawingCompletion,
+  DrawingMode,
   ExportFormat,
   FitRequest,
   LayerGeometryKind,
   LayerStyle,
   MapRegionPreset,
   MapLayerDefinition,
+  MapFavorite,
   MeasurementMode,
   MeasurementSummary,
+  TodSizeFilter,
 } from "@/types/webgis";
 
 const UPLOAD_COLORS = ["#4F46A5", "#C24172", "#0F766E", "#B45309", "#2563A8"];
@@ -89,6 +96,22 @@ function uploadedStyle(kind: LayerGeometryKind, index: number): LayerStyle {
   };
 }
 
+function drawnStyle(kind: Extract<LayerGeometryKind, "line" | "polygon">): LayerStyle {
+  const color = kind === "polygon" ? "#E8562A" : "#2679C7";
+  return {
+    strokeColor: color,
+    fillColor: color,
+    weight: 3.5,
+    dashArray: "",
+    opacity: 0.98,
+    fillOpacity: kind === "polygon" ? 0.18 : 0,
+    radius: 7,
+    shadow: true,
+    glow: false,
+    highlight: false,
+  };
+}
+
 function parseKmlText(text: string): FeatureCollection {
   const xml = new DOMParser().parseFromString(text, "text/xml");
   if (xml.querySelector("parsererror")) {
@@ -121,10 +144,14 @@ export default function Home() {
   const [measurementMode, setMeasurementMode] = useState<MeasurementMode>(null);
   const [measurement, setMeasurement] = useState<MeasurementSummary | null>(null);
   const [clearMeasurementToken, setClearMeasurementToken] = useState(0);
+  const [drawingMode, setDrawingMode] = useState<DrawingMode | null>(null);
+  const [clearDrawingToken, setClearDrawingToken] = useState(0);
+  const [finishDrawingToken, setFinishDrawingToken] = useState(0);
   const [persistenceStatus, setPersistenceStatus] = useState<
     "saving" | "saved" | "error"
   >("saved");
   const [exportingFormat, setExportingFormat] = useState<ExportFormat | null>(null);
+  const [favorites, setFavorites] = useState<MapFavorite[]>(loadFavorites);
   const mapCanvasRef = useRef<MapCanvasHandle | null>(null);
   const [fitRequest, setFitRequest] = useState<FitRequest>(() => ({
     ids: [],
@@ -189,6 +216,10 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, [layers, basemap]);
 
+  useEffect(() => {
+    saveFavorites(favorites);
+  }, [favorites]);
+
   const fitIds = useCallback((ids: string[]) => {
     setFitRequest({ ids, token: Date.now() });
   }, []);
@@ -212,6 +243,53 @@ export default function Home() {
     } else {
       fitIds([entry.layerId]);
     }
+  }, [fitIds]);
+
+  const toggleSearchFavorite = useCallback((entry: MapSearchEntry) => {
+    setFavorites((current) => {
+      if (current.some((favorite) => favorite.id === entry.id)) {
+        toast.success(`Đã bỏ ${entry.name} khỏi yêu thích`);
+        return current.filter((favorite) => favorite.id !== entry.id);
+      }
+      toast.success(`Đã lưu ${entry.name} vào yêu thích`);
+      return [...current, {
+        id: entry.id,
+        name: entry.name,
+        secondary: entry.secondary,
+        kind: entry.kind,
+        layerId: entry.layerId,
+        center: entry.center,
+        createdAt: new Date().toISOString(),
+      }];
+    });
+  }, []);
+
+  const saveCurrentLocation = useCallback(() => {
+    const center: [number, number] = [coordinates.lat, coordinates.lng];
+    const id = `location-${coordinates.lat.toFixed(5)}-${coordinates.lng.toFixed(5)}`;
+    setFavorites((current) => {
+      if (current.some((favorite) => favorite.id === id)) {
+        toast.message("Vị trí này đã có trong yêu thích");
+        return current;
+      }
+      toast.success("Đã lưu vị trí khảo sát vào yêu thích");
+      return [...current, {
+        id,
+        name: `Vị trí khảo sát ${coordinates.lat.toFixed(4)}°N`,
+        secondary: `${coordinates.lng.toFixed(4)}°E`,
+        kind: "location",
+        center,
+        createdAt: new Date().toISOString(),
+      }];
+    });
+  }, [coordinates]);
+
+  const fitFavorite = useCallback((favorite: MapFavorite) => {
+    if (favorite.center) {
+      setFitRequest({ ids: [], token: Date.now(), center: favorite.center, zoom: favorite.kind === "location" ? 14 : 15 });
+      return;
+    }
+    if (favorite.layerId) fitIds([favorite.layerId]);
   }, [fitIds]);
 
   const updateLayerStyle = useCallback(
@@ -260,6 +338,23 @@ export default function Home() {
     );
   }, []);
 
+  const setTodGroupVisibility = useCallback((group: string, visible: boolean) => {
+    setLayers((current) => current.map((layer) => {
+      if (layer.group !== "tod") return layer;
+      const zone = String(layer.geojson.features[0]?.properties?.zone || layer.name);
+      return zone === group ? { ...layer, visible } : layer;
+    }));
+  }, []);
+
+  const setTodSizeVisibility = useCallback((size: TodSizeFilter, visible: boolean) => {
+    setLayers((current) => current.map((layer) => {
+      if (layer.group !== "tod") return layer;
+      const count = layer.geojson.features.length;
+      const bucket: TodSizeFilter = count >= 100 ? "large" : count >= 10 ? "medium" : "small";
+      return bucket === size ? { ...layer, visible } : layer;
+    }));
+  }, []);
+
   const createUploadedLayer = useCallback(
     (
       geojson: FeatureCollection,
@@ -286,6 +381,33 @@ export default function Home() {
     },
     [],
   );
+
+  const createDrawnLayer = useCallback((drawing: DrawingCompletion): MapLayerDefinition => {
+    const style = drawnStyle(drawing.kind);
+    return {
+      id: `drawn-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: `${drawing.label} · ${new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}`,
+      group: "drawn",
+      kind: drawing.kind,
+      tag: "SHAPE",
+      description: "Đối tượng được vẽ trực tiếp trên bản đồ. Có thể đổi màu, nét vẽ và hiệu ứng trong bảng hiển thị.",
+      geojson: drawing.geometry,
+      style: { ...style },
+      initialStyle: { ...style },
+      visible: true,
+      source: "drawn",
+    };
+  }, []);
+
+  const completeDrawing = useCallback((drawing: DrawingCompletion) => {
+    const layer = createDrawnLayer(drawing);
+    setLayers((current) => [...current, layer]);
+    setSelectedLayerId(layer.id);
+    setDrawingMode(null);
+    toast.success(`Đã tạo ${drawing.label.toLowerCase()}`, {
+      description: "Chọn nét liền/gạch/chấm, màu sắc và hiệu ứng ở bảng bên phải.",
+    });
+  }, [createDrawnLayer]);
 
   const uploadFiles = useCallback(
     async (files: File[]) => {
@@ -380,7 +502,7 @@ export default function Home() {
   };
 
   const deleteSelectedLayer = () => {
-    if (!selectedLayer || selectedLayer.source !== "uploaded") return;
+    if (!selectedLayer || (selectedLayer.source !== "uploaded" && selectedLayer.source !== "drawn")) return;
     setLayers((current) =>
       current.filter((layer) => layer.id !== selectedLayer.id),
     );
@@ -396,6 +518,8 @@ export default function Home() {
     setSelectedLayerId(null);
     setMeasurementMode(null);
     setClearMeasurementToken((token) => token + 1);
+    setDrawingMode(null);
+    setClearDrawingToken((token) => token + 1);
     fitVietnam();
     toast.success("Đã đặt lại phiên bản đồ về mặc định");
   };
@@ -493,6 +617,12 @@ export default function Home() {
           onBasemapChange={setBasemap}
           onRegionChange={fitRegion}
           onMetroStatusVisibility={setMetroStatusVisibility}
+          onTodGroupVisibility={setTodGroupVisibility}
+          onTodSizeVisibility={setTodSizeVisibility}
+          favorites={favorites}
+          onFitFavorite={fitFavorite}
+          onRemoveFavorite={(id) => setFavorites((current) => current.filter((favorite) => favorite.id !== id))}
+          onSaveCurrentLocation={saveCurrentLocation}
           onSelectLayer={(id) => {
             setSelectedLayerId(id);
             setLayers((current) =>
@@ -518,9 +648,13 @@ export default function Home() {
             fitRequest={fitRequest}
             measurementMode={measurementMode}
             clearMeasurementToken={clearMeasurementToken}
+            drawingMode={drawingMode}
+            clearDrawingToken={clearDrawingToken}
+            finishDrawingToken={finishDrawingToken}
             onSelectLayer={setSelectedLayerId}
             onCoordinatesChange={setCoordinates}
             onMeasurementChange={setMeasurement}
+            onDrawingComplete={completeDrawing}
           />
 
           <MeasureToolbar
@@ -537,6 +671,22 @@ export default function Home() {
             }}
           />
 
+          <DrawingToolbar
+            mode={drawingMode}
+            onModeChange={(mode) => {
+              setDrawingMode(mode);
+              if (mode) {
+                setMeasurementMode(null);
+                setSelectedLayerId(null);
+              }
+            }}
+            onFinish={() => setFinishDrawingToken((token) => token + 1)}
+            onClear={() => {
+              setDrawingMode(null);
+              setClearDrawingToken((token) => token + 1);
+            }}
+          />
+
           <div className="map-top-tools">
             <button
               type="button"
@@ -547,7 +697,12 @@ export default function Home() {
               <span>{sidebarOpen ? "Thu gọn lớp" : "Danh mục lớp"}</span>
             </button>
             <div className="map-utility-actions">
-              <MapSearch entries={searchEntries} onSelect={selectSearchEntry} />
+              <MapSearch
+                entries={searchEntries}
+                favoriteIds={favorites.map((favorite) => favorite.id)}
+                onSelect={selectSearchEntry}
+                onToggleFavorite={toggleSearchFavorite}
+              />
               <ExportMenu exporting={exportingFormat} onExport={exportMap} />
               <div className="coordinate-readout">
                 <Crosshair size={14} />

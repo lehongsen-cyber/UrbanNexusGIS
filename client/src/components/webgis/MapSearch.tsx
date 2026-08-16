@@ -2,7 +2,7 @@
  * Triết lý “Bản đồ quy hoạch điều hành”: tra cứu là một thao tác nhanh, hiển thị
  * đúng loại đối tượng và đưa người dùng về vị trí phân tích trong một lần chọn.
  */
-import { MapPin, Route, Search, X } from "lucide-react";
+import { MapPin, Route, Search, Star, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 export interface MapSearchEntry {
@@ -16,7 +16,9 @@ export interface MapSearchEntry {
 
 interface MapSearchProps {
   entries: MapSearchEntry[];
+  favoriteIds: string[];
   onSelect: (entry: MapSearchEntry) => void;
+  onToggleFavorite: (entry: MapSearchEntry) => void;
 }
 
 function normalized(value: string): string {
@@ -27,7 +29,7 @@ function normalized(value: string): string {
     .toLowerCase();
 }
 
-export default function MapSearch({ entries, onSelect }: MapSearchProps) {
+export default function MapSearch({ entries, favoriteIds, onSelect, onToggleFavorite }: MapSearchProps) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -79,11 +81,22 @@ export default function MapSearch({ entries, onSelect }: MapSearchProps) {
         <div className="map-search-results" role="listbox">
           {results.length ? results.map((entry) => {
             const Icon = entry.kind === "station" ? MapPin : Route;
+            const isFavorite = favoriteIds.includes(entry.id);
             return (
-              <button type="button" key={entry.id} role="option" onClick={() => choose(entry)}>
-                <span className={`search-result-icon is-${entry.kind}`}><Icon size={15} /></span>
-                <span><strong>{entry.name}</strong><small>{entry.secondary}</small></span>
-              </button>
+              <div className="map-search-result" key={entry.id} role="option">
+                <button type="button" className="search-result-main" onClick={() => choose(entry)}>
+                  <span className={`search-result-icon is-${entry.kind}`}><Icon size={15} /></span>
+                  <span><strong>{entry.name}</strong><small>{entry.secondary}</small></span>
+                </button>
+                <button
+                  type="button"
+                  className={`search-favorite ${isFavorite ? "is-active" : ""}`}
+                  onClick={() => onToggleFavorite(entry)}
+                  aria-label={isFavorite ? `Bỏ ${entry.name} khỏi yêu thích` : `Thêm ${entry.name} vào yêu thích`}
+                >
+                  <Star size={14} fill={isFavorite ? "currentColor" : "none"} />
+                </button>
+              </div>
             );
           }) : (
             <div className="search-empty">Không tìm thấy tuyến hoặc nhà ga phù hợp.</div>
