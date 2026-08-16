@@ -40,3 +40,9 @@ Các polygon được giữ ở chuẩn **WGS84 `[longitude, latitude]`**; phầ
 | `MetroHàNội[Biggee.vn].kml` | 22 LineString hướng tuyến và 652 Point nhà ga trong các folder rõ ràng | Nạp thành **Metro Hà Nội** và **Nhà ga Metro Hà Nội**; giữ toàn bộ tuyến/ga nguồn nhưng tối ưu thành FeatureCollection tĩnh. |
 
 Hai nguồn dùng chuẩn **WGS84 `[longitude, latitude]`**. Metro Hà Nội được tạo bảng màu xanh–tím độc lập để không lẫn với trạng thái Metro TP.HCM; đường sắt tốc độ cao Bắc–Nam dùng đỏ gạch đậm để phân biệt hành lang quốc gia.
+
+## Cập nhật Metro TP.HCM từ `MetroTP.HCM[Biggee.vn].kml`
+
+Tệp Biggee do người dùng cung cấp có **18 LineString hướng tuyến** và **444 Point nhà ga** ở chuẩn WGS84. Ứng dụng dùng nguyên tắc hợp nhất có điều kiện: năm hướng tuyến trùng định danh với nguồn trước được ưu tiên geometry Biggee gồm Bến Thành–Suối Tiên, Bến Thành–Tham Lương, Bến Thành–Thủ Thiêm, Bến Thành–Cần Giờ và Thủ Thiêm–Long Thành. Ba hướng tuyến cũ không có tuyến trùng trong Biggee vẫn giữ geometry từ `METROTP.HCM.kmz`.
+
+Mười hai hướng tuyến chỉ xuất hiện trong Biggee (MRT-1 mở rộng, MRT-2 An Hạ–Bình Mỹ/Tham Lương–Củ Chi/Bình Dương, MRT-3 đến MRT-10) được nạp bổ sung. Các ga Biggee được giữ thành một lớp ga bổ sung riêng để không bỏ sót vị trí mà metadata ga theo tuyến của nguồn trước chưa có.

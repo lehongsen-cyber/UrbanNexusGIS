@@ -1,5 +1,13 @@
 # Công việc mở rộng Web GIS
 
+## Metro TP.HCM Biggee và cấu trúc sidebar
+
+- [x] Kiểm kê geometry, tên tuyến và ga trong MetroTP.HCM[Biggee.vn].kml.
+- [x] Đối chiếu từng tuyến/ga Biggee với Metro TP.HCM hiện có và ghi nhận mức độ bao phủ.
+- [x] Ưu tiên geometry/ga từ Biggee, chỉ giữ geometry cũ cho tuyến hoặc phần tuyến chưa có trong Biggee.
+- [x] Sắp xếp lại sidebar theo: điều khiển → yêu thích → công cụ → hạ tầng quốc gia → Metro Hà Nội → Metro TP.HCM → TOD → đường bộ → shape.
+- [x] Kiểm thử tuyến/ga TP.HCM, thứ tự sidebar, build và checkpoint mới.
+
 ## Trao đổi shape và đường sắt cấp quốc gia
 
 - [x] Kiểm kê geometry, thuộc tính và phạm vi của KML/KMZ đường sắt tốc độ cao Bắc–Nam và Metro Hà Nội.
@@ -79,3 +87,7 @@
 - Nhập shape: tải lại GeoJSON vừa xuất tạo thêm một lớp `SHAPE · NHẬP`, tự phóng đến geometry, mở Style Panel và giữ đầy đủ trường đổi tên/các điều khiển style; số shape tăng từ 1 lên 2.
 - Xác minh kỹ thuật: TypeScript check và production build hoàn tất thành công; console sau nhập shape không ghi nhận lỗi runtime mới.
 - Metro Hà Nội: thao tác phóng lớp đưa bản đồ tới vùng Hà Nội với dữ liệu 22 tuyến và 652 ga hiển thị trong phạm vi 10 km, xác nhận geometry KML được nạp đúng vị trí.
+- Metro TP.HCM Biggee: kiểm kê 18 hướng tuyến và 444 vị trí ga. Năm hướng tuyến khớp ID được ưu tiên geometry Biggee; 12 hướng tuyến chỉ có trong Biggee được bổ sung; ba tuyến gốc không có hướng tuyến trùng tiếp tục giữ METROTP.HCM.kmz.
+- Sidebar mới: điều khiển/yêu thích/shape/import đặt ở đầu; sau đó là ĐSTĐC → Metro Hà Nội → Metro TP.HCM (kèm lọc trạng thái tại chỗ) → ga TP.HCM → TOD (kèm lọc tại chỗ) → đường vành đai/cao tốc → shape vẽ tay.
+- Kiểm thử Metro Biggee: phóng Metro số 1 hiển thị hành lang Bến Thành–Suối Tiên theo geometry KML Biggee ở zoom khu vực; danh mục Metro TP.HCM có 20 tuyến (8 nguồn nền + 12 hướng tuyến Biggee), bộ lọc trạng thái nằm đúng trong nhóm Metro TP.HCM.
+- Kiểm thử cuối: TypeScript và production build thành công; desktop xác nhận sidebar giữ các control ở đầu, map toàn Việt Nam và lớp ĐSTĐC/ga quốc gia hoạt động ổn định khi nạp 48 lớp hệ thống.

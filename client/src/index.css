@@ -3293,3 +3293,35 @@ white-space: nowrap;
 .layer-action:hover {
   box-shadow: inset 0 -2px 0 var(--amber);
 }
+
+/* Sidebar infrastructure ledger: filters belong to their own data group, not global controls. */
+.group-filter-panel {
+  margin: 0;
+  padding: 10px 11px 11px;
+  background:
+    linear-gradient(90deg, rgba(16, 42, 67, 0.045), transparent 72%),
+    #f7fafb;
+  border-top: 1px solid #dbe5ea;
+  border-bottom: 1px solid #dbe5ea;
+}
+
+.group-filter-panel.metro-status-filter,
+.group-filter-panel.tod-filter {
+  margin-top: 0;
+  padding-top: 10px;
+}
+
+.group-filter-panel .metro-status-legend {
+  margin: 6px 0 9px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.group-filter-panel .metro-filter-heading {
+  padding-bottom: 7px;
+  border-bottom: 1px solid #e0e8ec;
+}
+
+.group-filter-panel .tod-filter-label:first-of-type {
+  margin-top: 8px;
+}

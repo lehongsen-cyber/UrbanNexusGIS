@@ -92,23 +92,9 @@ const GROUPS: GroupMeta[] = [
     icon: MapPin,
   },
   {
-    id: "metro",
-    title: "Đường sắt đô thị",
-    subtitle: "Các tuyến Metro",
-    color: "#17844B",
-    icon: TrainFront,
-  },
-  {
-    id: "stations",
-    title: "Nhà ga Metro",
-    subtitle: "Điểm ga & đầu mối",
-    color: "#D39B2C",
-    icon: MapPin,
-  },
-  {
     id: "hanoiMetro",
     title: "Metro Hà Nội",
-    subtitle: "Mạng lưới 22 tuyến",
+    subtitle: "Mạng lưới đô thị thủ đô",
     color: "#6446B7",
     icon: TrainFront,
   },
@@ -117,6 +103,20 @@ const GROUPS: GroupMeta[] = [
     title: "Nhà ga Metro Hà Nội",
     subtitle: "Điểm ga và đầu mối",
     color: "#6446B7",
+    icon: MapPin,
+  },
+  {
+    id: "metro",
+    title: "Metro TP.HCM",
+    subtitle: "Tuyến đô thị · liên vùng · Biggee",
+    color: "#17844B",
+    icon: TrainFront,
+  },
+  {
+    id: "stations",
+    title: "Nhà ga Metro TP.HCM",
+    subtitle: "Ga theo nguồn dự án và Biggee",
+    color: "#D39B2C",
     icon: MapPin,
   },
   {
@@ -246,6 +246,12 @@ function LayerGroup({
   onToggleLayer,
   onToggleGroup,
   onFitLayer,
+  metroStatusFilters,
+  todGroupFilters,
+  todSizeFilters,
+  onMetroStatusVisibility,
+  onTodGroupVisibility,
+  onTodSizeVisibility,
 }: {
   meta: GroupMeta;
   layers: MapLayerDefinition[];
@@ -254,6 +260,12 @@ function LayerGroup({
   onToggleLayer: (id: string) => void;
   onToggleGroup: (group: LayerGroupId, visible: boolean) => void;
   onFitLayer: (id: string) => void;
+  metroStatusFilters: Array<{ status: string; color: string; total: number; visible: number }>;
+  todGroupFilters: Array<{ group: string; total: number; visible: number }>;
+  todSizeFilters: Array<{ size: Exclude<TodSizeFilter, "all">; total: number; visible: number }>;
+  onMetroStatusVisibility: (status: string, visible: boolean) => void;
+  onTodGroupVisibility: (group: string, visible: boolean) => void;
+  onTodSizeVisibility: (size: TodSizeFilter, visible: boolean) => void;
 }) {
   const [expanded, setExpanded] = useState(meta.id !== "uploaded");
   const visibleCount = layers.filter((layer) => layer.visible).length;
@@ -291,7 +303,65 @@ function LayerGroup({
       </div>
 
       {expanded && (
-        <div className="layer-list">
+        <>
+          {meta.id === "metro" && (
+            <div className="group-filter-panel metro-status-filter" aria-label="Lọc tuyến Metro TP.HCM theo trạng thái">
+              <div className="metro-filter-heading">
+                <span>Trạng thái Metro TP.HCM</span>
+                <small>Ẩn / hiện theo nhóm</small>
+              </div>
+              <div className="metro-status-legend" aria-label="Chú giải trạng thái Metro">
+                {METRO_STATUS_LEGEND.map((item) => (
+                  <span key={item.label}><i style={{ background: item.color }} />{item.label}</span>
+                ))}
+              </div>
+              {metroStatusFilters.map((item) => {
+                const allVisible = item.visible === item.total;
+                return (
+                  <button
+                    key={item.status}
+                    type="button"
+                    className={allVisible ? "is-active" : ""}
+                    style={{ "--metro-status-color": item.color } as CSSProperties}
+                    onClick={() => onMetroStatusVisibility(item.status, !allVisible)}
+                    aria-pressed={allVisible}
+                  >
+                    <i style={{ background: item.color }} />
+                    <span>{item.status}</span>
+                    <strong>{item.visible}/{item.total}</strong>
+                    {allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {meta.id === "tod" && (
+            <div className="group-filter-panel tod-filter" aria-label="Lọc khu vực TOD">
+              <div className="metro-filter-heading">
+                <span>Lọc vùng TOD</span>
+                <small>Nhóm / quy mô</small>
+              </div>
+              <strong className="tod-filter-label">Nhóm quy hoạch</strong>
+              {todGroupFilters.map((item) => {
+                const allVisible = item.visible === item.total;
+                return (
+                  <button key={item.group} type="button" className={allVisible ? "is-active" : ""} onClick={() => onTodGroupVisibility(item.group, !allVisible)} aria-pressed={allVisible}>
+                    <span>{item.group}</span><strong>{item.visible}/{item.total}</strong>{allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                  </button>
+                );
+              })}
+              <strong className="tod-filter-label">Quy mô lớp</strong>
+              {todSizeFilters.map((item) => {
+                const allVisible = item.visible === item.total;
+                return (
+                  <button key={item.size} type="button" className={allVisible ? "is-active" : ""} onClick={() => onTodSizeVisibility(item.size, !allVisible)} aria-pressed={allVisible}>
+                    <span>{TOD_SIZE_LABELS[item.size]}</span><strong>{item.visible}/{item.total}</strong>{allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div className="layer-list">
           {layers.map((layer) => (
             <div
               key={layer.id}
@@ -330,6 +400,7 @@ function LayerGroup({
             </div>
           ))}
         </div>
+        </>
       )}
     </section>
   );
@@ -507,62 +578,6 @@ export default function LayerSidebar({
                 </button>
               ))}
             </div>
-            <div className="metro-status-legend" aria-label="Chú giải trạng thái Metro">
-              {METRO_STATUS_LEGEND.map((item) => (
-                <span key={item.label}>
-                  <i style={{ background: item.color }} />
-                  {item.label}
-                </span>
-              ))}
-            </div>
-            <div className="metro-status-filter" aria-label="Lọc tuyến Metro theo trạng thái">
-              <div className="metro-filter-heading">
-                <span>Lọc tuyến theo trạng thái</span>
-                <small>Ẩn / hiện từng nhóm</small>
-              </div>
-              {metroStatusFilters.map((item) => {
-                const allVisible = item.visible === item.total;
-                return (
-                  <button
-                    key={item.status}
-                    type="button"
-                    className={allVisible ? "is-active" : ""}
-                    style={{ "--metro-status-color": item.color } as CSSProperties}
-                    onClick={() => onMetroStatusVisibility(item.status, !allVisible)}
-                    aria-pressed={allVisible}
-                  >
-                    <i style={{ background: item.color }} />
-                    <span>{item.status}</span>
-                    <strong>{item.visible}/{item.total}</strong>
-                    {allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="tod-filter" aria-label="Lọc khu vực TOD">
-              <div className="metro-filter-heading">
-                <span>Lọc vùng TOD</span>
-                <small>Nhóm / quy mô</small>
-              </div>
-              <strong className="tod-filter-label">Nhóm quy hoạch</strong>
-              {todGroupFilters.map((item) => {
-                const allVisible = item.visible === item.total;
-                return (
-                  <button key={item.group} type="button" className={allVisible ? "is-active" : ""} onClick={() => onTodGroupVisibility(item.group, !allVisible)} aria-pressed={allVisible}>
-                    <span>{item.group}</span><strong>{item.visible}/{item.total}</strong>{allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
-                  </button>
-                );
-              })}
-              <strong className="tod-filter-label">Quy mô lớp</strong>
-              {todSizeFilters.map((item) => {
-                const allVisible = item.visible === item.total;
-                return (
-                  <button key={item.size} type="button" className={allVisible ? "is-active" : ""} onClick={() => onTodSizeVisibility(item.size, !allVisible)} aria-pressed={allVisible}>
-                    <span>{TOD_SIZE_LABELS[item.size]}</span><strong>{item.visible}/{item.total}</strong>{allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
-                  </button>
-                );
-              })}
-            </div>
           </section>
 
           <FavoritesPanel
@@ -643,6 +658,12 @@ export default function LayerSidebar({
                 onToggleLayer={onToggleLayer}
                 onToggleGroup={onToggleGroup}
                 onFitLayer={onFitLayer}
+                metroStatusFilters={metroStatusFilters}
+                todGroupFilters={todGroupFilters}
+                todSizeFilters={todSizeFilters}
+                onMetroStatusVisibility={onMetroStatusVisibility}
+                onTodGroupVisibility={onTodGroupVisibility}
+                onTodSizeVisibility={onTodSizeVisibility}
               />
             ))}
           </div>
