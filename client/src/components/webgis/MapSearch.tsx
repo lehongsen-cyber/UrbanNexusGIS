@@ -36,9 +36,10 @@ export default function MapSearch({ entries, favoriteIds, onSelect, onToggleFavo
   const results = useMemo(() => {
     const term = normalized(query.trim());
     if (!term) return [];
+    const resultLimit = term.length < 3 ? 12 : 24;
     return entries
       .filter((entry) => normalized(`${entry.name} ${entry.secondary}`).includes(term))
-      .slice(0, 8);
+      .slice(0, resultLimit);
   }, [entries, query]);
 
   useEffect(() => {
@@ -69,7 +70,7 @@ export default function MapSearch({ entries, favoriteIds, onSelect, onToggleFavo
           if (event.key === "Enter" && results[0]) choose(results[0]);
           if (event.key === "Escape") setOpen(false);
         }}
-        placeholder="Tìm tuyến hoặc nhà ga"
+        placeholder="Tìm tuyến hoặc hơn 444 nhà ga Metro"
         aria-label="Tìm tuyến Metro hoặc nhà ga"
       />
       {query && (

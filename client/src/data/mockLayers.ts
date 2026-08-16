@@ -134,7 +134,7 @@ const METRO_STATUS_STYLE: Record<string, { color: string; dashArray: string; lab
   "Chuẩn bị đầu tư": { color: "#E79400", dashArray: "12 7", label: "Chuẩn bị đầu tư" },
   "Đề xuất": { color: "#C7377A", dashArray: "4 8", label: "Đề xuất" },
   "Liên vùng": { color: "#2878D4", dashArray: "14 7", label: "Kết nối liên vùng" },
-  "Theo Biggee": { color: "#6D28D9", dashArray: "10 5", label: "Dữ liệu Biggee" },
+  "Theo Biggee": { color: "#6D28D9", dashArray: "10 5", label: "Mạng lưới mở rộng" },
 };
 
 function statusStyle(status: string) {
@@ -154,7 +154,7 @@ const metroLayers: MapLayerDefinition[] = HCMC_METRO_SOURCE.routes.map((route) =
     route.id as keyof typeof HCMC_BIGGEE_METRO_SOURCE.routes
   ];
   const coordinates = biggeeRoute?.coordinates ?? route.coordinates;
-  const dataSource = biggeeRoute ? "MetroTP.HCM[Biggee.vn].kml" : "METROTP.HCM.kmz";
+  const dataSource = biggeeRoute ? "nguồn dữ liệu Metro TP.HCM cập nhật" : "METROTP.HCM.kmz";
   const sourceName = biggeeRoute?.sourceName ?? route.sourceName;
   const sourceVertexCount = biggeeRoute?.sourceVertexCount ?? route.sourceVertexCount;
   const status = statusStyle(route.status);
@@ -181,7 +181,7 @@ const metroLayers: MapLayerDefinition[] = HCMC_METRO_SOURCE.routes.map((route) =
   });
 });
 
-/** Các hướng tuyến Biggee chỉ có trong nguồn mới, bổ sung thay vì ghi đè nguồn cũ. */
+/** Các hướng tuyến chỉ có trong nguồn cập nhật, bổ sung thay vì ghi đè nguồn cũ. */
 const biggeeSupplementaryMetroLayers: MapLayerDefinition[] = HCMC_BIGGEE_METRO_SOURCE.additionalRoutes.map(
   (route) => {
     const status = statusStyle("Theo Biggee");
@@ -191,12 +191,12 @@ const biggeeSupplementaryMetroLayers: MapLayerDefinition[] = HCMC_BIGGEE_METRO_S
       group: "metro",
       kind: "line",
       tag: route.tag,
-      description: `Hướng tuyến bổ sung từ MetroTP.HCM[Biggee.vn].kml · ${route.sourceVertexCount} đỉnh WGS84.`,
+      description: `Hướng tuyến bổ sung từ nguồn dữ liệu Metro TP.HCM cập nhật · ${route.sourceVertexCount} đỉnh WGS84.`,
       geojson: featureCollection([
         lineFeature(
           route.name,
           route.coordinates.map(([longitude, latitude]) => [longitude, latitude] as Coordinate),
-          { status: status.label, source: "MetroTP.HCM[Biggee.vn].kml" },
+          { status: status.label, source: "Nguồn dữ liệu Metro TP.HCM cập nhật" },
         ),
       ]),
       style: { strokeColor: status.color, fillColor: status.color, weight: 3.8, dashArray: status.dashArray },
@@ -204,59 +204,43 @@ const biggeeSupplementaryMetroLayers: MapLayerDefinition[] = HCMC_BIGGEE_METRO_S
   },
 );
 
-const stationLayers: MapLayerDefinition[] = HCMC_METRO_SOURCE.routes.map((route) => {
-  const status = statusStyle(route.status);
-  const stations = HCMC_METRO_SOURCE.stations[route.id] ?? [];
-  return createLayer({
-    id: `${route.id}-stations`,
-    name: `Nhà ga · ${route.name}`,
+function stationKey(name: string) {
+  return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+/**
+ * Lớp ga TP.HCM hợp nhất: tên trùng ưu tiên tọa độ nguồn cập nhật; ga chỉ có
+ * trong METROTP.HCM.kmz được giữ lại để không làm mất phạm vi dữ liệu cũ.
+ */
+const updatedHcmcStations: Station[] = HCMC_BIGGEE_METRO_SOURCE.stations.map(
+  (station) => [station.name, station.coordinates[0], station.coordinates[1]] as Station,
+);
+const updatedHcmcStationNames = new Set(updatedHcmcStations.map(([name]) => stationKey(name)));
+const fallbackHcmcStations: Station[] = HCMC_METRO_SOURCE.routes.flatMap((route) =>
+  (HCMC_METRO_SOURCE.stations[route.id] ?? [])
+    .map((station) => [station.name, station.coordinates[0], station.coordinates[1]] as Station)
+    .filter(([name]) => !updatedHcmcStationNames.has(stationKey(name))),
+);
+const hcmcStations: Station[] = [...updatedHcmcStations, ...fallbackHcmcStations];
+const stationLayers: MapLayerDefinition[] = [
+  createLayer({
+    id: "hcmc-metro-stations",
+    name: "Nhà ga Metro TP.HCM",
     group: "stations",
     kind: "point",
-    tag: `GA ${route.tag}`,
-    description: `${stations.length} nhà ga từ METROTP.HCM.kmz · trạng thái tuyến: ${status.label.toLowerCase()}.`,
-    geojson: featureCollection(
-      pointFeatures(
-        stations.map(
-          (station) =>
-            [station.name, station.coordinates[0], station.coordinates[1]] as Station,
-        ),
-      ),
-    ),
+    tag: `GA · ${hcmcStations.length}`,
+    description: `${updatedHcmcStations.length} vị trí ga nguồn cập nhật được ưu tiên; ${fallbackHcmcStations.length} ga chỉ có trong nguồn nền được giữ lại.`,
+    geojson: featureCollection(pointFeatures(hcmcStations)),
     style: {
-      strokeColor: status.color,
-      fillColor: "#FFFFFF",
-      weight: 2.3,
-      opacity: 1,
-      fillOpacity: 1,
-      radius: 5.8,
+      strokeColor: "#6D28D9",
+      fillColor: "#F5F0FF",
+      weight: 1.8,
+      opacity: 0.98,
+      fillOpacity: 0.96,
+      radius: 3.7,
     },
-  });
-});
-
-/** Vị trí ga Biggee bổ sung cho các ga chưa có metadata trong nguồn trước. */
-const biggeeStationLayer: MapLayerDefinition = createLayer({
-  id: "hcmc-metro-biggee-stations",
-  name: "Nhà ga Metro TP.HCM · Biggee",
-  group: "stations",
-  kind: "point",
-  tag: `GA · ${HCMC_BIGGEE_METRO_SOURCE.stations.length}`,
-  description: `${HCMC_BIGGEE_METRO_SOURCE.stations.length} vị trí ga từ MetroTP.HCM[Biggee.vn].kml, bổ sung các vị trí chưa có trong nguồn trước.`,
-  geojson: featureCollection(
-    pointFeatures(
-      HCMC_BIGGEE_METRO_SOURCE.stations.map(
-        (station) => [station.name, station.coordinates[0], station.coordinates[1]] as Station,
-      ),
-    ),
-  ),
-  style: {
-    strokeColor: "#6D28D9",
-    fillColor: "#F5F0FF",
-    weight: 1.8,
-    opacity: 0.98,
-    fillOpacity: 0.96,
-    radius: 3.7,
-  },
-});
+  }),
+];
 
 /** Đường sắt tốc độ cao Bắc–Nam và 23 ga, trích trực tiếp từ KMZ người dùng cung cấp. */
 const highSpeedRailLayers: MapLayerDefinition[] = [
@@ -296,7 +280,7 @@ const highSpeedRailLayers: MapLayerDefinition[] = [
   }),
 ];
 
-/** Mạng lưới 22 tuyến và 652 ga Metro Hà Nội từ KML Biggee người dùng cung cấp. */
+/** Mạng lưới 22 tuyến và 652 ga Metro Hà Nội từ KML người dùng cung cấp. */
 const hanoiMetroLayers: MapLayerDefinition[] = [
   createLayer({
     id: "hanoi-metro-network",
@@ -304,13 +288,13 @@ const hanoiMetroLayers: MapLayerDefinition[] = [
     group: "hanoiMetro",
     kind: "line",
     tag: `${HANOI_METRO_SOURCE.routes.length} TUYẾN`,
-    description: `${HANOI_METRO_SOURCE.routes.length} hướng tuyến từ MetroHàNội[Biggee.vn].kml.`,
+    description: `${HANOI_METRO_SOURCE.routes.length} hướng tuyến từ nguồn dữ liệu Metro Hà Nội cập nhật.`,
     geojson: featureCollection(
       HANOI_METRO_SOURCE.routes.map((route) =>
         lineFeature(
           route.name,
           route.coordinates.map(([longitude, latitude]) => [longitude, latitude] as Coordinate),
-          { source: "MetroHàNội[Biggee.vn].kml", system: "Metro Hà Nội" },
+          { source: "Nguồn dữ liệu Metro Hà Nội cập nhật", system: "Metro Hà Nội" },
         ),
       ),
     ),
@@ -322,7 +306,7 @@ const hanoiMetroLayers: MapLayerDefinition[] = [
     group: "hanoiStations",
     kind: "point",
     tag: `GA · ${HANOI_METRO_SOURCE.stations.length}`,
-    description: `${HANOI_METRO_SOURCE.stations.length} điểm ga từ MetroHàNội[Biggee.vn].kml.`,
+    description: `${HANOI_METRO_SOURCE.stations.length} điểm ga từ nguồn dữ liệu Metro Hà Nội cập nhật.`,
     geojson: featureCollection(
       pointFeatures(
         HANOI_METRO_SOURCE.stations.map(
@@ -520,7 +504,6 @@ export const DEFAULT_LAYERS: MapLayerDefinition[] = [
   ...metroLayers,
   ...biggeeSupplementaryMetroLayers,
   ...stationLayers,
-  biggeeStationLayer,
   ...todLayers,
   ...ringRoadLayers,
   ...expresswayLayers,

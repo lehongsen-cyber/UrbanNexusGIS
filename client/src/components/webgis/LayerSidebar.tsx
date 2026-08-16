@@ -37,7 +37,6 @@ import type {
   LayerGroupId,
   MapLayerDefinition,
   MapFavorite,
-  MapRegionPreset,
   TodSizeFilter,
 } from "@/types/webgis";
 
@@ -46,11 +45,9 @@ interface LayerSidebarProps {
   layers: MapLayerDefinition[];
   selectedLayerId: string | null;
   basemap: BasemapId;
-  activeRegion: MapRegionPreset;
   isUploading: boolean;
   onClose: () => void;
   onBasemapChange: (basemap: BasemapId) => void;
-  onRegionChange: (region: MapRegionPreset) => void;
   onMetroStatusVisibility: (status: string, visible: boolean) => void;
   onTodGroupVisibility: (group: string, visible: boolean) => void;
   onTodSizeVisibility: (size: TodSizeFilter, visible: boolean) => void;
@@ -108,14 +105,14 @@ const GROUPS: GroupMeta[] = [
   {
     id: "metro",
     title: "Metro TP.HCM",
-    subtitle: "Tuyến đô thị · liên vùng · Biggee",
+    subtitle: "Tuyến đô thị · liên vùng · mở rộng",
     color: "#17844B",
     icon: TrainFront,
   },
   {
     id: "stations",
     title: "Nhà ga Metro TP.HCM",
-    subtitle: "Ga theo nguồn dự án và Biggee",
+    subtitle: "Lớp ga hợp nhất · tra cứu nhanh",
     color: "#D39B2C",
     icon: MapPin,
   },
@@ -164,13 +161,6 @@ const BASEMAP_OPTIONS: Array<{
   { id: "osm", label: "OSM", icon: MapIcon },
   { id: "satellite", label: "Vệ tinh", icon: Satellite },
   { id: "dark", label: "Nền tối", icon: Moon },
-];
-
-const REGION_OPTIONS: Array<{ id: MapRegionPreset; label: string }> = [
-  { id: "vietnam", label: "Toàn VN" },
-  { id: "hcmc", label: "TP.HCM" },
-  { id: "dong-nai", label: "Đồng Nai" },
-  { id: "binh-duong", label: "Bình Dương" },
 ];
 
 const METRO_STATUS_LEGEND = [
@@ -271,6 +261,50 @@ function LayerGroup({
   const visibleCount = layers.filter((layer) => layer.visible).length;
   const allVisible = layers.length > 0 && visibleCount === layers.length;
   const GroupIcon = meta.icon;
+  const mrtLayers = meta.id === "metro"
+    ? layers.filter((layer) => /^MRT-(?:[1-9]|10)\b/i.test(layer.tag))
+    : [];
+  const principalLayers = meta.id === "metro"
+    ? layers.filter((layer) => !/^MRT-(?:[1-9]|10)\b/i.test(layer.tag))
+    : layers;
+
+  const renderLayerRow = (layer: MapLayerDefinition) => (
+    <div
+      key={layer.id}
+      className={`layer-row ${layer.visible ? "" : "is-hidden"} ${selectedLayerId === layer.id ? "is-selected" : ""}`}
+    >
+      <button
+        type="button"
+        className="layer-main"
+        onClick={() => onSelectLayer(layer.id)}
+        aria-label={`Chọn ${layer.name} để tùy chỉnh`}
+      >
+        <LayerSwatch layer={layer} />
+        <span className="layer-copy">
+          <strong>{layer.name}</strong>
+          <small>{layer.tag} · chỉnh hiển thị</small>
+        </span>
+      </button>
+      <button
+        type="button"
+        className="layer-action"
+        onClick={() => onFitLayer(layer.id)}
+        aria-label={`Phóng đến ${layer.name}`}
+        title="Phóng đến lớp"
+      >
+        <Focus size={13} />
+      </button>
+      <button
+        type="button"
+        className="layer-action"
+        onClick={() => onToggleLayer(layer.id)}
+        aria-label={layer.visible ? `Ẩn ${layer.name}` : `Hiện ${layer.name}`}
+        title={layer.visible ? "Ẩn lớp" : "Hiện lớp"}
+      >
+        {layer.visible ? <Eye size={14} /> : <EyeOff size={14} />}
+      </button>
+    </div>
+  );
 
   if ((meta.id === "uploaded" || meta.id === "drawn") && layers.length === 0) return null;
 
@@ -361,45 +395,30 @@ function LayerGroup({
               })}
             </div>
           )}
-          <div className="layer-list">
-          {layers.map((layer) => (
-            <div
-              key={layer.id}
-              className={`layer-row ${layer.visible ? "" : "is-hidden"} ${selectedLayerId === layer.id ? "is-selected" : ""}`}
+          {meta.id === "stations" && (
+            <button
+              type="button"
+              className={`station-density-toggle ${allVisible ? "is-active" : ""}`}
+              onClick={() => onToggleGroup(meta.id, !allVisible)}
+              aria-pressed={allVisible}
             >
-              <button
-                type="button"
-                className="layer-main"
-                onClick={() => onSelectLayer(layer.id)}
-                aria-label={`Chọn ${layer.name} để tùy chỉnh`}
-              >
-                <LayerSwatch layer={layer} />
-                <span className="layer-copy">
-                  <strong>{layer.name}</strong>
-                  <small>{layer.tag} · chỉnh hiển thị</small>
-                </span>
-              </button>
-              <button
-                type="button"
-                className="layer-action"
-                onClick={() => onFitLayer(layer.id)}
-                aria-label={`Phóng đến ${layer.name}`}
-                title="Phóng đến lớp"
-              >
-                <Focus size={13} />
-              </button>
-              <button
-                type="button"
-                className="layer-action"
-                onClick={() => onToggleLayer(layer.id)}
-                aria-label={layer.visible ? `Ẩn ${layer.name}` : `Hiện ${layer.name}`}
-                title={layer.visible ? "Ẩn lớp" : "Hiện lớp"}
-              >
-                {layer.visible ? <Eye size={14} /> : <EyeOff size={14} />}
-              </button>
-            </div>
-          ))}
-        </div>
+              {allVisible ? <Eye size={14} /> : <EyeOff size={14} />}
+              <span>{allVisible ? "Ẩn nhanh toàn bộ nhà ga" : "Hiện toàn bộ nhà ga"}</span>
+              <strong>{visibleCount}/{layers.length}</strong>
+            </button>
+          )}
+          <div className="layer-list">
+            {principalLayers.map(renderLayerRow)}
+            {mrtLayers.length > 0 && (
+              <div className="metro-mrt-subgroup">
+                <div className="metro-mrt-subgroup-head">
+                  <span>Mạng lưới MRT-1 đến MRT-10</span>
+                  <strong>{mrtLayers.filter((layer) => layer.visible).length}/{mrtLayers.length}</strong>
+                </div>
+                {mrtLayers.map(renderLayerRow)}
+              </div>
+            )}
+          </div>
         </>
       )}
     </section>
@@ -411,11 +430,9 @@ export default function LayerSidebar({
   layers,
   selectedLayerId,
   basemap,
-  activeRegion,
   isUploading,
   onClose,
   onBasemapChange,
-  onRegionChange,
   onMetroStatusVisibility,
   onTodGroupVisibility,
   onTodSizeVisibility,
@@ -557,26 +574,6 @@ export default function LayerSidebar({
                   </button>
                 );
               })}
-            </div>
-          </section>
-
-          <section className="sidebar-block region-block">
-            <div className="sidebar-block-title">
-              <span>Phóng nhanh theo vùng</span>
-              <small>Đặt khung phân tích</small>
-            </div>
-            <div className="region-switcher" role="group" aria-label="Bộ lọc vùng miền">
-              {REGION_OPTIONS.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={activeRegion === option.id ? "is-active" : ""}
-                  onClick={() => onRegionChange(option.id)}
-                  aria-pressed={activeRegion === option.id}
-                >
-                  {option.label}
-                </button>
-              ))}
             </div>
           </section>
 

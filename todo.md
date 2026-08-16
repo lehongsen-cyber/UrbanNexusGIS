@@ -1,5 +1,16 @@
 # Công việc mở rộng Web GIS
 
+## Tinh gọn Metro TP.HCM và sidebar
+
+- [x] Rà soát tuyến/ga TP.HCM trùng giữa nguồn nền và KML Biggee để định nghĩa hợp nhất duy nhất.
+- [x] Ưu tiên geometry và ga Biggee khi trùng; bỏ các lớp bổ sung gây lặp trong danh mục TP.HCM.
+- [x] Chuẩn hóa nhãn Metro TP.HCM/Hà Nội, loại bỏ toàn bộ chữ “Biggee” khỏi giao diện.
+- [x] Loại bỏ khối “Phóng nhanh theo vùng” khỏi sidebar.
+- [x] Thêm toggle nhanh ẩn/hiện toàn bộ lớp nhà ga đang hiển thị.
+- [x] Mở rộng chỉ mục tìm kiếm cho 444 vị trí ga TP.HCM mới.
+- [x] Phân nhóm MRT-1 đến MRT-10 trong danh mục Metro TP.HCM.
+- [x] Kiểm thử dữ liệu, sidebar, tìm kiếm, build và checkpoint mới.
+
 ## Metro TP.HCM Biggee và cấu trúc sidebar
 
 - [x] Kiểm kê geometry, tên tuyến và ga trong MetroTP.HCM[Biggee.vn].kml.
@@ -91,3 +102,6 @@
 - Sidebar mới: điều khiển/yêu thích/shape/import đặt ở đầu; sau đó là ĐSTĐC → Metro Hà Nội → Metro TP.HCM (kèm lọc trạng thái tại chỗ) → ga TP.HCM → TOD (kèm lọc tại chỗ) → đường vành đai/cao tốc → shape vẽ tay.
 - Kiểm thử Metro Biggee: phóng Metro số 1 hiển thị hành lang Bến Thành–Suối Tiên theo geometry KML Biggee ở zoom khu vực; danh mục Metro TP.HCM có 20 tuyến (8 nguồn nền + 12 hướng tuyến Biggee), bộ lọc trạng thái nằm đúng trong nhóm Metro TP.HCM.
 - Kiểm thử cuối: TypeScript và production build thành công; desktop xác nhận sidebar giữ các control ở đầu, map toàn Việt Nam và lớp ĐSTĐC/ga quốc gia hoạt động ổn định khi nạp 48 lớp hệ thống.
+- Tinh gọn: khối “Phóng nhanh theo vùng” không còn xuất hiện; danh mục còn 40 lớp do 9 lớp ga TP.HCM cũ được hợp nhất thành 1 lớp gồm 478 vị trí (ưu tiên nguồn cập nhật, giữ 34 ga nền không trùng).
+- Toggle ga: nút `Ẩn nhanh toàn bộ nhà ga` lập tức đưa số marker Leaflet về 0; nút chuyển trạng thái để có thể bật lại lớp ga hợp nhất.
+- Tra cứu ga: sau khi bật lại lớp ga, tìm `Bến Thành` trả về tuyến liên quan cùng kết quả nhà ga từ lớp Metro TP.HCM hợp nhất; danh sách tra cứu ưu tiên 24 kết quả với truy vấn từ ba ký tự, phù hợp tập 478 vị trí ga.
