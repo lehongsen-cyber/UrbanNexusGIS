@@ -2,13 +2,14 @@
  * Triết lý “Bản đồ quy hoạch điều hành”: map-first SPA, sidebar dữ liệu bên trái,
  * Style Panel bên phải và status bar kỹ thuật; navy + amber từ nhận diện logo.
  */
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { kml as kmlToGeoJson } from "@tmcw/togeojson";
 import type { FeatureCollection, Geometry } from "geojson";
 import {
   Crosshair,
   Database,
+  HardDriveDownload,
   Layers3,
   LocateFixed,
   Menu,
@@ -19,27 +20,34 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import LayerSidebar from "@/components/webgis/LayerSidebar";
-import MapCanvas from "@/components/webgis/MapCanvas";
+import ExportMenu from "@/components/webgis/ExportMenu";
+import MapCanvas, { type MapCanvasHandle } from "@/components/webgis/MapCanvas";
+import MeasureToolbar from "@/components/webgis/MeasureToolbar";
 import StylePanel from "@/components/webgis/StylePanel";
 import { DEFAULT_LAYERS } from "@/data/mockLayers";
+import {
+  clearWorkspace,
+  createDefaultLayers,
+  loadWorkspace,
+  saveWorkspace,
+} from "@/lib/workspaceStorage";
+import {
+  downloadDataUrl,
+  downloadPdfReport,
+  mapFileName,
+} from "@/lib/mapExport";
 import type {
   BasemapId,
+  ExportFormat,
   FitRequest,
   LayerGeometryKind,
   LayerStyle,
   MapLayerDefinition,
+  MeasurementMode,
+  MeasurementSummary,
 } from "@/types/webgis";
 
 const UPLOAD_COLORS = ["#4F46A5", "#C24172", "#0F766E", "#B45309", "#2563A8"];
-
-function cloneDefaultLayers(): MapLayerDefinition[] {
-  return DEFAULT_LAYERS.map((layer) => ({
-    ...layer,
-    style: { ...layer.style },
-    initialStyle: { ...layer.initialStyle },
-    geojson: JSON.parse(JSON.stringify(layer.geojson)) as FeatureCollection,
-  }));
-}
 
 function geometryTypes(geometry: Geometry | null): string[] {
   if (!geometry) return [];
@@ -99,12 +107,21 @@ function safeLayerName(value: string): string {
 }
 
 export default function Home() {
-  const [layers, setLayers] = useState<MapLayerDefinition[]>(cloneDefaultLayers);
-  const [basemap, setBasemap] = useState<BasemapId>("satellite");
+  const [initialWorkspace] = useState(loadWorkspace);
+  const [layers, setLayers] = useState<MapLayerDefinition[]>(initialWorkspace.layers);
+  const [basemap, setBasemap] = useState<BasemapId>(initialWorkspace.basemap);
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [coordinates, setCoordinates] = useState({ lat: 10.7769, lng: 106.7009 });
+  const [measurementMode, setMeasurementMode] = useState<MeasurementMode>(null);
+  const [measurement, setMeasurement] = useState<MeasurementSummary | null>(null);
+  const [clearMeasurementToken, setClearMeasurementToken] = useState(0);
+  const [persistenceStatus, setPersistenceStatus] = useState<
+    "saving" | "saved" | "error"
+  >("saved");
+  const [exportingFormat, setExportingFormat] = useState<ExportFormat | null>(null);
+  const mapCanvasRef = useRef<MapCanvasHandle | null>(null);
   const [fitRequest, setFitRequest] = useState<FitRequest>(() => ({
     ids: DEFAULT_LAYERS.map((layer) => layer.id),
     token: Date.now(),
@@ -116,6 +133,27 @@ export default function Home() {
   );
   const visibleCount = layers.filter((layer) => layer.visible).length;
   const uploadedCount = layers.filter((layer) => layer.source === "uploaded").length;
+
+  useEffect(() => {
+    if (initialWorkspace.restored) {
+      toast.success("Đã khôi phục phiên bản đồ", {
+        description: "Trạng thái layer, style và nền bản đồ đã được nạp từ thiết bị.",
+      });
+    }
+  }, [initialWorkspace.restored]);
+
+  useEffect(() => {
+    setPersistenceStatus("saving");
+    const timer = window.setTimeout(() => {
+      try {
+        saveWorkspace(layers, basemap);
+        setPersistenceStatus("saved");
+      } catch {
+        setPersistenceStatus("error");
+      }
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [layers, basemap]);
 
   const fitIds = useCallback((ids: string[]) => {
     setFitRequest({ ids, token: Date.now() });
@@ -172,7 +210,7 @@ export default function Home() {
         group: "uploaded",
         kind,
         tag: fileName.toLowerCase().endsWith(".kmz") ? "KMZ" : "KML",
-        description: `Lớp được đọc trực tiếp từ ${fileName}; dữ liệu chỉ tồn tại trong phiên trình duyệt hiện tại.`,
+        description: `Lớp được đọc trực tiếp từ ${fileName} và được lưu cục bộ trên thiết bị hiện tại.`,
         geojson,
         style: { ...style },
         initialStyle: { ...style },
@@ -285,6 +323,54 @@ export default function Home() {
     toast.success("Đã xóa lớp tải lên khỏi phiên làm việc");
   };
 
+  const resetWorkspace = () => {
+    if (!window.confirm("Đặt lại toàn bộ layer, style và nền bản đồ về mặc định?")) return;
+    clearWorkspace();
+    setLayers(createDefaultLayers());
+    setBasemap("satellite");
+    setSelectedLayerId(null);
+    setMeasurementMode(null);
+    setClearMeasurementToken((token) => token + 1);
+    toast.success("Đã đặt lại phiên bản đồ về mặc định");
+  };
+
+  const exportMap = async (format: ExportFormat) => {
+    const toastId = toast.loading(`Đang tạo ${format === "pdf" ? "báo cáo PDF" : "ảnh bản đồ"}…`);
+    setExportingFormat(format);
+    try {
+      const captureFormat = format === "jpeg" ? "jpeg" : "png";
+      const dataUrl = await mapCanvasRef.current?.capture(captureFormat);
+      if (!dataUrl) throw new Error("Không thể lấy nội dung canvas bản đồ.");
+
+      const fileName = mapFileName(format);
+      if (format === "pdf") {
+        await downloadPdfReport(dataUrl, fileName, {
+          visibleLayers: visibleCount,
+          totalLayers: layers.length,
+          basemap,
+          measurement: measurement?.primary,
+        });
+      } else {
+        downloadDataUrl(dataUrl, fileName);
+      }
+
+      toast.success(`Đã xuất ${fileName}`, {
+        id: toastId,
+        description: "Tệp đã được lưu vào thư mục tải xuống của trình duyệt.",
+      });
+    } catch (error) {
+      toast.error("Không thể xuất bản đồ", {
+        id: toastId,
+        description:
+          error instanceof Error
+            ? error.message
+            : "Hãy chờ nền bản đồ tải xong rồi thử lại.",
+      });
+    } finally {
+      setExportingFormat(null);
+    }
+  };
+
   return (
     <div className="gis-app-shell">
       <header className="app-header">
@@ -357,12 +443,30 @@ export default function Home() {
 
         <section className="map-workspace" aria-label="Không gian bản đồ">
           <MapCanvas
+            ref={mapCanvasRef}
             layers={layers}
             basemap={basemap}
             selectedLayerId={selectedLayerId}
             fitRequest={fitRequest}
+            measurementMode={measurementMode}
+            clearMeasurementToken={clearMeasurementToken}
             onSelectLayer={setSelectedLayerId}
             onCoordinatesChange={setCoordinates}
+            onMeasurementChange={setMeasurement}
+          />
+
+          <MeasureToolbar
+            mode={measurementMode}
+            summary={measurement}
+            onModeChange={(mode) => {
+              setMeasurementMode(mode);
+              if (mode) setSelectedLayerId(null);
+            }}
+            onFinish={() => setMeasurementMode(null)}
+            onClear={() => {
+              setMeasurementMode(null);
+              setClearMeasurementToken((token) => token + 1);
+            }}
           />
 
           <div className="map-top-tools">
@@ -374,16 +478,19 @@ export default function Home() {
               {sidebarOpen ? <PanelLeftClose size={16} /> : <Layers3 size={16} />}
               <span>{sidebarOpen ? "Thu gọn lớp" : "Danh mục lớp"}</span>
             </button>
-            <div className="coordinate-readout">
-              <Crosshair size={14} />
-              <div>
-                <strong>{coordinates.lat.toFixed(5)}°N</strong>
-                <span>{coordinates.lng.toFixed(5)}°E</span>
+            <div className="map-utility-actions">
+              <ExportMenu exporting={exportingFormat} onExport={exportMap} />
+              <div className="coordinate-readout">
+                <Crosshair size={14} />
+                <div>
+                  <strong>{coordinates.lat.toFixed(5)}°N</strong>
+                  <span>{coordinates.lng.toFixed(5)}°E</span>
+                </div>
               </div>
             </div>
           </div>
 
-          {!selectedLayer && (
+          {!selectedLayer && !measurementMode && !measurement && (
             <div className="map-help-chip">
               <MousePointer2 size={14} />
               <span>Chọn một lớp trên bản đồ hoặc danh mục để chỉnh hiển thị</span>
@@ -419,6 +526,23 @@ export default function Home() {
         <div className="status-upload">
           <span>Dữ liệu tải lên</span><strong>{uploadedCount}</strong>
         </div>
+        <i />
+        <button
+          type="button"
+          className={`status-persistence is-${persistenceStatus}`}
+          onClick={resetWorkspace}
+          title="Đặt lại trạng thái đã lưu"
+        >
+          <HardDriveDownload size={12} />
+          <span>Lưu cục bộ</span>
+          <strong>
+            {persistenceStatus === "saving"
+              ? "ĐANG LƯU"
+              : persistenceStatus === "error"
+                ? "LỖI BỘ NHỚ"
+                : "ĐÃ LƯU"}
+          </strong>
+        </button>
         <div className="status-spacer" />
         <div><span>CRS</span><strong>EPSG:4326 → 3857</strong></div>
       </footer>

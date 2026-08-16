@@ -6,6 +6,17 @@ import type { FeatureCollection } from "geojson";
 
 export type BasemapId = "osm" | "satellite" | "dark";
 
+export type MeasurementMode = "distance" | "area" | null;
+
+export type ExportFormat = "png" | "jpeg" | "pdf";
+
+export interface MeasurementSummary {
+  mode: Exclude<MeasurementMode, null>;
+  primary: string;
+  secondary: string;
+  points: number;
+}
+
 export type LayerGroupId =
   | "metro"
   | "stations"
@@ -48,4 +59,3 @@ export interface FitRequest {
   ids: string[];
   token: number;
 }
-

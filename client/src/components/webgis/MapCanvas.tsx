@@ -2,13 +2,22 @@
  * Triết lý “Bản đồ quy hoạch điều hành”: Leaflet là canvas ưu tiên; hiệu ứng,
  * popup và fitBounds phản hồi tức thời nhưng không làm gián đoạn thao tác GIS.
  */
-import { useEffect, useRef, useState } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import L, { type PathOptions } from "leaflet";
+import { toJpeg, toPng } from "html-to-image";
 import type { GeoJsonObject } from "geojson";
 import type {
   BasemapId,
   FitRequest,
   MapLayerDefinition,
+  MeasurementMode,
+  MeasurementSummary,
 } from "@/types/webgis";
 
 const BASEMAPS: Record<
@@ -37,8 +46,71 @@ interface MapCanvasProps {
   basemap: BasemapId;
   selectedLayerId: string | null;
   fitRequest: FitRequest | null;
+  measurementMode: MeasurementMode;
+  clearMeasurementToken: number;
   onSelectLayer: (layerId: string | null) => void;
   onCoordinatesChange: (coordinates: { lat: number; lng: number }) => void;
+  onMeasurementChange: (summary: MeasurementSummary | null) => void;
+}
+
+export interface MapCanvasHandle {
+  capture: (format: "png" | "jpeg") => Promise<string>;
+}
+
+function calculateDistance(points: L.LatLng[]): number {
+  return points.slice(1).reduce(
+    (total, point, index) => total + points[index].distanceTo(point),
+    0,
+  );
+}
+
+function calculateArea(points: L.LatLng[]): number {
+  if (points.length < 3) return 0;
+  const earthRadius = 6_378_137;
+  const radians = Math.PI / 180;
+  let area = 0;
+
+  points.forEach((point, index) => {
+    const next = points[(index + 1) % points.length];
+    area +=
+      (next.lng - point.lng) *
+      radians *
+      (2 + Math.sin(point.lat * radians) + Math.sin(next.lat * radians));
+  });
+
+  return Math.abs((area * earthRadius * earthRadius) / 2);
+}
+
+function distanceSummary(points: L.LatLng[]): MeasurementSummary | null {
+  if (points.length < 2) return null;
+  const meters = calculateDistance(points);
+  return {
+    mode: "distance",
+    primary:
+      meters >= 1_000
+        ? `${(meters / 1_000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} km`
+        : `${meters.toLocaleString("vi-VN", { maximumFractionDigits: 0 })} m`,
+    secondary: `${meters.toLocaleString("vi-VN", { maximumFractionDigits: 0 })} mét · ${points.length} điểm`,
+    points: points.length,
+  };
+}
+
+function areaSummary(points: L.LatLng[]): MeasurementSummary | null {
+  if (points.length < 3) return null;
+  const squareMeters = calculateArea(points);
+  const hectares = squareMeters / 10_000;
+  const squareKilometers = squareMeters / 1_000_000;
+  return {
+    mode: "area",
+    primary:
+      squareKilometers >= 1
+        ? `${squareKilometers.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} km²`
+        : hectares >= 1
+          ? `${hectares.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} ha`
+          : `${squareMeters.toLocaleString("vi-VN", { maximumFractionDigits: 0 })} m²`,
+    secondary: `${squareMeters.toLocaleString("vi-VN", { maximumFractionDigits: 0 })} m² · ${points.length} đỉnh`,
+    points: points.length,
+  };
 }
 
 function escapeHtml(value: unknown): string {
@@ -115,14 +187,17 @@ function applySvgEffects(
   });
 }
 
-export default function MapCanvas({
+const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas({
   layers,
   basemap,
   selectedLayerId,
   fitRequest,
+  measurementMode,
+  clearMeasurementToken,
   onSelectLayer,
   onCoordinatesChange,
-}: MapCanvasProps) {
+  onMeasurementChange,
+}: MapCanvasProps, forwardedRef) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const baseLayerRef = useRef<L.TileLayer | null>(null);
@@ -130,10 +205,116 @@ export default function MapCanvas({
   const layerRefs = useRef(new Map<string, L.GeoJSON>());
   const selectLayerRef = useRef(onSelectLayer);
   const coordinateRef = useRef(onCoordinatesChange);
+  const measurementModeRef = useRef<MeasurementMode>(measurementMode);
+  const measurementChangeRef = useRef(onMeasurementChange);
+  const measurementGroupRef = useRef<L.FeatureGroup | null>(null);
+  const measurementPointsRef = useRef<L.LatLng[]>([]);
+  const previousMeasurementModeRef = useRef<MeasurementMode>(null);
+  const appendMeasurementPointRef = useRef<(latlng: L.LatLng) => void>(() => undefined);
   const [ready, setReady] = useState(false);
 
   selectLayerRef.current = onSelectLayer;
   coordinateRef.current = onCoordinatesChange;
+  measurementModeRef.current = measurementMode;
+  measurementChangeRef.current = onMeasurementChange;
+
+  const redrawMeasurement = () => {
+    const group = measurementGroupRef.current;
+    const mode = measurementModeRef.current ?? previousMeasurementModeRef.current;
+    if (!group || !mode) return;
+
+    const points = measurementPointsRef.current;
+    group.clearLayers();
+    points.forEach((point, index) => {
+      L.circleMarker(point, {
+        pane: "measurementPane",
+        radius: 5,
+        color: "#102A43",
+        weight: 2,
+        fillColor: "#F2A900",
+        fillOpacity: 1,
+        interactive: false,
+      })
+        .bindTooltip(String(index + 1), {
+          permanent: true,
+          direction: "center",
+          className: "measure-vertex-label",
+        })
+        .addTo(group);
+    });
+
+    if (points.length >= 2) {
+      const shapeOptions: L.PathOptions = {
+        pane: "measurementPane",
+        color: "#F2A900",
+        weight: 4,
+        opacity: 1,
+        dashArray: mode === "distance" ? "10 7" : "",
+        fillColor: "#F2A900",
+        fillOpacity: 0.2,
+        interactive: false,
+      };
+      if (mode === "area" && points.length >= 3) {
+        L.polygon(points, shapeOptions).addTo(group);
+      } else {
+        L.polyline(points, shapeOptions).addTo(group);
+      }
+    }
+
+    const summary =
+      mode === "distance" ? distanceSummary(points) : areaSummary(points);
+    measurementChangeRef.current(summary);
+
+    if (summary && points.length) {
+      L.marker(points[points.length - 1], {
+        pane: "measurementPane",
+        interactive: false,
+        icon: L.divIcon({
+          className: "measure-total-marker",
+          html: `<span>${summary.primary}</span>`,
+          iconAnchor: [-8, 18],
+        }),
+      }).addTo(group);
+    }
+  };
+
+  appendMeasurementPointRef.current = (latlng) => {
+    measurementPointsRef.current = [...measurementPointsRef.current, latlng];
+    redrawMeasurement();
+  };
+
+  useImperativeHandle(
+    forwardedRef,
+    () => ({
+      capture: async (format) => {
+        const target = containerRef.current;
+        const map = mapRef.current;
+        if (!target || !map) throw new Error("Bản đồ chưa sẵn sàng để xuất.");
+
+        map.closePopup();
+        map.invalidateSize();
+        await document.fonts.ready;
+        await new Promise((resolve) => window.setTimeout(resolve, 180));
+
+        const options = {
+          cacheBust: true,
+          pixelRatio: 2,
+          // Khung bản đồ không cần typography của giao diện. Tắt nhúng font để
+          // tránh html-to-image đọc stylesheet Google Fonts chéo miền.
+          skipFonts: true,
+          backgroundColor: basemap === "dark" ? "#101820" : "#FFFFFF",
+          filter: (node: HTMLElement) =>
+            !node.classList?.contains("leaflet-control-zoom") &&
+            !node.classList?.contains("leaflet-popup"),
+        };
+
+        return format === "jpeg"
+          ? toJpeg(target, { ...options, quality: 0.94 })
+          : toPng(target, options);
+      },
+    }),
+    [basemap],
+  );
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -150,6 +331,9 @@ export default function MapCanvas({
     map.createPane("todPane").style.zIndex = "410";
     map.createPane("routePane").style.zIndex = "430";
     map.createPane("stationPane").style.zIndex = "450";
+    map.createPane("measurementPane").style.zIndex = "480";
+
+    measurementGroupRef.current = L.featureGroup().addTo(map);
 
     L.control.zoom({ position: "bottomright" }).addTo(map);
     L.control.scale({
@@ -159,7 +343,10 @@ export default function MapCanvas({
     }).addTo(map);
 
     const baseConfig = BASEMAPS[basemap];
-    const baseLayer = L.tileLayer(baseConfig.url, baseConfig).addTo(map);
+    const baseLayer = L.tileLayer(baseConfig.url, {
+      ...baseConfig,
+      crossOrigin: "anonymous",
+    }).addTo(map);
     baseLayer.once("load", () => setReady(true));
     baseLayerRef.current = baseLayer;
     baseMapIdRef.current = basemap;
@@ -167,7 +354,13 @@ export default function MapCanvas({
     map.on("mousemove", (event) => {
       coordinateRef.current({ lat: event.latlng.lat, lng: event.latlng.lng });
     });
-    map.on("click", () => selectLayerRef.current(null));
+    map.on("click", (event) => {
+      if (measurementModeRef.current) {
+        appendMeasurementPointRef.current(event.latlng);
+        return;
+      }
+      selectLayerRef.current(null);
+    });
 
     const fallbackTimer = window.setTimeout(() => setReady(true), 1100);
     mapRef.current = map;
@@ -178,6 +371,7 @@ export default function MapCanvas({
       map.remove();
       mapRef.current = null;
       layerRefs.current.clear();
+      measurementGroupRef.current = null;
     };
   }, []);
 
@@ -188,7 +382,10 @@ export default function MapCanvas({
     if (baseLayerRef.current) map.removeLayer(baseLayerRef.current);
     setReady(false);
     const config = BASEMAPS[basemap];
-    const nextLayer = L.tileLayer(config.url, config);
+    const nextLayer = L.tileLayer(config.url, {
+      ...config,
+      crossOrigin: "anonymous",
+    });
     nextLayer.once("load", () => setReady(true));
     nextLayer.addTo(map).bringToBack();
     baseLayerRef.current = nextLayer;
@@ -236,6 +433,11 @@ export default function MapCanvas({
             );
             featureLayer.on("click", (event: L.LeafletMouseEvent) => {
               L.DomEvent.stopPropagation(event.originalEvent);
+              if (measurementModeRef.current) {
+                featureLayer.closePopup();
+                appendMeasurementPointRef.current(event.latlng);
+                return;
+              }
               selectLayerRef.current(definition.id);
             });
           },
@@ -275,6 +477,30 @@ export default function MapCanvas({
 
   useEffect(() => {
     const map = mapRef.current;
+    if (!map || !containerRef.current) return;
+
+    containerRef.current.classList.toggle("is-measuring", Boolean(measurementMode));
+    if (measurementMode) {
+      map.doubleClickZoom.disable();
+      if (measurementMode !== previousMeasurementModeRef.current) {
+        measurementPointsRef.current = [];
+        measurementGroupRef.current?.clearLayers();
+        measurementChangeRef.current(null);
+      }
+      previousMeasurementModeRef.current = measurementMode;
+    } else {
+      map.doubleClickZoom.enable();
+    }
+  }, [measurementMode]);
+
+  useEffect(() => {
+    measurementPointsRef.current = [];
+    measurementGroupRef.current?.clearLayers();
+    measurementChangeRef.current(null);
+  }, [clearMeasurementToken]);
+
+  useEffect(() => {
+    const map = mapRef.current;
     if (!map || !fitRequest?.ids.length) return;
 
     const bounds = L.latLngBounds([]);
@@ -310,4 +536,8 @@ export default function MapCanvas({
       </div>
     </div>
   );
-}
+});
+
+MapCanvas.displayName = "MapCanvas";
+
+export default MapCanvas;
