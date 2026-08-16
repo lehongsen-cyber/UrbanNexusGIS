@@ -31,3 +31,12 @@ Tất cả tọa độ KML là **WGS84 `[longitude, latitude]`** và được Le
 4. TOD Thủ Thiêm: 3 polygon.
 
 Các polygon được giữ ở chuẩn **WGS84 `[longitude, latitude]`**; phần CAD, annotation và geometry hướng tuyến không thuộc thư mục TOD được loại để bản đồ phản hồi ổn định.
+
+## Lớp đường sắt cấp quốc gia và Metro Hà Nội
+
+| Tệp | Cấu trúc đã kiểm kê | Vai trò sử dụng |
+|---|---|---|
+| `ĐườngsắttốcđộcaoBắcNam.kmz` | 1 LineString hướng tuyến gồm 41.378 đỉnh và 23 Point nhà ga | Nạp thành **Đường sắt tốc độ cao Bắc–Nam** cùng lớp ga tốc độ cao; giữ đúng WGS84 từ KMZ nguồn. |
+| `MetroHàNội[Biggee.vn].kml` | 22 LineString hướng tuyến và 652 Point nhà ga trong các folder rõ ràng | Nạp thành **Metro Hà Nội** và **Nhà ga Metro Hà Nội**; giữ toàn bộ tuyến/ga nguồn nhưng tối ưu thành FeatureCollection tĩnh. |
+
+Hai nguồn dùng chuẩn **WGS84 `[longitude, latitude]`**. Metro Hà Nội được tạo bảng màu xanh–tím độc lập để không lẫn với trạng thái Metro TP.HCM; đường sắt tốc độ cao Bắc–Nam dùng đỏ gạch đậm để phân biệt hành lang quốc gia.

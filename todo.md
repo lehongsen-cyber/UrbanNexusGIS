@@ -1,5 +1,15 @@
 # Công việc mở rộng Web GIS
 
+## Trao đổi shape và đường sắt cấp quốc gia
+
+- [x] Kiểm kê geometry, thuộc tính và phạm vi của KML/KMZ đường sắt tốc độ cao Bắc–Nam và Metro Hà Nội.
+- [x] Chuyển đổi, tối ưu và nạp đường sắt tốc độ cao Bắc–Nam vào nhóm layer riêng.
+- [x] Chuyển đổi và nạp các tuyến/ga Metro Hà Nội, có màu phân biệt với Metro TP.HCM.
+- [x] Cho phép đổi tên shape ngay trong Style Panel và lưu tên vào LocalStorage.
+- [x] Bổ sung xuất shape đã chọn/toàn bộ sang GeoJSON hoặc KML.
+- [x] Bổ sung nhập GeoJSON/KML thành shape có thể chỉnh style và lưu cục bộ.
+- [x] Kiểm thử dữ liệu đường sắt, đổi tên, xuất/nhập shape, build và checkpoint mới.
+
 ## Yêu thích, TOD nâng cao và shape vẽ tay
 
 - [x] Rà soát metadata Metro/TOD để xác định tuyến và ga lân cận từng polygon.
@@ -62,3 +72,10 @@
 - Yêu thích/shape: đã lưu vị trí con trỏ vào LocalStorage; hình tròn được tạo bằng hai click, trở thành lớp `SHAPE`, tự mở Style Panel với màu, nét liền/gạch/chấm, opacity và ba hiệu ứng hiện hữu.
 - Khôi phục: tải lại ứng dụng vẫn có danh sách yêu thích và `Shape vẽ tay` với hình tròn đã tạo. Popup `TOD Bắc Hải / Polygon_001` hiển thị 3 tuyến và 4 ga gần nhất, bao gồm khoảng cách xấp xỉ theo km/m.
 - Bộ lọc TOD: ẩn `TOD Bắc Hải` chuyển đúng 1/1 sang 0/1, giảm nhóm quy mô nhỏ từ 3/3 xuống 2/3; bật lại khôi phục toàn bộ. Build production, desktop và mobile đều xác nhận không có lỗi TypeScript hay runtime mới.
+- Đường sắt mới: sidebar hiển thị riêng 1 hành lang tốc độ cao, 23 ga Bắc–Nam, 22 tuyến và 652 ga Metro Hà Nội; panel shape có đầy đủ nhập GeoJSON/KML và hai nút xuất GeoJSON/KML.
+- Đổi tên shape: chọn shape hiện hữu mở Style Panel với mục `00 · Quản lý shape`, trường `Tên hiển thị`, đầy đủ style màu/nét/opacity/effect và thao tác xóa vẫn giữ nguyên.
+- Khôi phục tên: đổi shape thành `Ranh giới khảo sát thử nghiệm`, tải lại ứng dụng và xác nhận tên mới còn nguyên trong nhóm `Shape vẽ tay` sau khi đọc LocalStorage.
+- Xuất shape: GeoJSON tải xuống thành công với tên shape đã đổi và geometry 5.092 bytes; KML cũng xuất thành công từ cùng shape qua phản hồi của giao diện.
+- Nhập shape: tải lại GeoJSON vừa xuất tạo thêm một lớp `SHAPE · NHẬP`, tự phóng đến geometry, mở Style Panel và giữ đầy đủ trường đổi tên/các điều khiển style; số shape tăng từ 1 lên 2.
+- Xác minh kỹ thuật: TypeScript check và production build hoàn tất thành công; console sau nhập shape không ghi nhận lỗi runtime mới.
+- Metro Hà Nội: thao tác phóng lớp đưa bản đồ tới vùng Hà Nội với dữ liệu 22 tuyến và 652 ga hiển thị trong phạm vi 10 km, xác nhận geometry KML được nạp đúng vị trí.

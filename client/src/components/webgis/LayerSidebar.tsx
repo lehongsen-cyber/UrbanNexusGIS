@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { LucideIcon } from "lucide-react";
 import FavoritesPanel from "@/components/webgis/FavoritesPanel";
+import ShapeExchangePanel from "@/components/webgis/ShapeExchangePanel";
 import {
   ChevronDown,
   CircleDot,
@@ -57,6 +58,9 @@ interface LayerSidebarProps {
   onFitFavorite: (favorite: MapFavorite) => void;
   onRemoveFavorite: (id: string) => void;
   onSaveCurrentLocation: () => void;
+  isImportingShapes: boolean;
+  onImportShapes: (files: File[]) => void;
+  onExportShapes: (format: "geojson" | "kml") => void;
   onSelectLayer: (id: string) => void;
   onToggleLayer: (id: string) => void;
   onToggleGroup: (group: LayerGroupId, visible: boolean) => void;
@@ -74,6 +78,20 @@ interface GroupMeta {
 
 const GROUPS: GroupMeta[] = [
   {
+    id: "highSpeedRail",
+    title: "Đường sắt tốc độ cao",
+    subtitle: "Hành lang Bắc–Nam",
+    color: "#C93428",
+    icon: Route,
+  },
+  {
+    id: "highSpeedStations",
+    title: "Ga tốc độ cao",
+    subtitle: "Điểm ga Bắc–Nam",
+    color: "#C93428",
+    icon: MapPin,
+  },
+  {
     id: "metro",
     title: "Đường sắt đô thị",
     subtitle: "Các tuyến Metro",
@@ -85,6 +103,20 @@ const GROUPS: GroupMeta[] = [
     title: "Nhà ga Metro",
     subtitle: "Điểm ga & đầu mối",
     color: "#D39B2C",
+    icon: MapPin,
+  },
+  {
+    id: "hanoiMetro",
+    title: "Metro Hà Nội",
+    subtitle: "Mạng lưới 22 tuyến",
+    color: "#6446B7",
+    icon: TrainFront,
+  },
+  {
+    id: "hanoiStations",
+    title: "Nhà ga Metro Hà Nội",
+    subtitle: "Điểm ga và đầu mối",
+    color: "#6446B7",
     icon: MapPin,
   },
   {
@@ -320,6 +352,9 @@ export default function LayerSidebar({
   onFitFavorite,
   onRemoveFavorite,
   onSaveCurrentLocation,
+  isImportingShapes,
+  onImportShapes,
+  onExportShapes,
   onSelectLayer,
   onToggleLayer,
   onToggleGroup,
@@ -330,6 +365,7 @@ export default function LayerSidebar({
   const [isDragging, setIsDragging] = useState(false);
   const activeLayerCount = layers.filter((layer) => layer.visible).length;
   const uploadedLayerCount = layers.filter((layer) => layer.source === "uploaded").length;
+  const drawnLayerCount = layers.filter((layer) => layer.source === "drawn").length;
   const groupedLayers = useMemo(
     () =>
       Object.fromEntries(
@@ -534,6 +570,13 @@ export default function LayerSidebar({
             onFit={onFitFavorite}
             onRemove={onRemoveFavorite}
             onSaveCurrentLocation={onSaveCurrentLocation}
+          />
+
+          <ShapeExchangePanel
+            shapeCount={drawnLayerCount}
+            isImporting={isImportingShapes}
+            onImport={onImportShapes}
+            onExport={onExportShapes}
           />
 
           <section className="sidebar-block upload-block">

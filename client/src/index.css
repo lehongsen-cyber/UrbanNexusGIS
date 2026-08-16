@@ -3126,3 +3126,170 @@ white-space: nowrap;
   letter-spacing: 0;
   text-transform: none;
 }
+
+/* Bản đồ quy hoạch điều hành: local shape exchange and naming remain compact, technical, and action-led. */
+.shape-exchange {
+  padding-bottom: 13px;
+  border-bottom: 1px solid #dbe4e9;
+}
+
+.shape-exchange p {
+  margin: 6px 0 9px;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 9px;
+  line-height: 1.45;
+  color: #647985;
+}
+
+.shape-exchange-actions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.82fr;
+  gap: 4px;
+}
+
+.shape-exchange-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 31px;
+  padding: 0 5px;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  color: #153953;
+  background: #f2f6f8;
+  border: 1px solid #cfdee5;
+}
+
+.shape-exchange-actions button:first-child {
+  color: #fff;
+  background: #153953;
+  border-color: #102a43;
+}
+
+.shape-exchange-actions button:hover:not(:disabled) {
+  border-color: #d69b12;
+  box-shadow: inset 0 -2px 0 var(--amber);
+}
+
+.shape-exchange-actions button:disabled { opacity: 0.45; }
+.shape-exchange-count { display: block; margin-top: 6px; font-size: 8px; color: #728692; }
+
+.shape-name-section { padding-bottom: 11px; }
+.shape-name-control { display: grid; gap: 5px; }
+.shape-name-control > span { font-size: 8px; font-weight: 700; color: #637886; letter-spacing: 0.05em; text-transform: uppercase; }
+.shape-name-control input { width: 100%; height: 34px; padding: 0 9px; font-family: "IBM Plex Sans", sans-serif; font-size: 12px; color: #102a43; background: #f7fafb; border: 1px solid #cad9e1; border-radius: 0; }
+.shape-name-control input:focus { border-color: var(--amber); outline: 2px solid rgba(242, 169, 0, 0.18); }
+
+/* Control-room refinement: readable IBM Plex Sans carries actions; Barlow remains for system signals. */
+.basemap-switcher button,
+.region-switcher button,
+.metro-status-legend span,
+.metro-status-filter > button > span,
+.tod-filter > button span,
+.layer-copy strong,
+.layer-copy small,
+.group-copy small,
+.map-export-trigger,
+.map-sidebar-toggle,
+.map-search-results strong,
+.map-search-results small,
+.map-search-result,
+.export-menu > button strong,
+.export-menu > button small,
+.coordinate-readout,
+.measure-tool-buttons button,
+.drawing-tool-grid button,
+.drawing-mode-note,
+.map-help-chip span {
+  font-family: "IBM Plex Sans", sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.layer-copy strong {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.layer-copy small,
+.group-copy small {
+  font-size: 7.5px;
+  letter-spacing: 0.025em;
+}
+
+/* Every floating map utility receives the same navy cap, neutral body and technical outline. */
+.map-search,
+.map-export-trigger,
+.coordinate-readout,
+.map-sidebar-toggle {
+  border-top: 3px solid var(--navy-800);
+  border-radius: 0;
+  box-shadow: 0 8px 20px rgba(7, 26, 43, 0.17), 0 0 0 1px rgba(255, 255, 255, 0.52) inset;
+}
+
+.map-search:focus-within {
+  border-top-color: var(--amber);
+}
+
+.map-export-trigger:hover,
+.map-export-trigger.is-open,
+.map-sidebar-toggle:hover {
+  border-top-color: var(--amber);
+}
+
+.coordinate-readout {
+  gap: 7px;
+}
+
+.coordinate-readout strong,
+.coordinate-readout span {
+  font-family: "Barlow Condensed", sans-serif;
+  letter-spacing: 0.035em;
+}
+
+/* Infrastructure ledger: group swatches and rows carry the data-color rhythm before the user reads labels. */
+.layer-group-header {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--group-color) 7%, white), #f4f7f8 56%, #eef3f5);
+}
+
+.layer-row {
+  position: relative;
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--group-color) 4%, transparent), transparent 54%);
+}
+
+.layer-row::after {
+  position: absolute;
+  top: 50%;
+  right: 39px;
+  width: 12px;
+  height: 2px;
+  pointer-events: none;
+  content: "";
+  background: var(--group-color);
+  opacity: 0.24;
+  transform: translateY(-50%);
+}
+
+.layer-row.is-selected::after,
+.layer-row:hover::after {
+  opacity: 0.72;
+}
+
+.layer-swatch-line {
+  border-top-width: 3px;
+  filter: drop-shadow(0 1px 0 rgba(7, 26, 43, 0.1));
+}
+
+.layer-action {
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.layer-action:hover {
+  box-shadow: inset 0 -2px 0 var(--amber);
+}

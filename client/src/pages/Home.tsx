@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { kml as kmlToGeoJson } from "@tmcw/togeojson";
-import type { FeatureCollection, Geometry } from "geojson";
+import type { Feature, FeatureCollection, Geometry } from "geojson";
 import {
   Crosshair,
   Database,
@@ -140,6 +140,7 @@ export default function Home() {
     () => typeof window === "undefined" || window.innerWidth > 860,
   );
   const [isUploading, setIsUploading] = useState(false);
+  const [isImportingShapes, setIsImportingShapes] = useState(false);
   const [coordinates, setCoordinates] = useState({ lat: 15.9031, lng: 105.8067 });
   const [measurementMode, setMeasurementMode] = useState<MeasurementMode>(null);
   const [measurement, setMeasurement] = useState<MeasurementSummary | null>(null);
@@ -399,6 +400,119 @@ export default function Home() {
     };
   }, []);
 
+  const createImportedShapeLayer = useCallback((collection: FeatureCollection, fileName: string): MapLayerDefinition => {
+    const kind = inferGeometryKind(collection);
+    const shapeKind: Extract<LayerGeometryKind, "line" | "polygon"> = kind === "line" ? "line" : "polygon";
+    const style = drawnStyle(shapeKind);
+    return {
+      id: `drawn-import-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: safeLayerName(fileName),
+      group: "drawn",
+      kind,
+      tag: "SHAPE · NHẬP",
+      description: `Shape được nhập từ ${fileName}. Có thể đổi tên, style và xuất lại ngay trên thiết bị này.`,
+      geojson: collection,
+      style: { ...style },
+      initialStyle: { ...style },
+      visible: true,
+      source: "drawn",
+      fileName,
+    };
+  }, []);
+
+  const renameDrawnLayer = useCallback((layerId: string, rawName: string) => {
+    const name = rawName.replace(/\s+/g, " ").slice(0, 80);
+    setLayers((current) => current.map((layer) =>
+      layer.id === layerId && layer.source === "drawn"
+        ? { ...layer, name: name || "Shape chưa đặt tên" }
+        : layer,
+    ));
+  }, []);
+
+  const parseGeoJsonText = useCallback((text: string): FeatureCollection => {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      throw new Error("Nội dung GeoJSON không hợp lệ.");
+    }
+    if (!parsed || typeof parsed !== "object") throw new Error("Không tìm thấy FeatureCollection GeoJSON.");
+    const candidate = parsed as Partial<FeatureCollection> & Partial<Feature>;
+    if (candidate.type === "FeatureCollection" && Array.isArray(candidate.features)) return candidate as FeatureCollection;
+    if (candidate.type === "Feature" && candidate.geometry) return { type: "FeatureCollection", features: [candidate as Feature] };
+    throw new Error("Chỉ hỗ trợ Feature hoặc FeatureCollection GeoJSON.");
+  }, []);
+
+  const importShapeFiles = useCallback(async (files: File[]) => {
+    setIsImportingShapes(true);
+    const imported: MapLayerDefinition[] = [];
+    const errors: string[] = [];
+    for (const file of files) {
+      try {
+        const text = await file.text();
+        const collection = /\.kml$/i.test(file.name) ? parseKmlText(text) : parseGeoJsonText(text);
+        if (!collection.features.length) throw new Error("Tệp không có shape hợp lệ.");
+        imported.push(createImportedShapeLayer(collection, file.name));
+      } catch (error) {
+        errors.push(`${file.name}: ${error instanceof Error ? error.message : "Không thể đọc tệp."}`);
+      }
+    }
+    if (imported.length) {
+      setLayers((current) => [...current, ...imported]);
+      setSelectedLayerId(imported[0].id);
+      fitIds(imported.map((layer) => layer.id));
+      toast.success(`Đã nhập ${imported.length} shape`, { description: "Các shape mới đã sẵn sàng để đổi tên và chỉnh hiển thị." });
+    }
+    if (errors.length) toast.error("Không thể nhập một số shape", { description: errors.join(" · ") });
+    setIsImportingShapes(false);
+  }, [createImportedShapeLayer, fitIds, parseGeoJsonText]);
+
+  const xmlEscape = (value: string) => value.replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[char] || char);
+  const kmlCoordinates = (coordinates: unknown): string => (coordinates as number[][]).map(([longitude, latitude, altitude = 0]) => `${longitude},${latitude},${altitude}`).join(" ");
+  const geometryToKml = (geometry: Geometry | null): string => {
+    if (!geometry) return "";
+    if (geometry.type === "Point") return `<Point><coordinates>${kmlCoordinates([geometry.coordinates])}</coordinates></Point>`;
+    if (geometry.type === "LineString") return `<LineString><tessellate>1</tessellate><coordinates>${kmlCoordinates(geometry.coordinates)}</coordinates></LineString>`;
+    if (geometry.type === "Polygon") return `<Polygon><outerBoundaryIs><LinearRing><coordinates>${kmlCoordinates(geometry.coordinates[0])}</coordinates></LinearRing></outerBoundaryIs>${geometry.coordinates.slice(1).map((ring) => `<innerBoundaryIs><LinearRing><coordinates>${kmlCoordinates(ring)}</coordinates></LinearRing></innerBoundaryIs>`).join("")}</Polygon>`;
+    if (geometry.type === "MultiPoint" || geometry.type === "MultiLineString" || geometry.type === "MultiPolygon" || geometry.type === "GeometryCollection") {
+      const parts = geometry.type === "MultiPoint"
+        ? geometry.coordinates.map((point) => geometryToKml({ type: "Point", coordinates: point }))
+        : geometry.type === "MultiLineString"
+          ? geometry.coordinates.map((line) => geometryToKml({ type: "LineString", coordinates: line }))
+          : geometry.type === "MultiPolygon"
+            ? geometry.coordinates.map((polygon) => geometryToKml({ type: "Polygon", coordinates: polygon }))
+            : geometry.geometries.map(geometryToKml);
+      return `<MultiGeometry>${parts.join("")}</MultiGeometry>`;
+    }
+    return "";
+  };
+
+  const exportShapes = useCallback((format: "geojson" | "kml") => {
+    const shapes = layers.filter((layer) => layer.source === "drawn");
+    if (!shapes.length) {
+      toast.message("Chưa có shape để xuất");
+      return;
+    }
+    const collection: FeatureCollection = {
+      type: "FeatureCollection",
+      features: shapes.flatMap((layer) => layer.geojson.features.map((feature) => ({
+        ...feature,
+        properties: { ...feature.properties, shapeName: layer.name, layerId: layer.id, source: "Web GIS shape" },
+      }))),
+    };
+    const content = format === "geojson"
+      ? JSON.stringify(collection, null, 2)
+      : `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Shape Web GIS</name>${shapes.flatMap((layer) => layer.geojson.features.map((feature) => `<Placemark><name>${xmlEscape(layer.name)}</name><description>${xmlEscape(layer.description)}</description>${geometryToKml(feature.geometry)}</Placemark>`)).join("")}</Document></kml>`;
+    const mime = format === "geojson" ? "application/geo+json" : "application/vnd.google-earth.kml+xml";
+    const url = URL.createObjectURL(new Blob([content], { type: `${mime};charset=utf-8` }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `shape-web-gis-${new Date().toISOString().slice(0, 10)}.${format === "geojson" ? "geojson" : "kml"}`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Đã xuất ${shapes.length} shape dạng ${format.toUpperCase()}`);
+  }, [layers]);
+
   const completeDrawing = useCallback((drawing: DrawingCompletion) => {
     const layer = createDrawnLayer(drawing);
     setLayers((current) => [...current, layer]);
@@ -623,6 +737,9 @@ export default function Home() {
           onFitFavorite={fitFavorite}
           onRemoveFavorite={(id) => setFavorites((current) => current.filter((favorite) => favorite.id !== id))}
           onSaveCurrentLocation={saveCurrentLocation}
+          isImportingShapes={isImportingShapes}
+          onImportShapes={importShapeFiles}
+          onExportShapes={exportShapes}
           onSelectLayer={(id) => {
             setSelectedLayerId(id);
             setLayers((current) =>
@@ -730,6 +847,7 @@ export default function Home() {
             onReset={resetSelectedStyle}
             onFit={() => selectedLayer && fitIds([selectedLayer.id])}
             onDelete={deleteSelectedLayer}
+            onRename={(name) => selectedLayer && renameDrawnLayer(selectedLayer.id, name)}
           />
         </section>
       </main>

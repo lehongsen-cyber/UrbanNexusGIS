@@ -20,8 +20,12 @@ export interface MeasurementSummary {
 }
 
 export type LayerGroupId =
+  | "highSpeedRail"
+  | "highSpeedStations"
   | "metro"
   | "stations"
+  | "hanoiMetro"
+  | "hanoiStations"
   | "tod"
   | "ringRoads"
   | "expressways"

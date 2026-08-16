@@ -16,6 +16,8 @@ import type {
   MapLayerDefinition,
 } from "@/types/webgis";
 import { HCMC_METRO_SOURCE } from "@/data/hcmcMetroSource";
+import { HANOI_METRO_SOURCE } from "@/data/hanoiMetroSource";
+import { NATIONAL_HIGH_SPEED_RAIL_SOURCE } from "@/data/nationalHighSpeedRailSource";
 
 type Coordinate = [number, number];
 type Station = [name: string, longitude: number, latitude: number];
@@ -199,6 +201,82 @@ const stationLayers: MapLayerDefinition[] = HCMC_METRO_SOURCE.routes.map((route)
   });
 });
 
+/** Đường sắt tốc độ cao Bắc–Nam và 23 ga, trích trực tiếp từ KMZ người dùng cung cấp. */
+const highSpeedRailLayers: MapLayerDefinition[] = [
+  createLayer({
+    id: "high-speed-rail-north-south",
+    name: "Đường sắt tốc độ cao Bắc–Nam",
+    group: "highSpeedRail",
+    kind: "line",
+    tag: "ĐSTĐC",
+    description: `${NATIONAL_HIGH_SPEED_RAIL_SOURCE.route.coordinates.length.toLocaleString("vi-VN")} đỉnh WGS84 từ ĐườngsắttốcđộcaoBắcNam.kmz.`,
+    geojson: featureCollection([
+      lineFeature(
+        "Đường sắt tốc độ cao Bắc–Nam",
+        NATIONAL_HIGH_SPEED_RAIL_SOURCE.route.coordinates.map(
+          ([longitude, latitude]) => [longitude, latitude] as Coordinate,
+        ),
+        { source: "ĐườngsắttốcđộcaoBắcNam.kmz", status: "Hành lang quốc gia" },
+      ),
+    ]),
+    style: { strokeColor: "#C93428", fillColor: "#C93428", weight: 3.8, dashArray: "13 7" },
+  }),
+  createLayer({
+    id: "high-speed-rail-stations",
+    name: "Ga đường sắt tốc độ cao Bắc–Nam",
+    group: "highSpeedStations",
+    kind: "point",
+    tag: `GA · ${NATIONAL_HIGH_SPEED_RAIL_SOURCE.stations.length}`,
+    description: `${NATIONAL_HIGH_SPEED_RAIL_SOURCE.stations.length} ga trích từ ĐườngsắttốcđộcaoBắcNam.kmz.`,
+    geojson: featureCollection(
+      pointFeatures(
+        NATIONAL_HIGH_SPEED_RAIL_SOURCE.stations.map(
+          (station) => [station.name, station.coordinates[0], station.coordinates[1]] as Station,
+        ),
+      ),
+    ),
+    style: { strokeColor: "#C93428", fillColor: "#FFF7ED", weight: 2.2, opacity: 1, fillOpacity: 1, radius: 4.6 },
+  }),
+];
+
+/** Mạng lưới 22 tuyến và 652 ga Metro Hà Nội từ KML Biggee người dùng cung cấp. */
+const hanoiMetroLayers: MapLayerDefinition[] = [
+  createLayer({
+    id: "hanoi-metro-network",
+    name: "Hệ thống Metro Hà Nội",
+    group: "hanoiMetro",
+    kind: "line",
+    tag: `${HANOI_METRO_SOURCE.routes.length} TUYẾN`,
+    description: `${HANOI_METRO_SOURCE.routes.length} hướng tuyến từ MetroHàNội[Biggee.vn].kml.`,
+    geojson: featureCollection(
+      HANOI_METRO_SOURCE.routes.map((route) =>
+        lineFeature(
+          route.name,
+          route.coordinates.map(([longitude, latitude]) => [longitude, latitude] as Coordinate),
+          { source: "MetroHàNội[Biggee.vn].kml", system: "Metro Hà Nội" },
+        ),
+      ),
+    ),
+    style: { strokeColor: "#6446B7", fillColor: "#6446B7", weight: 3.7, dashArray: "8 4" },
+  }),
+  createLayer({
+    id: "hanoi-metro-stations",
+    name: "Nhà ga Metro Hà Nội",
+    group: "hanoiStations",
+    kind: "point",
+    tag: `GA · ${HANOI_METRO_SOURCE.stations.length}`,
+    description: `${HANOI_METRO_SOURCE.stations.length} điểm ga từ MetroHàNội[Biggee.vn].kml.`,
+    geojson: featureCollection(
+      pointFeatures(
+        HANOI_METRO_SOURCE.stations.map(
+          (station) => [station.name, station.coordinates[0], station.coordinates[1]] as Station,
+        ),
+      ),
+    ),
+    style: { strokeColor: "#6446B7", fillColor: "#F7F2FF", weight: 1.7, opacity: 0.95, fillOpacity: 0.95, radius: 3.6 },
+  }),
+];
+
 const TOD_COLORS: Record<string, string> = {
   "tod-thang-loi": "#B86816",
   "tod-bac-hai": "#C43F62",
@@ -380,6 +458,8 @@ const expresswayLayers: MapLayerDefinition[] = [
 ];
 
 export const DEFAULT_LAYERS: MapLayerDefinition[] = [
+  ...highSpeedRailLayers,
+  ...hanoiMetroLayers,
   ...todLayers,
   ...ringRoadLayers,
   ...expresswayLayers,

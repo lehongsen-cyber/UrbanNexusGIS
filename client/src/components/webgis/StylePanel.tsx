@@ -20,6 +20,7 @@ interface StylePanelProps {
   onReset: () => void;
   onFit: () => void;
   onDelete: () => void;
+  onRename: (name: string) => void;
 }
 
 function EffectToggle({
@@ -59,6 +60,7 @@ export default function StylePanel({
   onReset,
   onFit,
   onDelete,
+  onRename,
 }: StylePanelProps) {
   const dashPreset = layer?.style.dashArray || "solid";
 
@@ -84,6 +86,23 @@ export default function StylePanel({
               <span>{layer.tag}</span>
               <p>{layer.description}</p>
             </div>
+
+            {layer.source === "drawn" && (
+              <section className="style-section shape-name-section">
+                <div className="style-section-title">
+                  <span>00</span><strong>Quản lý shape</strong>
+                </div>
+                <label className="shape-name-control">
+                  <span>Tên hiển thị</span>
+                  <input
+                    value={layer.name}
+                    maxLength={80}
+                    onChange={(event) => onRename(event.target.value)}
+                    aria-label="Đổi tên shape"
+                  />
+                </label>
+              </section>
+            )}
 
             <section className="style-section">
               <div className="style-section-title">
