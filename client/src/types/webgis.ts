@@ -10,6 +10,8 @@ export type MeasurementMode = "distance" | "area" | null;
 
 export type ExportFormat = "png" | "jpeg" | "pdf";
 
+export type MapRegionPreset = "vietnam" | "hcmc" | "dong-nai" | "binh-duong";
+
 export interface MeasurementSummary {
   mode: Exclude<MeasurementMode, null>;
   primary: string;
@@ -58,5 +60,5 @@ export interface MapLayerDefinition {
 export interface FitRequest {
   ids: string[];
   token: number;
-  preset?: "vietnam";
+  preset?: MapRegionPreset;
 }

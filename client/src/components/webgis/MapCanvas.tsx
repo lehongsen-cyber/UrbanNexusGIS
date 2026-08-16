@@ -16,6 +16,7 @@ import type {
   BasemapId,
   FitRequest,
   MapLayerDefinition,
+  MapRegionPreset,
   MeasurementMode,
   MeasurementSummary,
 } from "@/types/webgis";
@@ -46,6 +47,13 @@ const VIETNAM_BOUNDS: L.LatLngBoundsExpression = [
   [8.18, 102.14],
   [23.42, 109.62],
 ];
+
+const REGION_BOUNDS: Record<MapRegionPreset, L.LatLngBoundsExpression> = {
+  vietnam: VIETNAM_BOUNDS,
+  hcmc: [[10.34, 106.32], [11.18, 107.08]],
+  "dong-nai": [[10.28, 106.66], [11.34, 107.58]],
+  "binh-duong": [[10.7, 106.38], [11.36, 106.98]],
+};
 
 interface MapCanvasProps {
   layers: MapLayerDefinition[];
@@ -140,13 +148,14 @@ function getPathOptions(
   isFocused: boolean,
 ): PathOptions {
   const { style } = layer;
+  const emphatic = isFocused || style.highlight;
   return {
     pane: getPaneName(layer),
     color: style.strokeColor,
     fillColor: style.fillColor,
-    weight: isFocused ? Math.min(style.weight + 2, 14) : style.weight,
-    opacity: isDimmed ? 0.13 : isFocused ? 1 : style.opacity,
-    fillOpacity: isDimmed ? 0.06 : isFocused ? Math.max(style.fillOpacity, 0.58) : style.fillOpacity,
+    weight: isDimmed ? Math.max(1, style.weight * 0.55) : emphatic ? Math.min(style.weight + 3.2, 16) : style.weight,
+    opacity: isDimmed ? 0.06 : emphatic ? 1 : style.opacity,
+    fillOpacity: isDimmed ? 0.025 : emphatic ? Math.max(style.fillOpacity, 0.52) : style.fillOpacity,
     dashArray: style.dashArray || undefined,
     lineCap: "round",
     lineJoin: "round",
@@ -189,7 +198,28 @@ function applySvgEffects(
     if (!element) return;
     element.classList.toggle("layer-shadow", definition.style.shadow);
     element.classList.toggle("layer-glow", definition.style.glow);
+    element.classList.toggle("layer-highlight", definition.style.highlight);
     element.style.setProperty("--layer-glow-color", definition.style.strokeColor);
+    element.style.setProperty("--layer-shadow-color", "rgba(7, 26, 43, 0.62)");
+
+    // Inline filter buộc SVG path phản hồi ngay cả khi stylesheet của Leaflet tạo
+    // stacking context riêng. Đây là phần quyết định để bật/tắt thấy rõ trên map.
+    const filters: string[] = [];
+    if (definition.style.shadow) {
+      filters.push("drop-shadow(0 5px 5px rgba(7, 26, 43, 0.62))");
+    }
+    if (definition.style.glow) {
+      filters.push(
+        `drop-shadow(0 0 3px ${definition.style.strokeColor})`,
+        `drop-shadow(0 0 10px ${definition.style.strokeColor})`,
+        `drop-shadow(0 0 18px ${definition.style.strokeColor})`,
+      );
+    }
+    if (definition.style.highlight) {
+      filters.push("drop-shadow(0 0 4px rgba(255, 255, 255, 0.95))");
+    }
+    element.style.filter = filters.join(" ");
+    element.style.transition = "filter 180ms ease-out, opacity 180ms ease-out, stroke-width 180ms ease-out";
   });
 }
 
@@ -470,15 +500,21 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
           child.setStyle(pathOptions);
         }
       });
-      applySvgEffects(leafletLayer, definition);
-
       if (definition.visible && !map.hasLayer(leafletLayer)) {
         leafletLayer.addTo(map);
       } else if (!definition.visible && map.hasLayer(leafletLayer)) {
         map.removeLayer(leafletLayer);
       }
 
-      if (definition.visible && isFocused) leafletLayer.bringToFront();
+      if (definition.visible) {
+        // getElement() chỉ tồn tại sau addTo(map). Bản cũ chạy sớm hơn nên các
+        // class shadow/glow/highlight chưa từng được gắn lên SVG path.
+        applySvgEffects(leafletLayer, definition);
+        window.requestAnimationFrame(() => {
+          if (map.hasLayer(leafletLayer)) applySvgEffects(leafletLayer, definition);
+        });
+        if (isFocused) leafletLayer.bringToFront();
+      }
     });
   }, [layers, selectedLayerId]);
 
@@ -510,10 +546,10 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     const map = mapRef.current;
     if (!map || !fitRequest) return;
 
-    if (fitRequest.preset === "vietnam") {
-      map.flyToBounds(VIETNAM_BOUNDS, {
+    if (fitRequest.preset) {
+      map.flyToBounds(REGION_BOUNDS[fitRequest.preset], {
         padding: [18, 18],
-        maxZoom: 6,
+        maxZoom: fitRequest.preset === "vietnam" ? 6 : 12,
         duration: 0.7,
       });
       return;

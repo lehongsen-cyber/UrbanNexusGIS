@@ -1,5 +1,14 @@
 # Công việc mở rộng Web GIS
 
+## TOD, vùng miền và hiệu ứng layer
+
+- [x] Kiểm kê Placemark TOD trong TL-TT-LTVÀTOD(6).kmz và chuyển geometry phù hợp sang GeoJSON.
+- [x] Thay các polygon TOD mock bằng vùng TOD nguồn KMZ, có tên và thuộc tính nguồn rõ ràng.
+- [x] Chuẩn hóa màu Metro: đang khai thác, đang triển khai và đề xuất/quy hoạch.
+- [x] Thêm bộ lọc phóng nhanh TP.HCM, Đồng Nai và Bình Dương.
+- [x] Sửa hiệu ứng shadow, neon glow và highlight để SVG/Canvas Leaflet phản hồi trực quan.
+- [x] Kiểm thử hiệu ứng bật/tắt, filter vùng, TOD và build trước checkpoint mới.
+
 ## Cập nhật phạm vi và dữ liệu Metro
 
 - [x] Kiểm kê tệp dữ liệu Metro trong thư mục dự án và xác định định dạng/tuyến khả dụng.
@@ -28,3 +37,5 @@
 - Metro/toàn Việt Nam: `METROTP.HCM.kmz` được chuyển thành 8 tuyến và 8 nhóm ga (99 điểm), màn hình đầu hiển thị toàn Việt Nam; phóng Metro số 1 cho thấy hướng tuyến và ga bám đúng geometry KMZ.
 - Sidebar desktop: nút điều khiển ở góc trái header thu gọn và mở lại panel trái hai chiều, map tự chiếm vùng trống khi panel đóng.
 - Responsive: bản desktop hiển thị toàn Việt Nam ở nền vệ tinh; mobile giữ canvas toàn Việt Nam, toolbar đo và nút mở sidebar dạng drawer.
+- TOD/vùng miền: nạp 564 polygon TOD thuộc 4 nhóm từ KMZ nguồn; nút TP.HCM xác nhận đưa canvas vào khung phân tích đô thị–vùng phụ cận.
+- Hiệu ứng SVG: lỗi gắn class trước `addTo(map)` đã được sửa. Kiểm thử Metro số 1 xác nhận shadow, glow và highlight cùng hoạt động; tuyến focus có blur đa lớp, nét 8,2px/opacity 1, các lớp khác bị làm mờ 0,06/1px.

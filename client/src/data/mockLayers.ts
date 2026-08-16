@@ -91,6 +91,19 @@ function circleFeature(
   };
 }
 
+/** Polygon TOD gốc WGS84, dùng cho dữ liệu chi tiết từ KMZ. */
+function polygonFeature(
+  name: string,
+  ring: Coordinate[],
+  extra: Record<string, string> = {},
+): Feature<Polygon> {
+  return {
+    type: "Feature",
+    properties: { name, type: "Khu vực TOD", ...extra },
+    geometry: { type: "Polygon", coordinates: [ring] },
+  };
+}
+
 function createLayer(input: {
   id: string;
   name: string;
@@ -112,42 +125,53 @@ function createLayer(input: {
   };
 }
 
-const METRO_COLORS = [
-  "#17844B", "#D83B3E", "#1F6E8C", "#B66A15",
-  "#356CC9", "#6D4AB0", "#A43E62", "#0C7C75",
-] as const;
+/** Xanh = khai thác, vàng = chuẩn bị đầu tư, hồng = đề xuất, xanh dương = liên vùng. */
+const METRO_STATUS_STYLE: Record<string, { color: string; dashArray: string; label: string }> = {
+  "Khai thác": { color: "#00A86B", dashArray: "", label: "Đang khai thác" },
+  "Chuẩn bị đầu tư": { color: "#E79400", dashArray: "12 7", label: "Chuẩn bị đầu tư" },
+  "Đề xuất": { color: "#C7377A", dashArray: "4 8", label: "Đề xuất" },
+  "Liên vùng": { color: "#2878D4", dashArray: "14 7", label: "Kết nối liên vùng" },
+};
+
+function statusStyle(status: string) {
+  return METRO_STATUS_STYLE[status] ?? {
+    color: "#64748B",
+    dashArray: "8 6",
+    label: status || "Chưa phân loại",
+  };
+}
 
 /**
  * Tuyến và ga được trích từ METROTP.HCM.kmz người dùng cung cấp, không còn
  * dùng coordinate mock. Nguồn gốc WGS84 có trong data-source-notes.md.
  */
-const metroLayers: MapLayerDefinition[] = HCMC_METRO_SOURCE.routes.map((route, index) => {
-  const color = METRO_COLORS[index % METRO_COLORS.length];
+const metroLayers: MapLayerDefinition[] = HCMC_METRO_SOURCE.routes.map((route) => {
+  const status = statusStyle(route.status);
   return createLayer({
     id: route.id,
     name: route.name,
     group: "metro",
     kind: "line",
     tag: route.tag,
-    description: `Hướng tuyến “${route.sourceName}” từ METROTP.HCM.kmz · ${route.status.toLowerCase()} · ${route.sourceVertexCount} đỉnh nguồn.`,
+    description: `Hướng tuyến “${route.sourceName}” từ METROTP.HCM.kmz · trạng thái: ${status.label.toLowerCase()} · ${route.sourceVertexCount} đỉnh nguồn.`,
     geojson: featureCollection([
       lineFeature(
         route.name,
         route.coordinates.map(([longitude, latitude]) => [longitude, latitude] as Coordinate),
-        { status: route.status, source: "METROTP.HCM.kmz" },
+        { status: status.label, source: "METROTP.HCM.kmz" },
       ),
     ]),
     style: {
-      strokeColor: color,
-      fillColor: color,
-      weight: index < 2 ? 5 : 4.25,
-      dashArray: index < 2 ? "" : "10 7",
+      strokeColor: status.color,
+      fillColor: status.color,
+      weight: route.status === "Khai thác" ? 5.6 : 4.4,
+      dashArray: status.dashArray,
     },
   });
 });
 
-const stationLayers: MapLayerDefinition[] = HCMC_METRO_SOURCE.routes.map((route, index) => {
-  const color = METRO_COLORS[index % METRO_COLORS.length];
+const stationLayers: MapLayerDefinition[] = HCMC_METRO_SOURCE.routes.map((route) => {
+  const status = statusStyle(route.status);
   const stations = HCMC_METRO_SOURCE.stations[route.id] ?? [];
   return createLayer({
     id: `${route.id}-stations`,
@@ -155,7 +179,7 @@ const stationLayers: MapLayerDefinition[] = HCMC_METRO_SOURCE.routes.map((route,
     group: "stations",
     kind: "point",
     tag: `GA ${route.tag}`,
-    description: `${stations.length} nhà ga được trích từ METROTP.HCM.kmz theo hướng tuyến ${route.sourceName}.`,
+    description: `${stations.length} nhà ga từ METROTP.HCM.kmz · trạng thái tuyến: ${status.label.toLowerCase()}.`,
     geojson: featureCollection(
       pointFeatures(
         stations.map(
@@ -165,7 +189,7 @@ const stationLayers: MapLayerDefinition[] = HCMC_METRO_SOURCE.routes.map((route,
       ),
     ),
     style: {
-      strokeColor: color,
+      strokeColor: status.color,
       fillColor: "#FFFFFF",
       weight: 2.3,
       opacity: 1,
@@ -175,30 +199,37 @@ const stationLayers: MapLayerDefinition[] = HCMC_METRO_SOURCE.routes.map((route,
   });
 });
 
-const todLayers: MapLayerDefinition[] = [
-  ["tod-ben-thanh", "TOD Bến Thành", [106.6982, 10.7724] as Coordinate, 0.75, "#D88C3A"],
-  ["tod-thu-thiem", "TOD Thủ Thiêm", [106.7218, 10.7767] as Coordinate, 1.1, "#E97836"],
-  ["tod-tan-cang", "TOD Tân Cảng", [106.7193, 10.8015] as Coordinate, 0.85, "#3FA7A3"],
-  ["tod-an-phu", "TOD An Phú", [106.7511, 10.8218] as Coordinate, 1.0, "#6C63B7"],
-  ["tod-tham-luong", "TOD Tham Lương", [106.6268, 10.8693] as Coordinate, 0.9, "#C75872"],
-].map(([id, name, center, radius, color]) =>
+const TOD_COLORS: Record<string, string> = {
+  "tod-thang-loi": "#B86816",
+  "tod-bac-hai": "#C43F62",
+  "tod-bay-hien": "#7152B7",
+  "tod-thu-thiem": "#137F7B",
+};
+
+/** TOD chi tiết theo từng polygon từ TL-TT-LTVÀTOD(6).kmz người dùng cung cấp. */
+const todLayers: MapLayerDefinition[] = HCMC_TOD_SOURCE.map((zone) =>
   createLayer({
-    id: id as string,
-    name: name as string,
+    id: zone.id,
+    name: zone.name,
     group: "tod",
     kind: "polygon",
-    tag: "TOD",
-    description: `Vùng phát triển đô thị định hướng giao thông công cộng quanh ${(name as string).replace("TOD ", "ga ")}.`,
-    geojson: featureCollection([
-      circleFeature(name as string, center as Coordinate, radius as number),
-    ]),
+    tag: `TOD · ${zone.features.length} vùng`,
+    description: `${zone.features.length} polygon chi tiết trích từ TL-TT-LTVÀTOD(6).kmz · ${zone.sourceFolder}.`,
+    geojson: featureCollection(
+      zone.features.map((feature) =>
+        polygonFeature(feature.name, feature.coordinates as Coordinate[], {
+          source: "TL-TT-LTVÀTOD(6).kmz",
+          zone: zone.name,
+        }),
+      ),
+    ),
     style: {
-      strokeColor: color as string,
-      fillColor: color as string,
-      weight: 2,
-      dashArray: "7 5",
+      strokeColor: TOD_COLORS[zone.id] ?? "#D88C3A",
+      fillColor: TOD_COLORS[zone.id] ?? "#D88C3A",
+      weight: 1.35,
+      dashArray: "5 4",
       opacity: 0.95,
-      fillOpacity: 0.22,
+      fillOpacity: 0.16,
     },
   }),
 );
@@ -355,3 +386,4 @@ export const DEFAULT_LAYERS: MapLayerDefinition[] = [
   ...metroLayers,
   ...stationLayers,
 ];
+import { HCMC_TOD_SOURCE } from "@/data/hcmcTodSource";

@@ -33,6 +33,7 @@ import type {
   BasemapId,
   LayerGroupId,
   MapLayerDefinition,
+  MapRegionPreset,
 } from "@/types/webgis";
 
 interface LayerSidebarProps {
@@ -40,9 +41,11 @@ interface LayerSidebarProps {
   layers: MapLayerDefinition[];
   selectedLayerId: string | null;
   basemap: BasemapId;
+  activeRegion: MapRegionPreset;
   isUploading: boolean;
   onClose: () => void;
   onBasemapChange: (basemap: BasemapId) => void;
+  onRegionChange: (region: MapRegionPreset) => void;
   onSelectLayer: (id: string) => void;
   onToggleLayer: (id: string) => void;
   onToggleGroup: (group: LayerGroupId, visible: boolean) => void;
@@ -111,6 +114,20 @@ const BASEMAP_OPTIONS: Array<{
   { id: "osm", label: "OSM", icon: MapIcon },
   { id: "satellite", label: "Vệ tinh", icon: Satellite },
   { id: "dark", label: "Nền tối", icon: Moon },
+];
+
+const REGION_OPTIONS: Array<{ id: MapRegionPreset; label: string }> = [
+  { id: "vietnam", label: "Toàn VN" },
+  { id: "hcmc", label: "TP.HCM" },
+  { id: "dong-nai", label: "Đồng Nai" },
+  { id: "binh-duong", label: "Bình Dương" },
+];
+
+const METRO_STATUS_LEGEND = [
+  { label: "Khai thác", color: "#00A86B" },
+  { label: "Chuẩn bị", color: "#E79400" },
+  { label: "Đề xuất", color: "#C7377A" },
+  { label: "Liên vùng", color: "#2878D4" },
 ];
 
 function LayerSwatch({ layer }: { layer: MapLayerDefinition }) {
@@ -252,9 +269,11 @@ export default function LayerSidebar({
   layers,
   selectedLayerId,
   basemap,
+  activeRegion,
   isUploading,
   onClose,
   onBasemapChange,
+  onRegionChange,
   onSelectLayer,
   onToggleLayer,
   onToggleGroup,
@@ -346,6 +365,34 @@ export default function LayerSidebar({
                   </button>
                 );
               })}
+            </div>
+          </section>
+
+          <section className="sidebar-block region-block">
+            <div className="sidebar-block-title">
+              <span>Phóng nhanh theo vùng</span>
+              <small>Đặt khung phân tích</small>
+            </div>
+            <div className="region-switcher" role="group" aria-label="Bộ lọc vùng miền">
+              {REGION_OPTIONS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={activeRegion === option.id ? "is-active" : ""}
+                  onClick={() => onRegionChange(option.id)}
+                  aria-pressed={activeRegion === option.id}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            <div className="metro-status-legend" aria-label="Chú giải trạng thái Metro">
+              {METRO_STATUS_LEGEND.map((item) => (
+                <span key={item.label}>
+                  <i style={{ background: item.color }} />
+                  {item.label}
+                </span>
+              ))}
             </div>
           </section>
 

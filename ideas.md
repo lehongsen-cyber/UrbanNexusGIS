@@ -76,3 +76,6 @@ Mọi tệp CSS, component và page liên quan phải ghi chú ở đầu tệp 
 - Amber `#F2A900` được dành cho CTA chính, trạng thái active/selected, đường nhấn header và tín hiệu trạng thái quan trọng; màu dữ liệu hạ tầng được chuyển sang các sắc đồng, cam đất, teal và xanh kỹ thuật để không cạnh tranh với nhận diện.
 - Sidebar tuân theo phân cấp “operations console”: tiêu đề khu vực là nhãn kỹ thuật, hàng nhóm là đơn vị điều khiển, hàng layer là dữ liệu và metadata luôn ở mức nhấn thấp hơn.
 - Ngôn ngữ sản phẩm ưu tiên tiếng Việt ngắn gọn, định hướng hành động; tiếng Anh chỉ giữ cho chuẩn kỹ thuật hoặc định dạng như OSM, KML/KMZ, CRS và Leaflet.
+- Masthead ưu tiên một tiêu đề hệ thống rõ ràng; tên đơn vị, phụ đề, phiên bản và tọa độ là metadata có độ tương phản thấp hơn. Amber chỉ xuất hiện tại đường nhấn, CTA và trạng thái tác động.
+- Catalogue lớp dùng đường chỉ màu dữ liệu theo nhóm, swatch và metadata nhẹ để người dùng quét nhanh theo nhịp nhóm → layer → thao tác.
+- **Phạm vi mặc định vẫn là Toàn Việt Nam** theo yêu cầu trực tiếp của người dùng; TP.HCM, Đồng Nai và Bình Dương được cung cấp dưới dạng preset phóng nhanh thay vì ghi đè lựa chọn này.

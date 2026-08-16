@@ -42,6 +42,7 @@ import type {
   FitRequest,
   LayerGeometryKind,
   LayerStyle,
+  MapRegionPreset,
   MapLayerDefinition,
   MeasurementMode,
   MeasurementSummary,
@@ -129,6 +130,7 @@ export default function Home() {
     token: Date.now(),
     preset: "vietnam",
   }));
+  const [activeRegion, setActiveRegion] = useState<MapRegionPreset>("vietnam");
 
   const selectedLayer = useMemo(
     () => layers.find((layer) => layer.id === selectedLayerId) ?? null,
@@ -162,9 +164,12 @@ export default function Home() {
     setFitRequest({ ids, token: Date.now() });
   }, []);
 
-  const fitVietnam = useCallback(() => {
-    setFitRequest({ ids: [], token: Date.now(), preset: "vietnam" });
+  const fitRegion = useCallback((region: MapRegionPreset) => {
+    setActiveRegion(region);
+    setFitRequest({ ids: [], token: Date.now(), preset: region });
   }, []);
+
+  const fitVietnam = useCallback(() => fitRegion("vietnam"), [fitRegion]);
 
   const updateLayerStyle = useCallback(
     (layerId: string, patch: Partial<LayerStyle>) => {
@@ -429,9 +434,11 @@ export default function Home() {
           layers={layers}
           selectedLayerId={selectedLayerId}
           basemap={basemap}
+          activeRegion={activeRegion}
           isUploading={isUploading}
           onClose={() => setSidebarOpen(false)}
           onBasemapChange={setBasemap}
+          onRegionChange={fitRegion}
           onSelectLayer={(id) => {
             setSelectedLayerId(id);
             setLayers((current) =>

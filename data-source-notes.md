@@ -7,7 +7,7 @@ Các dữ liệu sau được người dùng tải lên ngày 16/08/2026 và đ�
 | `METROTP.HCM.kmz` | 8 LineString tại `METRO TP.HCM / Hướng tuyến`; có 8 nhóm ga mang tên tuyến | **Nguồn tuyến và nhà ga chính** cho HCMC–vùng phụ cận; geometry gọn, tên lớp rõ ràng và đúng WGS84. |
 | `Metro.kmz` | Dữ liệu quy hoạch 2060 từ CAD/KML, rất nhiều geometry block/chi tiết | Nguồn tham chiếu bổ sung, không nạp trực tiếp để tránh hàng trăm nghìn đỉnh CAD làm nặng trình duyệt. |
 | `MRT-1va2DONGNAI(Noi2sanbay)-250518-GG.kmz` | 16.907 LineString, 45 Point, 96 Polygon tại Đồng Nai | Nguồn tham chiếu tuyến/ga vùng Đồng Nai; không nạp toàn bộ vì chứa geometry CAD chi tiết. |
-| `TL-TT-LTVÀTOD(6).kmz` | Các polygon/line TOD và giao thông liên vùng | Giữ cho lần tích hợp TOD mở rộng; không thay geometry Metro chính ở bước này. |
+| `TL-TT-LTVÀTOD(6).kmz` | 58.469 Placemark; vùng TOD có tên và chi tiết CAD/hướng tuyến hỗn hợp | **Nguồn polygon TOD chi tiết**; chỉ nạp 4 nhóm TOD có folder rõ ràng, không nạp chi tiết CAD/hướng tuyến ngoài phạm vi TOD. |
 | `hcmcmetrocombinedv23.html` | Các FeatureCollection hạ tầng tổng hợp | Nguồn tham chiếu nội bộ cho các lớp bổ sung về sau. |
 
 ## Lớp hướng tuyến được chọn từ `METROTP.HCM.kmz`
@@ -22,3 +22,12 @@ Các dữ liệu sau được người dùng tải lên ngày 16/08/2026 và đ�
 8. Thủ Thiêm – Long Thành: 159 đỉnh.
 
 Tất cả tọa độ KML là **WGS84 `[longitude, latitude]`** và được Leaflet hiển thị qua Web Mercator mà không cần Google Maps.
+
+## Lớp TOD được chọn từ `TL-TT-LTVÀTOD(6).kmz`
+
+1. TOD Thắng Lợi: 553 polygon.
+2. TOD Bắc Hải: 6 polygon.
+3. TOD Bảy Hiền: 2 polygon.
+4. TOD Thủ Thiêm: 3 polygon.
+
+Các polygon được giữ ở chuẩn **WGS84 `[longitude, latitude]`**; phần CAD, annotation và geometry hướng tuyến không thuộc thư mục TOD được loại để bản đồ phản hồi ổn định.
