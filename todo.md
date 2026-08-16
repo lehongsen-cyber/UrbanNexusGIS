@@ -1,5 +1,11 @@
 # Công việc mở rộng Web GIS
 
+## Bỏ clustering nhà ga
+
+- [x] Gỡ MarkerCluster và CSS phụ trợ khỏi cơ chế hiển thị các lớp nhà ga.
+- [x] Xác nhận mọi marker ga hiển thị độc lập ở phạm vi toàn Việt Nam.
+- [x] Kiểm thử build và lưu checkpoint mới.
+
 ## Sidebar Metro TP.HCM và ga tốc độ cao chi tiết
 
 - [x] Rà soát nhóm layer Metro TP.HCM và thuộc tính trạng thái/tuyến hiện tại.
@@ -134,6 +140,8 @@
 - Khử trùng đã sửa: bản ga nền cùng tên chuẩn hóa với nguồn cập nhật bị loại không phụ thuộc khoảng cách; tìm `Hàm Nghi` hiện chỉ trả một kết quả thuộc `MRT-2 (Bến Thành Thủ Thiêm)`.
 - Phân tuyến: 20 nhóm ga TP.HCM hiển thị theo tên tuyến/hướng tuyến; các alias như Bến Thành–Suối Tiên, Bến Thành–Tham Lương, Bến Thành–Thủ Thiêm được gộp đúng về tuyến tương ứng.
 - Kiểm thử cuối: production build thành công; canvas toàn Việt Nam sử dụng clustering để giữ mật độ marker rõ ràng, sidebar tiếp tục đặt các nhóm ga chi tiết sau danh mục Metro TP.HCM.
+- Không clustering: plugin, refs, helper và CSS cluster đã được gỡ; ở phạm vi toàn Việt Nam, ga tốc độ cao và ga Metro hiển thị thành các marker tròn độc lập thay vì huy hiệu số lượng.
+- Kiểm thử cuối: TypeScript và production build thành công; ảnh desktop xác nhận toàn bộ marker ga dọc hành lang Bắc–Nam xuất hiện độc lập, không còn marker mang số lượng cụm.
 - Sidebar rõ hơn: Metro TP.HCM trình bày tuần tự trạng thái → 12 toggle MRT → 8 tuyến vận hành/liên vùng/bổ sung; không còn lặp danh sách MRT phía dưới.
 - Ga tốc độ cao: 22 ga duy nhất (đã khử một bản Thanh Hóa lặp) chia thành 5 nhóm Miền Bắc 4, Bắc Trung Bộ 4, Trung Trung Bộ 5, Nam Trung Bộ 5 và Đông Nam Bộ 4; mỗi nhóm có chọn, phóng đến và ẩn/hiện riêng.
 - Kiểm thử desktop/mobile và production build thành công; clustering tiếp tục hiển thị các marker ga theo cụm ở phạm vi toàn Việt Nam.
