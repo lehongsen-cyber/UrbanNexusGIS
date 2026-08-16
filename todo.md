@@ -1,5 +1,13 @@
 # Công việc mở rộng Web GIS
 
+## Metro Hà Nội chi tiết, lọc MRT và clustering ga
+
+- [x] Kiểm kê mã/tên từng tuyến và khả năng gán ga theo tuyến trong dữ liệu Metro Hà Nội.
+- [x] Tách Metro Hà Nội thành các layer tuyến riêng và các nhóm ga theo tuyến khi dữ liệu cho phép.
+- [x] Thêm bộ lọc chi tiết bật/tắt từng mã MRT-1 đến MRT-10 TP.HCM.
+- [x] Tích hợp clustering marker cho lớp nhà ga ở mức zoom toàn Việt Nam.
+- [x] Kiểm thử zoom, tách tuyến Hà Nội, lọc MRT, build và checkpoint mới.
+
 ## Tinh gọn Metro TP.HCM và sidebar
 
 - [x] Rà soát tuyến/ga TP.HCM trùng giữa nguồn nền và KML Biggee để định nghĩa hợp nhất duy nhất.
@@ -105,3 +113,8 @@
 - Tinh gọn: khối “Phóng nhanh theo vùng” không còn xuất hiện; danh mục còn 40 lớp do 9 lớp ga TP.HCM cũ được hợp nhất thành 1 lớp gồm 478 vị trí (ưu tiên nguồn cập nhật, giữ 34 ga nền không trùng).
 - Toggle ga: nút `Ẩn nhanh toàn bộ nhà ga` lập tức đưa số marker Leaflet về 0; nút chuyển trạng thái để có thể bật lại lớp ga hợp nhất.
 - Tra cứu ga: sau khi bật lại lớp ga, tìm `Bến Thành` trả về tuyến liên quan cùng kết quả nhà ga từ lớp Metro TP.HCM hợp nhất; danh sách tra cứu ưu tiên 24 kết quả với truy vấn từ ba ký tự, phù hợp tập 478 vị trí ga.
+- Kiểm thử clustering: sau khi nạp plugin MarkerCluster, canvas xem trước trả về màn hình trắng; cần đọc lỗi runtime, khắc phục rồi mới đánh dấu kiểm thử hoàn tất.
+- Chẩn đoán: DOM hiện tại có đầy đủ `gis-app-shell` và header sau khi Vite tối ưu plugin; dữ liệu 22 tuyến/652 ga có tọa độ hợp lệ. Tiếp tục kiểm thử tương tác thật thay vì dựa trên ảnh tải lại trắng tạm thời.
+- Metro Hà Nội: sidebar hiện 22 hướng tuyến riêng và 20 nhóm ga theo mã KML; các nhánh trùng mã được đặt tên nhánh 1/2/3 để dễ phân biệt.
+- Clustering: phạm vi toàn Việt Nam thay marker dày đặc bằng 28 cụm ga mang nhãn số lượng; cụm lớn nhất hiển thị 478 ga TP.HCM. Bộ lọc MRT nhận thao tác riêng cho MRT-1 Bến Thành–An Hạ.
+- Kiểm thử cuối: Metro Hà Nội hiển thị 22 tuyến/20 nhóm ga riêng; sau khi tắt MRT-1 Bến Thành–An Hạ, số lớp hoạt động giảm từ 78 xuống 77 và nhóm MRT từ 12/12 xuống 11/12. Production build hoàn tất thành công; ảnh desktop xác nhận cụm ga hiển thị rõ trên phạm vi toàn Việt Nam.

@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import L, { type PathOptions } from "leaflet";
+import "leaflet.markercluster";
 import { toJpeg, toPng } from "html-to-image";
 import type { FeatureCollection, GeoJsonObject } from "geojson";
 import type {
@@ -283,6 +284,31 @@ function getPaneName(layer: MapLayerDefinition): string {
   return "routePane";
 }
 
+function isStationLayer(layer: MapLayerDefinition): boolean {
+  return layer.kind === "point" && ["stations", "hanoiStations", "highSpeedStations"].includes(layer.group);
+}
+
+function stationMarkerIcon(layer: MapLayerDefinition): L.DivIcon {
+  const size = Math.max(9, Math.min(layer.style.radius * 2 + 4, 16));
+  return L.divIcon({
+    className: "gis-station-marker-shell",
+    html: `<span class="gis-station-marker" style="--station-stroke:${escapeHtml(layer.style.strokeColor)};--station-fill:${escapeHtml(layer.style.fillColor)};width:${size}px;height:${size}px"></span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+  });
+}
+
+function stationClusterIcon(cluster: L.MarkerCluster): L.DivIcon {
+  const count = cluster.getChildCount();
+  const size = count > 200 ? 47 : count > 40 ? 42 : 36;
+  return L.divIcon({
+    className: "gis-station-cluster-shell",
+    html: `<span class="gis-station-cluster" style="width:${size}px;height:${size}px"><strong>${count}</strong><small>GA</small></span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+  });
+}
+
 function getPathOptions(
   layer: MapLayerDefinition,
   isDimmed: boolean,
@@ -408,6 +434,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   const baseLayerRef = useRef<L.TileLayer | null>(null);
   const baseMapIdRef = useRef<BasemapId>(basemap);
   const layerRefs = useRef(new Map<string, L.GeoJSON>());
+  const clusterRefs = useRef(new Map<string, L.MarkerClusterGroup>());
   const layerSnapshotRef = useRef(layers);
   const selectLayerRef = useRef(onSelectLayer);
   const coordinateRef = useRef(onCoordinatesChange);
@@ -647,6 +674,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       map.remove();
       mapRef.current = null;
       layerRefs.current.clear();
+      clusterRefs.current.clear();
       measurementGroupRef.current = null;
       drawingGroupRef.current = null;
     };
@@ -679,6 +707,11 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     const activeIds = new Set(layers.map((layer) => layer.id));
     layerRefs.current.forEach((leafletLayer, layerId) => {
       if (!activeIds.has(layerId)) {
+        const cluster = clusterRefs.current.get(layerId);
+        if (cluster) {
+          map.removeLayer(cluster);
+          clusterRefs.current.delete(layerId);
+        }
         map.removeLayer(leafletLayer);
         layerRefs.current.delete(layerId);
       }
@@ -692,14 +725,17 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       let leafletLayer = layerRefs.current.get(definition.id);
 
       if (!leafletLayer) {
+        const clusterable = isStationLayer(definition);
         leafletLayer = L.geoJSON(definition.geojson as GeoJsonObject, {
           pane: getPaneName(definition),
           style: () => getPathOptions(definition, false, false),
           pointToLayer: (_feature, latlng) =>
-            L.circleMarker(latlng, {
-              ...getPathOptions(definition, false, false),
-              radius: definition.style.radius,
-            }),
+            clusterable
+              ? L.marker(latlng, { pane: getPaneName(definition), icon: stationMarkerIcon(definition) })
+              : L.circleMarker(latlng, {
+                ...getPathOptions(definition, false, false),
+                radius: definition.style.radius,
+              }),
           onEachFeature: (feature, featureLayer) => {
             featureLayer.bindPopup(
               popupHtml(
@@ -722,6 +758,18 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
           },
         });
         layerRefs.current.set(definition.id, leafletLayer);
+        if (clusterable) {
+          const cluster = L.markerClusterGroup({
+            maxClusterRadius: 58,
+            disableClusteringAtZoom: 12,
+            spiderfyOnMaxZoom: true,
+            showCoverageOnHover: false,
+            removeOutsideVisibleBounds: true,
+            iconCreateFunction: stationClusterIcon,
+          });
+          leafletLayer.eachLayer((child) => cluster.addLayer(child));
+          clusterRefs.current.set(definition.id, cluster);
+        }
       }
 
       const isDimmed = Boolean(
@@ -742,10 +790,12 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
           child.setStyle(pathOptions);
         }
       });
-      if (definition.visible && !map.hasLayer(leafletLayer)) {
-        leafletLayer.addTo(map);
-      } else if (!definition.visible && map.hasLayer(leafletLayer)) {
-        map.removeLayer(leafletLayer);
+      const stationCluster = clusterRefs.current.get(definition.id);
+      const renderedLayer: L.Layer = stationCluster ?? leafletLayer;
+      if (definition.visible && !map.hasLayer(renderedLayer)) {
+        renderedLayer.addTo(map);
+      } else if (!definition.visible && map.hasLayer(renderedLayer)) {
+        map.removeLayer(renderedLayer);
       }
 
       if (definition.visible) {
@@ -755,7 +805,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
         window.requestAnimationFrame(() => {
           if (map.hasLayer(leafletLayer)) applySvgEffects(leafletLayer, definition);
         });
-        if (isFocused) leafletLayer.bringToFront();
+        if (isFocused && !stationCluster) leafletLayer.bringToFront();
       }
     });
   }, [layers, selectedLayerId]);

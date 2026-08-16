@@ -17,7 +17,7 @@ import type {
 } from "@/types/webgis";
 import { HCMC_METRO_SOURCE } from "@/data/hcmcMetroSource";
 import { HCMC_BIGGEE_METRO_SOURCE } from "@/data/hcmcBiggeeMetroSource";
-import { HANOI_METRO_SOURCE } from "@/data/hanoiMetroSource";
+import { HANOI_METRO_DETAILED_SOURCE } from "@/data/hanoiMetroDetailedSource";
 import { NATIONAL_HIGH_SPEED_RAIL_SOURCE } from "@/data/nationalHighSpeedRailSource";
 
 type Coordinate = [number, number];
@@ -280,41 +280,73 @@ const highSpeedRailLayers: MapLayerDefinition[] = [
   }),
 ];
 
-/** Mạng lưới 22 tuyến và 652 ga Metro Hà Nội từ KML người dùng cung cấp. */
+/** 22 hướng tuyến và 652 ga Hà Nội, được tách theo mã nhóm trong KML nguồn. */
+const HANOI_ROUTE_COLORS = [
+  "#6446B7", "#1F7A8C", "#C44D58", "#B87509", "#087E8B", "#C13C71",
+  "#5D7A32", "#A65128", "#2F6FC2", "#7A4EAB", "#14835D", "#A56312",
+];
+type HanoiRouteRecord = {
+  id: string;
+  name: string;
+  group: string;
+  coordinates: ReadonlyArray<readonly [number, number]>;
+};
+type HanoiStationRecord = {
+  id: string;
+  name: string;
+  group: string;
+  coordinates: readonly [number, number];
+};
+const hanoiRoutesByGroup = new Map<string, HanoiRouteRecord[]>();
+HANOI_METRO_DETAILED_SOURCE.routes.forEach((route) => {
+  const previous = hanoiRoutesByGroup.get(route.group) ?? [];
+  hanoiRoutesByGroup.set(route.group, [...previous, route]);
+});
+const hanoiStationsByGroup = new Map<string, HanoiStationRecord[]>();
+HANOI_METRO_DETAILED_SOURCE.stations.forEach((station) => {
+  const previous = hanoiStationsByGroup.get(station.group) ?? [];
+  hanoiStationsByGroup.set(station.group, [...previous, station]);
+});
 const hanoiMetroLayers: MapLayerDefinition[] = [
-  createLayer({
-    id: "hanoi-metro-network",
-    name: "Hệ thống Metro Hà Nội",
-    group: "hanoiMetro",
-    kind: "line",
-    tag: `${HANOI_METRO_SOURCE.routes.length} TUYẾN`,
-    description: `${HANOI_METRO_SOURCE.routes.length} hướng tuyến từ nguồn dữ liệu Metro Hà Nội cập nhật.`,
-    geojson: featureCollection(
-      HANOI_METRO_SOURCE.routes.map((route) =>
+  ...HANOI_METRO_DETAILED_SOURCE.routes.map((route, index) => {
+    const color = HANOI_ROUTE_COLORS[index % HANOI_ROUTE_COLORS.length];
+    const branchCount = hanoiRoutesByGroup.get(route.group)?.length ?? 1;
+    const branchIndex = (hanoiRoutesByGroup.get(route.group) ?? []).findIndex((item) => item.id === route.id) + 1;
+    const routeLabel = branchCount > 1 ? `${route.name} · nhánh ${branchIndex}` : route.name;
+    const stationCount = hanoiStationsByGroup.get(route.group)?.length ?? 0;
+    return createLayer({
+      id: `hanoi-${route.id}`,
+      name: routeLabel,
+      group: "hanoiMetro",
+      kind: "line",
+      tag: route.name.replace(/ Hà Nội$/i, ""),
+      description: `${stationCount} ga thuộc ${route.name} · mã nhóm ${route.group.replace(/-ha-noi$/i, "")}.`,
+      geojson: featureCollection([
         lineFeature(
-          route.name,
+          routeLabel,
           route.coordinates.map(([longitude, latitude]) => [longitude, latitude] as Coordinate),
-          { source: "Nguồn dữ liệu Metro Hà Nội cập nhật", system: "Metro Hà Nội" },
+          { source: "Nguồn dữ liệu Metro Hà Nội cập nhật", system: "Metro Hà Nội", routeGroup: route.group },
         ),
-      ),
-    ),
-    style: { strokeColor: "#6446B7", fillColor: "#6446B7", weight: 3.7, dashArray: "8 4" },
+      ]),
+      style: { strokeColor: color, fillColor: color, weight: 3.9, dashArray: "" },
+    });
   }),
-  createLayer({
-    id: "hanoi-metro-stations",
-    name: "Nhà ga Metro Hà Nội",
-    group: "hanoiStations",
-    kind: "point",
-    tag: `GA · ${HANOI_METRO_SOURCE.stations.length}`,
-    description: `${HANOI_METRO_SOURCE.stations.length} điểm ga từ nguồn dữ liệu Metro Hà Nội cập nhật.`,
-    geojson: featureCollection(
-      pointFeatures(
-        HANOI_METRO_SOURCE.stations.map(
-          (station) => [station.name, station.coordinates[0], station.coordinates[1]] as Station,
-        ),
+  ...Array.from(hanoiStationsByGroup.entries()).map(([group, stations], index) => {
+    const matchingRoutes = hanoiRoutesByGroup.get(group) ?? [];
+    const label = matchingRoutes[0]?.name ?? `Nhóm ga ${group}`;
+    const color = HANOI_ROUTE_COLORS[index % HANOI_ROUTE_COLORS.length];
+    return createLayer({
+      id: `hanoi-stations-${group}`,
+      name: `Nhà ga · ${label}`,
+      group: "hanoiStations",
+      kind: "point",
+      tag: `GA · ${stations.length}`,
+      description: `${stations.length} điểm ga của ${label} theo mã nhóm KML ${group}.`,
+      geojson: featureCollection(
+        pointFeatures(stations.map((station) => [station.name, station.coordinates[0], station.coordinates[1]] as Station)),
       ),
-    ),
-    style: { strokeColor: "#6446B7", fillColor: "#F7F2FF", weight: 1.7, opacity: 0.95, fillOpacity: 0.95, radius: 3.6 },
+      style: { strokeColor: color, fillColor: "#FFFFFF", weight: 1.7, opacity: 0.95, fillOpacity: 0.95, radius: 3.6 },
+    });
   }),
 ];
 

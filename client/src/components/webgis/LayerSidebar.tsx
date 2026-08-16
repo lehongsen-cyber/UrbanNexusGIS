@@ -339,35 +339,59 @@ function LayerGroup({
       {expanded && (
         <>
           {meta.id === "metro" && (
-            <div className="group-filter-panel metro-status-filter" aria-label="Lọc tuyến Metro TP.HCM theo trạng thái">
-              <div className="metro-filter-heading">
-                <span>Trạng thái Metro TP.HCM</span>
-                <small>Ẩn / hiện theo nhóm</small>
+            <>
+              <div className="group-filter-panel metro-status-filter" aria-label="Lọc tuyến Metro TP.HCM theo trạng thái">
+                <div className="metro-filter-heading">
+                  <span>Trạng thái Metro TP.HCM</span>
+                  <small>Ẩn / hiện theo nhóm</small>
+                </div>
+                <div className="metro-status-legend" aria-label="Chú giải trạng thái Metro">
+                  {METRO_STATUS_LEGEND.map((item) => (
+                    <span key={item.label}><i style={{ background: item.color }} />{item.label}</span>
+                  ))}
+                </div>
+                {metroStatusFilters.map((item) => {
+                  const allVisible = item.visible === item.total;
+                  return (
+                    <button
+                      key={item.status}
+                      type="button"
+                      className={allVisible ? "is-active" : ""}
+                      style={{ "--metro-status-color": item.color } as CSSProperties}
+                      onClick={() => onMetroStatusVisibility(item.status, !allVisible)}
+                      aria-pressed={allVisible}
+                    >
+                      <i style={{ background: item.color }} />
+                      <span>{item.status}</span>
+                      <strong>{item.visible}/{item.total}</strong>
+                      {allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                    </button>
+                  );
+                })}
               </div>
-              <div className="metro-status-legend" aria-label="Chú giải trạng thái Metro">
-                {METRO_STATUS_LEGEND.map((item) => (
-                  <span key={item.label}><i style={{ background: item.color }} />{item.label}</span>
-                ))}
-              </div>
-              {metroStatusFilters.map((item) => {
-                const allVisible = item.visible === item.total;
-                return (
-                  <button
-                    key={item.status}
-                    type="button"
-                    className={allVisible ? "is-active" : ""}
-                    style={{ "--metro-status-color": item.color } as CSSProperties}
-                    onClick={() => onMetroStatusVisibility(item.status, !allVisible)}
-                    aria-pressed={allVisible}
-                  >
-                    <i style={{ background: item.color }} />
-                    <span>{item.status}</span>
-                    <strong>{item.visible}/{item.total}</strong>
-                    {allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
-                  </button>
-                );
-              })}
-            </div>
+              {mrtLayers.length > 0 && (
+                <div className="group-filter-panel mrt-route-filter" aria-label="Lọc chi tiết từng tuyến MRT">
+                  <div className="metro-filter-heading">
+                    <span>Tuyến MRT cụ thể</span>
+                    <small>Bật / tắt từng hướng tuyến</small>
+                  </div>
+                  {mrtLayers.map((layer) => (
+                    <button
+                      key={layer.id}
+                      type="button"
+                      className={layer.visible ? "is-active" : ""}
+                      style={{ "--mrt-route-color": layer.style.strokeColor } as CSSProperties}
+                      onClick={() => onToggleLayer(layer.id)}
+                      aria-pressed={layer.visible}
+                    >
+                      <i style={{ background: layer.style.strokeColor }} />
+                      <span>{layer.name}</span>
+                      {layer.visible ? <Eye size={12} /> : <EyeOff size={12} />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
           )}
           {meta.id === "tod" && (
             <div className="group-filter-panel tod-filter" aria-label="Lọc khu vực TOD">

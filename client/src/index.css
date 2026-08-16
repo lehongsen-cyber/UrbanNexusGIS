@@ -1830,6 +1830,49 @@ white-space: nowrap;
   box-shadow: 0 5px 15px rgba(7, 26, 43, 0.27);
 }
 
+.gis-station-marker-shell,
+.gis-station-cluster-shell {
+  background: transparent;
+  border: 0;
+}
+
+.gis-station-marker {
+  display: block;
+  box-sizing: border-box;
+  border: 2px solid var(--station-stroke);
+  border-radius: 50%;
+  background: var(--station-fill);
+  box-shadow: 0 1px 5px rgba(7, 26, 43, 0.42);
+}
+
+.gis-station-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  color: #fff;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #102a43;
+  box-shadow: 0 0 0 3px rgba(242, 169, 0, 0.9), 0 4px 12px rgba(7, 26, 43, 0.42);
+}
+
+.gis-station-cluster strong {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 15px;
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+}
+
+.gis-station-cluster small {
+  margin-top: 2px;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
 .map-sidebar-toggle,
 .coordinate-readout {
   min-height: 40px;
@@ -3385,4 +3428,48 @@ white-space: nowrap;
   font-family: "Barlow Condensed", sans-serif;
   font-size: 13px;
   color: var(--navy-800);
+}
+
+.mrt-route-filter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mrt-route-filter .metro-filter-heading {
+  grid-column: 1 / -1;
+}
+
+.mrt-route-filter button {
+  display: flex;
+  align-items: center;
+  min-height: 33px;
+  gap: 5px;
+  padding: 5px 6px;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 8px;
+  font-weight: 650;
+  line-height: 1.15;
+  color: #70828e;
+  text-align: left;
+  background: #f7f9fa;
+  border: 1px solid #dbe4e9;
+}
+
+.mrt-route-filter button i {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.mrt-route-filter button span {
+  flex: 1;
+}
+
+.mrt-route-filter button.is-active {
+  color: #1b3449;
+  background: #fff;
+  border-color: var(--mrt-route-color);
+  box-shadow: inset 3px 0 0 var(--mrt-route-color);
 }
