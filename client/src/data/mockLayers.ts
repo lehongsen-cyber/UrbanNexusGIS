@@ -318,7 +318,23 @@ const stationLayers: MapLayerDefinition[] = Array.from(hcmcStationsByRoute.entri
   },
 );
 
-/** Đường sắt tốc độ cao Bắc–Nam và 23 ga, trích trực tiếp từ KMZ người dùng cung cấp. */
+/** Đường sắt tốc độ cao Bắc–Nam và các ga tách theo hành lang vùng. */
+const HIGH_SPEED_STATION_REGIONS = [
+  { id: "north", name: "Ga ĐSTĐC · Miền Bắc", condition: (latitude: number) => latitude >= 20 },
+  { id: "north-central", name: "Ga ĐSTĐC · Bắc Trung Bộ", condition: (latitude: number) => latitude >= 17 && latitude < 20 },
+  { id: "central", name: "Ga ĐSTĐC · Trung Trung Bộ", condition: (latitude: number) => latitude >= 14.5 && latitude < 17 },
+  { id: "south-central", name: "Ga ĐSTĐC · Nam Trung Bộ", condition: (latitude: number) => latitude >= 11.5 && latitude < 14.5 },
+  { id: "southeast", name: "Ga ĐSTĐC · Đông Nam Bộ", condition: (latitude: number) => latitude < 11.5 },
+] as const;
+
+const highSpeedStationNames = new Set<string>();
+const highSpeedStations = NATIONAL_HIGH_SPEED_RAIL_SOURCE.stations.filter((station) => {
+  const key = station.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (highSpeedStationNames.has(key)) return false;
+  highSpeedStationNames.add(key);
+  return true;
+});
+
 const highSpeedRailLayers: MapLayerDefinition[] = [
   createLayer({
     id: "high-speed-rail-north-south",
@@ -338,21 +354,27 @@ const highSpeedRailLayers: MapLayerDefinition[] = [
     ]),
     style: { strokeColor: "#C93428", fillColor: "#C93428", weight: 3.8, dashArray: "13 7" },
   }),
-  createLayer({
-    id: "high-speed-rail-stations",
-    name: "Ga đường sắt tốc độ cao Bắc–Nam",
-    group: "highSpeedStations",
-    kind: "point",
-    tag: `GA · ${NATIONAL_HIGH_SPEED_RAIL_SOURCE.stations.length}`,
-    description: `${NATIONAL_HIGH_SPEED_RAIL_SOURCE.stations.length} ga trích từ ĐườngsắttốcđộcaoBắcNam.kmz.`,
-    geojson: featureCollection(
-      pointFeatures(
-        NATIONAL_HIGH_SPEED_RAIL_SOURCE.stations.map(
-          (station) => [station.name, station.coordinates[0], station.coordinates[1]] as Station,
-        ),
+  ...HIGH_SPEED_STATION_REGIONS.map((region, index) => {
+    const stations = highSpeedStations.filter((station) => region.condition(station.coordinates[1]));
+    return createLayer({
+      id: `high-speed-stations-${region.id}`,
+      name: region.name,
+      group: "highSpeedStations",
+      kind: "point",
+      tag: `GA · ${stations.length}`,
+      description: `${stations.length} ga trên hành lang Bắc–Nam thuộc ${region.name.replace("Ga ĐSTĐC · ", "")}.`,
+      geojson: featureCollection(
+        pointFeatures(stations.map((station) => [station.name, station.coordinates[0], station.coordinates[1]] as Station)),
       ),
-    ),
-    style: { strokeColor: "#C93428", fillColor: "#FFF7ED", weight: 2.2, opacity: 1, fillOpacity: 1, radius: 4.6 },
+      style: {
+        strokeColor: ["#8E1F1A", "#B63B2B", "#C93428", "#D65B36", "#9D3D29"][index],
+        fillColor: "#FFF7ED",
+        weight: 2.2,
+        opacity: 1,
+        fillOpacity: 1,
+        radius: 4.6,
+      },
+    });
   }),
 ];
 

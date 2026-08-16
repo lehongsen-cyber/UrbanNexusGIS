@@ -84,7 +84,7 @@ const GROUPS: GroupMeta[] = [
   {
     id: "highSpeedStations",
     title: "Ga tốc độ cao",
-    subtitle: "Điểm ga Bắc–Nam",
+    subtitle: "Phân theo hành lang vùng",
     color: "#C93428",
     icon: MapPin,
   },
@@ -105,7 +105,7 @@ const GROUPS: GroupMeta[] = [
   {
     id: "metro",
     title: "Metro TP.HCM",
-    subtitle: "Tuyến đô thị · liên vùng · mở rộng",
+    subtitle: "Trạng thái · MRT · tuyến đô thị",
     color: "#17844B",
     icon: TrainFront,
   },
@@ -168,6 +168,7 @@ const METRO_STATUS_LEGEND = [
   { label: "Chuẩn bị", color: "#E79400" },
   { label: "Đề xuất", color: "#C7377A" },
   { label: "Liên vùng", color: "#2878D4" },
+  { label: "Mạng lưới mở rộng", color: "#6D28D9" },
 ];
 
 function metroStatus(layer: MapLayerDefinition): string {
@@ -432,15 +433,16 @@ function LayerGroup({
             </button>
           )}
           <div className="layer-list">
-            {principalLayers.map(renderLayerRow)}
-            {mrtLayers.length > 0 && (
+            {meta.id === "metro" && principalLayers.length > 0 ? (
               <div className="metro-mrt-subgroup">
                 <div className="metro-mrt-subgroup-head">
-                  <span>Mạng lưới MRT-1 đến MRT-10</span>
-                  <strong>{mrtLayers.filter((layer) => layer.visible).length}/{mrtLayers.length}</strong>
+                  <span>Tuyến vận hành · liên vùng · bổ sung</span>
+                  <strong>{principalLayers.filter((layer) => layer.visible).length}/{principalLayers.length}</strong>
                 </div>
-                {mrtLayers.map(renderLayerRow)}
+                {principalLayers.map(renderLayerRow)}
               </div>
+            ) : (
+              principalLayers.map(renderLayerRow)
             )}
           </div>
         </>
