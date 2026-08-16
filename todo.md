@@ -1,5 +1,13 @@
 # Công việc mở rộng Web GIS
 
+## Popup TOD, lọc Metro và tìm kiếm
+
+- [x] Chuẩn hóa thuộc tính popup cho các polygon TOD và tạo bảng thông tin khi click.
+- [x] Thêm bộ lọc sidebar để ẩn/hiện tuyến Metro theo trạng thái.
+- [x] Xây dựng chỉ mục tìm kiếm gồm tuyến Metro và các nhà ga.
+- [x] Thêm thanh tìm kiếm, kết quả có phân loại và thao tác phóng đến đối tượng.
+- [x] Kiểm thử popup TOD, lọc trạng thái, tìm kiếm, build và checkpoint mới.
+
 ## TOD, vùng miền và hiệu ứng layer
 
 - [x] Kiểm kê Placemark TOD trong TL-TT-LTVÀTOD(6).kmz và chuyển geometry phù hợp sang GeoJSON.
@@ -39,3 +47,5 @@
 - Responsive: bản desktop hiển thị toàn Việt Nam ở nền vệ tinh; mobile giữ canvas toàn Việt Nam, toolbar đo và nút mở sidebar dạng drawer.
 - TOD/vùng miền: nạp 564 polygon TOD thuộc 4 nhóm từ KMZ nguồn; nút TP.HCM xác nhận đưa canvas vào khung phân tích đô thị–vùng phụ cận.
 - Hiệu ứng SVG: lỗi gắn class trước `addTo(map)` đã được sửa. Kiểm thử Metro số 1 xác nhận shadow, glow và highlight cùng hoạt động; tuyến focus có blur đa lớp, nét 8,2px/opacity 1, các lớp khác bị làm mờ 0,06/1px.
+- Tra cứu mới: bộ lọc “Đề xuất” chuyển đúng từ 2/2 sang 0/2 và tổng tuyến Metro từ 8/8 xuống 6/8. Tìm “Bến Thành” trả về tuyến và ga; chọn Nhà Hát Thành Phố tự phóng đến tọa độ ga với zoom 15.
+- Popup TOD: click Polygon_001 của TOD Bắc Hải mở bảng gồm nhóm quy hoạch, loại đối tượng, tên polygon và nguồn `TL-TT-LTVÀTOD(6).kmz`.

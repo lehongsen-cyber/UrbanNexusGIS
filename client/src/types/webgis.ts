@@ -61,4 +61,6 @@ export interface FitRequest {
   ids: string[];
   token: number;
   preset?: MapRegionPreset;
+  center?: [latitude: number, longitude: number];
+  zoom?: number;
 }

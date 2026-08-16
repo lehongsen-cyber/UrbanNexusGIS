@@ -167,6 +167,27 @@ function popupHtml(
   properties: Record<string, unknown> | null | undefined,
 ): string {
   const featureName = properties?.name || properties?.Name || properties?.title;
+  if (layer.group === "tod") {
+    const rows = [
+      ["Nhóm quy hoạch", properties?.zone || layer.name],
+      ["Đối tượng", properties?.type || "Polygon TOD"],
+      ["Tên vùng", featureName || "Vùng TOD"],
+      ["Nguồn geometry", properties?.source || "TL-TT-LTVÀTOD(6).kmz"],
+    ]
+      .map(
+        ([label, value]) =>
+          `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`,
+      )
+      .join("");
+
+    return `
+      <div class="gis-popup tod-popup">
+        <div class="popup-kicker" style="--popup-accent:${escapeHtml(layer.style.strokeColor)}">THÔNG TIN TOD</div>
+        <div class="popup-title">${escapeHtml(featureName || layer.name)}</div>
+        <table class="tod-info-table"><tbody>${rows}</tbody></table>
+        <div class="popup-hint">Polygon chi tiết · nhấp layer trong sidebar để tùy chỉnh hiển thị</div>
+      </div>`;
+  }
   const detailRows = Object.entries(properties ?? {})
     .filter(([key, value]) => !["name", "Name", "title"].includes(key) && value != null)
     .slice(0, 3)
@@ -545,6 +566,11 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !fitRequest) return;
+
+    if (fitRequest.center) {
+      map.flyTo(fitRequest.center, fitRequest.zoom ?? 14, { duration: 0.7 });
+      return;
+    }
 
     if (fitRequest.preset) {
       map.flyToBounds(REGION_BOUNDS[fitRequest.preset], {

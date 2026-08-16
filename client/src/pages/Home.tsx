@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner";
 import LayerSidebar from "@/components/webgis/LayerSidebar";
 import ExportMenu from "@/components/webgis/ExportMenu";
+import MapSearch, { type MapSearchEntry } from "@/components/webgis/MapSearch";
 import MapCanvas, { type MapCanvasHandle } from "@/components/webgis/MapCanvas";
 import MeasureToolbar from "@/components/webgis/MeasureToolbar";
 import StylePanel from "@/components/webgis/StylePanel";
@@ -138,6 +139,34 @@ export default function Home() {
   );
   const visibleCount = layers.filter((layer) => layer.visible).length;
   const uploadedCount = layers.filter((layer) => layer.source === "uploaded").length;
+  const searchEntries = useMemo<MapSearchEntry[]>(() =>
+    layers.flatMap((layer): MapSearchEntry[] => {
+      if (layer.group === "metro") {
+        const status = String(layer.geojson.features[0]?.properties?.status || "Metro");
+        return [{
+          id: `route-${layer.id}`,
+          name: layer.name,
+          secondary: status,
+          kind: "route" as const,
+          layerId: layer.id,
+        }];
+      }
+      if (layer.group !== "stations") return [];
+      return layer.geojson.features.flatMap((feature, index) => {
+        if (feature.geometry?.type !== "Point") return [];
+        const [longitude, latitude] = feature.geometry.coordinates as [number, number];
+        const name = String(feature.properties?.name || `Nhà ga ${index + 1}`);
+        return [{
+          id: `station-${layer.id}-${index}`,
+          name,
+          secondary: layer.name.replace(/^Nhà ga · /, ""),
+          kind: "station" as const,
+          layerId: layer.id,
+          center: [latitude, longitude] as [number, number],
+        }];
+      });
+    }),
+  [layers]);
 
   useEffect(() => {
     if (initialWorkspace.restored) {
@@ -170,6 +199,20 @@ export default function Home() {
   }, []);
 
   const fitVietnam = useCallback(() => fitRegion("vietnam"), [fitRegion]);
+
+  const selectSearchEntry = useCallback((entry: MapSearchEntry) => {
+    setSelectedLayerId(entry.layerId);
+    setLayers((current) =>
+      current.map((layer) =>
+        layer.id === entry.layerId && !layer.visible ? { ...layer, visible: true } : layer,
+      ),
+    );
+    if (entry.center) {
+      setFitRequest({ ids: [], token: Date.now(), center: entry.center, zoom: 15 });
+    } else {
+      fitIds([entry.layerId]);
+    }
+  }, [fitIds]);
 
   const updateLayerStyle = useCallback(
     (layerId: string, patch: Partial<LayerStyle>) => {
@@ -206,6 +249,16 @@ export default function Home() {
     },
     [],
   );
+
+  const setMetroStatusVisibility = useCallback((status: string, visible: boolean) => {
+    setLayers((current) =>
+      current.map((layer) => {
+        if (layer.group !== "metro") return layer;
+        const layerStatus = String(layer.geojson.features[0]?.properties?.status || "");
+        return layerStatus === status ? { ...layer, visible } : layer;
+      }),
+    );
+  }, []);
 
   const createUploadedLayer = useCallback(
     (
@@ -439,6 +492,7 @@ export default function Home() {
           onClose={() => setSidebarOpen(false)}
           onBasemapChange={setBasemap}
           onRegionChange={fitRegion}
+          onMetroStatusVisibility={setMetroStatusVisibility}
           onSelectLayer={(id) => {
             setSelectedLayerId(id);
             setLayers((current) =>
@@ -493,6 +547,7 @@ export default function Home() {
               <span>{sidebarOpen ? "Thu gọn lớp" : "Danh mục lớp"}</span>
             </button>
             <div className="map-utility-actions">
+              <MapSearch entries={searchEntries} onSelect={selectSearchEntry} />
               <ExportMenu exporting={exportingFormat} onExport={exportMap} />
               <div className="coordinate-readout">
                 <Crosshair size={14} />

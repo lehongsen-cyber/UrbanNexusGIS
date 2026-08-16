@@ -46,6 +46,7 @@ interface LayerSidebarProps {
   onClose: () => void;
   onBasemapChange: (basemap: BasemapId) => void;
   onRegionChange: (region: MapRegionPreset) => void;
+  onMetroStatusVisibility: (status: string, visible: boolean) => void;
   onSelectLayer: (id: string) => void;
   onToggleLayer: (id: string) => void;
   onToggleGroup: (group: LayerGroupId, visible: boolean) => void;
@@ -129,6 +130,10 @@ const METRO_STATUS_LEGEND = [
   { label: "Đề xuất", color: "#C7377A" },
   { label: "Liên vùng", color: "#2878D4" },
 ];
+
+function metroStatus(layer: MapLayerDefinition): string {
+  return String(layer.geojson.features[0]?.properties?.status || "Chưa phân loại");
+}
 
 function LayerSwatch({ layer }: { layer: MapLayerDefinition }) {
   if (layer.kind === "point") {
@@ -274,6 +279,7 @@ export default function LayerSidebar({
   onClose,
   onBasemapChange,
   onRegionChange,
+  onMetroStatusVisibility,
   onSelectLayer,
   onToggleLayer,
   onToggleGroup,
@@ -294,6 +300,23 @@ export default function LayerSidebar({
       ) as Record<LayerGroupId, MapLayerDefinition[]>,
     [layers],
   );
+  const metroStatusFilters = useMemo(() => {
+    const summary = new Map<string, { color: string; total: number; visible: number }>();
+    layers
+      .filter((layer) => layer.group === "metro")
+      .forEach((layer) => {
+        const status = metroStatus(layer);
+        const current = summary.get(status) ?? {
+          color: layer.style.strokeColor,
+          total: 0,
+          visible: 0,
+        };
+        current.total += 1;
+        if (layer.visible) current.visible += 1;
+        summary.set(status, current);
+      });
+    return Array.from(summary, ([status, value]) => ({ status, ...value }));
+  }, [layers]);
 
   const acceptFiles = (files: FileList | File[]) => {
     const validFiles = Array.from(files).filter((file) =>
@@ -393,6 +416,30 @@ export default function LayerSidebar({
                   {item.label}
                 </span>
               ))}
+            </div>
+            <div className="metro-status-filter" aria-label="Lọc tuyến Metro theo trạng thái">
+              <div className="metro-filter-heading">
+                <span>Lọc tuyến theo trạng thái</span>
+                <small>Ẩn / hiện từng nhóm</small>
+              </div>
+              {metroStatusFilters.map((item) => {
+                const allVisible = item.visible === item.total;
+                return (
+                  <button
+                    key={item.status}
+                    type="button"
+                    className={allVisible ? "is-active" : ""}
+                    style={{ "--metro-status-color": item.color } as CSSProperties}
+                    onClick={() => onMetroStatusVisibility(item.status, !allVisible)}
+                    aria-pressed={allVisible}
+                  >
+                    <i style={{ background: item.color }} />
+                    <span>{item.status}</span>
+                    <strong>{item.visible}/{item.total}</strong>
+                    {allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                  </button>
+                );
+              })}
             </div>
           </section>
 
