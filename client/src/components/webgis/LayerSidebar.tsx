@@ -112,7 +112,7 @@ const GROUPS: GroupMeta[] = [
   {
     id: "stations",
     title: "Nhà ga Metro TP.HCM",
-    subtitle: "Lớp ga hợp nhất · tra cứu nhanh",
+    subtitle: "Phân theo tuyến · tra cứu nhanh",
     color: "#D39B2C",
     icon: MapPin,
   },

@@ -17,6 +17,7 @@ import type {
 } from "@/types/webgis";
 import { HCMC_METRO_SOURCE } from "@/data/hcmcMetroSource";
 import { HCMC_BIGGEE_METRO_SOURCE } from "@/data/hcmcBiggeeMetroSource";
+import { HCMC_METRO_DETAILED_SOURCE } from "@/data/hcmcMetroDetailedSource";
 import { HANOI_METRO_DETAILED_SOURCE } from "@/data/hanoiMetroDetailedSource";
 import { NATIONAL_HIGH_SPEED_RAIL_SOURCE } from "@/data/nationalHighSpeedRailSource";
 
@@ -204,43 +205,118 @@ const biggeeSupplementaryMetroLayers: MapLayerDefinition[] = HCMC_BIGGEE_METRO_S
   },
 );
 
+function displayStationName(name: string) {
+  const base = name.split("_", 1)[0].trim();
+  return base.replace(/^ga\s+/i, "Ga ");
+}
+
 function stationKey(name: string) {
-  return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return displayStationName(name)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/^ga\s+/, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function stationDistanceMeters(a: Station, b: Station) {
+  const latitudeMid = ((a[2] + b[2]) / 2) * (Math.PI / 180);
+  const deltaLongitude = (a[1] - b[1]) * 111_320 * Math.cos(latitudeMid);
+  const deltaLatitude = (a[2] - b[2]) * 110_574;
+  return Math.hypot(deltaLongitude, deltaLatitude);
+}
+
+type HcmcStationRecord = {
+  station: Station;
+  routeGroup: string;
+  source: "updated" | "baseline";
+};
+
+const HCMC_STATION_GROUP_ALIASES: Record<string, string> = {
+  "an-ha-tao-danien": "an-ha-tao-dan",
+  "ben-thanh-suoi-tien": "metro-1-hcmc",
+  "ben-thanh-tham-luong": "metro-2-tphcm",
+  "ben-thanh-thu-thiem": "metro-ben-thanh-thu-thiem",
+  "thu-thiem-long-thanh": "metro-long-thanh",
+};
+
+function canonicalHcmcStationGroup(group: string) {
+  return HCMC_STATION_GROUP_ALIASES[group] ?? group;
+}
+
+function dedupeStationRecords(stations: HcmcStationRecord[]): HcmcStationRecord[] {
+  const kept: HcmcStationRecord[] = [];
+  const updatedKeys = new Set(
+    stations
+      .filter((record) => record.source === "updated")
+      .map((record) => stationKey(record.station[0])),
+  );
+  stations.forEach((record) => {
+    const key = stationKey(record.station[0]);
+    if (record.source === "baseline" && updatedKeys.has(key)) return;
+    const duplicate = kept.some(
+      (existing) =>
+        stationKey(existing.station[0]) === key &&
+        stationDistanceMeters(existing.station, record.station) <= 120,
+    );
+    if (!duplicate) kept.push(record);
+  });
+  return kept;
 }
 
 /**
  * Lớp ga TP.HCM hợp nhất: tên trùng ưu tiên tọa độ nguồn cập nhật; ga chỉ có
  * trong METROTP.HCM.kmz được giữ lại để không làm mất phạm vi dữ liệu cũ.
  */
-const updatedHcmcStations: Station[] = HCMC_BIGGEE_METRO_SOURCE.stations.map(
-  (station) => [station.name, station.coordinates[0], station.coordinates[1]] as Station,
-);
-const updatedHcmcStationNames = new Set(updatedHcmcStations.map(([name]) => stationKey(name)));
-const fallbackHcmcStations: Station[] = HCMC_METRO_SOURCE.routes.flatMap((route) =>
-  (HCMC_METRO_SOURCE.stations[route.id] ?? [])
-    .map((station) => [station.name, station.coordinates[0], station.coordinates[1]] as Station)
-    .filter(([name]) => !updatedHcmcStationNames.has(stationKey(name))),
-);
-const hcmcStations: Station[] = [...updatedHcmcStations, ...fallbackHcmcStations];
-const stationLayers: MapLayerDefinition[] = [
-  createLayer({
-    id: "hcmc-metro-stations",
-    name: "Nhà ga Metro TP.HCM",
-    group: "stations",
-    kind: "point",
-    tag: `GA · ${hcmcStations.length}`,
-    description: `${updatedHcmcStations.length} vị trí ga nguồn cập nhật được ưu tiên; ${fallbackHcmcStations.length} ga chỉ có trong nguồn nền được giữ lại.`,
-    geojson: featureCollection(pointFeatures(hcmcStations)),
-    style: {
-      strokeColor: "#6D28D9",
-      fillColor: "#F5F0FF",
-      weight: 1.8,
-      opacity: 0.98,
-      fillOpacity: 0.96,
-      radius: 3.7,
-    },
+const updatedHcmcStations: HcmcStationRecord[] = HCMC_METRO_DETAILED_SOURCE.stations.map(
+  (station) => ({
+    station: [displayStationName(station.name), station.coordinates[0], station.coordinates[1]] as Station,
+    routeGroup: canonicalHcmcStationGroup(station.group),
+    source: "updated",
   }),
-];
+);
+const fallbackHcmcStations: HcmcStationRecord[] = HCMC_METRO_SOURCE.routes.flatMap((route) =>
+  (HCMC_METRO_SOURCE.stations[route.id] ?? [])
+    .map((station) => ({
+      station: [displayStationName(station.name), station.coordinates[0], station.coordinates[1]] as Station,
+      routeGroup: `legacy-${route.id}`,
+      source: "baseline" as const,
+    })),
+);
+const hcmcStationRecords = dedupeStationRecords([...updatedHcmcStations, ...fallbackHcmcStations]);
+const hcmcStationsByRoute = new Map<string, HcmcStationRecord[]>();
+hcmcStationRecords.forEach((record) => {
+  const previous = hcmcStationsByRoute.get(record.routeGroup) ?? [];
+  hcmcStationsByRoute.set(record.routeGroup, [...previous, record]);
+});
+const hcmcRouteNames = new Map<string, string>();
+HCMC_METRO_DETAILED_SOURCE.routes.forEach((route) => hcmcRouteNames.set(route.group, route.name));
+HCMC_METRO_SOURCE.routes.forEach((route) => hcmcRouteNames.set(`legacy-${route.id}`, route.name));
+const HCMC_STATION_COLORS = ["#6D28D9", "#087E8B", "#C7377A", "#D07112", "#2878D4", "#0C8C57"];
+const stationLayers: MapLayerDefinition[] = Array.from(hcmcStationsByRoute.entries()).map(
+  ([routeGroup, records], index) => {
+    const routeName = hcmcRouteNames.get(routeGroup) ?? (routeGroup === "unassigned" ? "Nhóm ga bổ sung" : `Nhóm ga ${routeGroup}`);
+    const updatedCount = records.filter((record) => record.source === "updated").length;
+    const color = HCMC_STATION_COLORS[index % HCMC_STATION_COLORS.length];
+    return createLayer({
+      id: `hcmc-stations-${routeGroup}`,
+      name: `Nhà ga · ${routeName}`,
+      group: "stations",
+      kind: "point",
+      tag: `GA · ${records.length}`,
+      description: `${records.length} ga của ${routeName}; ${updatedCount} vị trí nguồn cập nhật được ưu tiên, các bản ghi trùng tên–vị trí trong 120 m đã gộp.`,
+      geojson: featureCollection(pointFeatures(records.map((record) => record.station))),
+      style: {
+        strokeColor: color,
+        fillColor: "#FFFFFF",
+        weight: 1.8,
+        opacity: 0.98,
+        fillOpacity: 0.96,
+        radius: 3.7,
+      },
+    });
+  },
+);
 
 /** Đường sắt tốc độ cao Bắc–Nam và 23 ga, trích trực tiếp từ KMZ người dùng cung cấp. */
 const highSpeedRailLayers: MapLayerDefinition[] = [

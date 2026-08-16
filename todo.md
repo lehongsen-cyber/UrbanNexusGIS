@@ -1,5 +1,13 @@
 # Công việc mở rộng Web GIS
 
+## Làm sạch ga Metro TP.HCM và phân tuyến chi tiết
+
+- [x] Đối chiếu tên chuẩn hóa và khoảng cách không gian giữa ga nguồn cập nhật với ga nền.
+- [x] Giữ Ga Hàm Nghi từ nguồn cập nhật và loại bỏ mọi ga trùng trong bán kính ngưỡng hợp nhất.
+- [x] Xây dựng nhóm ga TP.HCM theo tuyến/hướng tuyến có dữ liệu gán được.
+- [x] Tách các tuyến Metro TP.HCM thành layer riêng có nhóm ga tương ứng như Metro Hà Nội.
+- [x] Kiểm thử ga Hàm Nghi, mật độ marker, sidebar tuyến/ga, build và checkpoint mới.
+
 ## Metro Hà Nội chi tiết, lọc MRT và clustering ga
 
 - [x] Kiểm kê mã/tên từng tuyến và khả năng gán ga theo tuyến trong dữ liệu Metro Hà Nội.
@@ -114,6 +122,10 @@
 - Toggle ga: nút `Ẩn nhanh toàn bộ nhà ga` lập tức đưa số marker Leaflet về 0; nút chuyển trạng thái để có thể bật lại lớp ga hợp nhất.
 - Tra cứu ga: sau khi bật lại lớp ga, tìm `Bến Thành` trả về tuyến liên quan cùng kết quả nhà ga từ lớp Metro TP.HCM hợp nhất; danh sách tra cứu ưu tiên 24 kết quả với truy vấn từ ba ký tự, phù hợp tập 478 vị trí ga.
 - Kiểm thử clustering: sau khi nạp plugin MarkerCluster, canvas xem trước trả về màn hình trắng; cần đọc lỗi runtime, khắc phục rồi mới đánh dấu kiểm thử hoàn tất.
+- Kiểm thử chống trùng: tra cứu `Hàm Nghi` hiện vẫn trả hai bản ghi do bản ga nền có tọa độ lệch hơn ngưỡng 120 m. Cần nâng quy tắc: nếu tên chuẩn hóa đã xuất hiện trong nguồn cập nhật, loại toàn bộ bản nền cùng tên bất kể khoảng cách.
+- Khử trùng đã sửa: bản ga nền cùng tên chuẩn hóa với nguồn cập nhật bị loại không phụ thuộc khoảng cách; tìm `Hàm Nghi` hiện chỉ trả một kết quả thuộc `MRT-2 (Bến Thành Thủ Thiêm)`.
+- Phân tuyến: 20 nhóm ga TP.HCM hiển thị theo tên tuyến/hướng tuyến; các alias như Bến Thành–Suối Tiên, Bến Thành–Tham Lương, Bến Thành–Thủ Thiêm được gộp đúng về tuyến tương ứng.
+- Kiểm thử cuối: production build thành công; canvas toàn Việt Nam sử dụng clustering để giữ mật độ marker rõ ràng, sidebar tiếp tục đặt các nhóm ga chi tiết sau danh mục Metro TP.HCM.
 - Chẩn đoán: DOM hiện tại có đầy đủ `gis-app-shell` và header sau khi Vite tối ưu plugin; dữ liệu 22 tuyến/652 ga có tọa độ hợp lệ. Tiếp tục kiểm thử tương tác thật thay vì dựa trên ảnh tải lại trắng tạm thời.
 - Metro Hà Nội: sidebar hiện 22 hướng tuyến riêng và 20 nhóm ga theo mã KML; các nhánh trùng mã được đặt tên nhánh 1/2/3 để dễ phân biệt.
 - Clustering: phạm vi toàn Việt Nam thay marker dày đặc bằng 28 cụm ga mang nhãn số lượng; cụm lớn nhất hiển thị 478 ga TP.HCM. Bộ lọc MRT nhận thao tác riêng cho MRT-1 Bến Thành–An Hạ.
