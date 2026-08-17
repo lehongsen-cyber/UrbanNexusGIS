@@ -45,6 +45,7 @@ import type {
   ChoroplethMetric,
   DrawingCompletion,
   DrawingMode,
+  ExpresswayRegion,
   ExportFormat,
   FitRequest,
   LayerGeometryKind,
@@ -59,13 +60,13 @@ import { ADMIN_STAT_SOURCE, PROVINCE_ADMIN_SOURCES, type ProvinceAdminSource } f
 
 const UPLOAD_COLORS = ["#4F46A5", "#C24172", "#0F766E", "#B45309", "#2563A8"];
 const VIETNAM_PROVINCES_GEOJSON_URL = "/manus-storage/vietnam_provinces_784b7ca6.geojson";
-const VIETNAM_EXPRESSWAYS_GEOJSON_URL = "/manus-storage/vietnam-expressways_e8de4305.geojson";
+const VIETNAM_EXPRESSWAYS_GEOJSON_URL = "/manus-storage/vietnam-expressways-by-ct_75aa89df.geojson";
 const WARD_MANIFEST_URL = "/manus-storage/vietnam-wards-manifest_1da13507.json";
 const WARD_CDN_BASE = "https://cdn.jsdelivr.net/gh/thanglequoc/vietnamese-provinces-database";
 
 const ADMIN_LAYER_PREFIX = "vietnam-administrative-province-";
 const WARD_LAYER_ID = "vietnam-administrative-wards";
-const EXPRESSWAY_SYSTEM_LAYER_ID = "vietnam-expressway-system";
+const EXPRESSWAY_LAYER_PREFIX = "vietnam-expressway-";
 
 function provinceLayerId(code: string): string {
   return `${ADMIN_LAYER_PREFIX}${code.padStart(2, "0")}`;
@@ -75,6 +76,10 @@ function provinceCodeFromLayerId(id: string): string | null {
   if (!id.startsWith(ADMIN_LAYER_PREFIX)) return null;
   const code = id.slice(ADMIN_LAYER_PREFIX.length).padStart(2, "0");
   return /^\d{2}$/.test(code) ? code : null;
+}
+
+function expresswayLayerId(code: string): string {
+  return `${EXPRESSWAY_LAYER_PREFIX}${code.toLowerCase().replace(".", "-")}`;
 }
 
 function metricValue(source: ProvinceAdminSource, metric: ChoroplethMetric): number | null {
@@ -357,8 +362,7 @@ export default function Home() {
 
   useEffect(() => {
     let disposed = false;
-    // Nguồn KML được tiền xử lý thành GeoJSON MultiLineString để Leaflet dựng toàn mạng
-    // cao tốc hiệu quả, đồng thời bỏ các nhánh motorway_link không phải trục chính.
+    // Nguồn KML được tiền xử lý theo mã CT để mỗi tuyến có thể bật/tắt và phóng đến riêng.
     fetch(VIETNAM_EXPRESSWAYS_GEOJSON_URL)
       .then((response) => {
         if (!response.ok) throw new Error(`Không thể tải mạng lưới cao tốc (${response.status}).`);
@@ -366,11 +370,15 @@ export default function Home() {
       })
       .then((geojson) => {
         if (disposed || geojson.type !== "FeatureCollection") return;
-        setLayers((current) => current.map((layer) =>
-          layer.id === EXPRESSWAY_SYSTEM_LAYER_ID
-            ? { ...layer, geojson, dataRevision: Date.now() }
-            : layer,
-        ));
+        const featureByCode = new Map(
+          geojson.features.map((feature) => [String(feature.properties?.ctCode || ""), feature]),
+        );
+        setLayers((current) => current.map((layer) => {
+          const feature = layer.group === "expressways" ? featureByCode.get(layer.tag) : null;
+          return feature
+            ? { ...layer, geojson: { type: "FeatureCollection", features: [feature] }, dataRevision: Date.now() }
+            : layer;
+        }));
       })
       .catch((error) => console.warn("Không thể nạp hệ thống đường cao tốc Việt Nam", error));
     return () => { disposed = true; };
@@ -549,6 +557,12 @@ export default function Home() {
       const bucket: TodSizeFilter = count >= 100 ? "large" : count >= 10 ? "medium" : "small";
       return bucket === size ? { ...layer, visible } : layer;
     }));
+  }, []);
+
+  const setExpresswayRegionVisibility = useCallback((region: ExpresswayRegion, visible: boolean) => {
+    setLayers((current) => current.map((layer) =>
+      layer.group === "expressways" && layer.region === region ? { ...layer, visible } : layer,
+    ));
   }, []);
 
   const createUploadedLayer = useCallback(
@@ -1069,6 +1083,7 @@ export default function Home() {
           onMetroStatusVisibility={setMetroStatusVisibility}
           onTodGroupVisibility={setTodGroupVisibility}
           onTodSizeVisibility={setTodSizeVisibility}
+          onExpresswayRegionVisibility={setExpresswayRegionVisibility}
           favorites={favorites}
           onFitFavorite={fitFavorite}
           onRemoveFavorite={(id) => setFavorites((current) => current.filter((favorite) => favorite.id !== id))}

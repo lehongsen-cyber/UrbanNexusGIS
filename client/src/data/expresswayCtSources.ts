@@ -1,0 +1,13 @@
+/* Metadata sinh từ CaotocVN.kml để dựng layer cao tốc theo mã CT. */
+import type { ExpresswayRegion } from "@/types/webgis";
+
+export interface ExpresswayCtSource {
+  code: string;
+  name: string;
+  region: ExpresswayRegion;
+  regionLabel: string;
+  estimatedLengthKm: number;
+  segmentCount: number;
+}
+
+export const EXPRESSWAY_CT_SOURCES: ExpresswayCtSource[] = [{"code": "CT.01", "name": "Cao tốc CT.01", "region": "central", "regionLabel": "Trung", "estimatedLengthKm": 3957.4, "segmentCount": 4122}, {"code": "CT.02", "name": "Cao tốc CT.02", "region": "central", "regionLabel": "Trung", "estimatedLengthKm": 1079.1, "segmentCount": 1196}, {"code": "CT.03", "name": "Cao tốc CT.03", "region": "north", "regionLabel": "Bắc", "estimatedLengthKm": 56.0, "segmentCount": 115}, {"code": "CT.04", "name": "Cao tốc CT.04", "region": "north", "regionLabel": "Bắc", "estimatedLengthKm": 211.6, "segmentCount": 192}, {"code": "CT.05", "name": "Cao tốc CT.05", "region": "north", "regionLabel": "Bắc", "estimatedLengthKm": 452.3, "segmentCount": 472}, {"code": "CT.06", "name": "Cao tốc CT.06", "region": "north", "regionLabel": "Bắc", "estimatedLengthKm": 353.3, "segmentCount": 404}, {"code": "CT.07", "name": "Cao tốc CT.07", "region": "north", "regionLabel": "Bắc", "estimatedLengthKm": 138.1, "segmentCount": 128}, {"code": "CT.09", "name": "Cao tốc CT.09", "region": "north", "regionLabel": "Bắc", "estimatedLengthKm": 63.7, "segmentCount": 94}, {"code": "CT.24", "name": "Cao tốc CT.24", "region": "central", "regionLabel": "Trung", "estimatedLengthKm": 139.3, "segmentCount": 130}, {"code": "CT.27", "name": "Cao tốc CT.27", "region": "south", "regionLabel": "Nam", "estimatedLengthKm": 34.9, "segmentCount": 31}, {"code": "CT.28", "name": "Cao tốc CT.28", "region": "south", "regionLabel": "Nam", "estimatedLengthKm": 105.0, "segmentCount": 80}, {"code": "CT.29", "name": "Cao tốc CT.29", "region": "south", "regionLabel": "Nam", "estimatedLengthKm": 109.2, "segmentCount": 128}, {"code": "CT.34", "name": "Cao tốc CT.34", "region": "south", "regionLabel": "Nam", "estimatedLengthKm": 171.7, "segmentCount": 232}, {"code": "CT.36", "name": "Cao tốc CT.36", "region": "south", "regionLabel": "Nam", "estimatedLengthKm": 29.2, "segmentCount": 64}, {"code": "CT.37", "name": "Cao tốc CT.37", "region": "north", "regionLabel": "Bắc", "estimatedLengthKm": 83.8, "segmentCount": 107}, {"code": "CT.38", "name": "Cao tốc CT.38", "region": "north", "regionLabel": "Bắc", "estimatedLengthKm": 70.4, "segmentCount": 107}, {"code": "CT.40", "name": "Cao tốc CT.40", "region": "south", "regionLabel": "Nam", "estimatedLengthKm": 94.7, "segmentCount": 77}];

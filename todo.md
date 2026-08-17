@@ -23,6 +23,14 @@
 - [x] Đồng bộ sidebar và style hiển thị của nhóm đường cao tốc.
 - [x] Kiểm thử bản đồ, build và lưu checkpoint phát hành.
 
+## Phân tách và quản lý mạng cao tốc
+
+- [x] Kiểm kê mã CT và phân vùng Bắc–Trung–Nam từ dữ liệu cao tốc đã chuẩn hóa.
+- [x] Tách layer cao tốc theo mã CT, tính chiều dài ước tính và giữ metadata popup.
+- [x] Thêm bộ lọc Bắc–Trung–Nam cùng công tắc bật/tắt riêng theo mã CT.
+- [x] Đổi cao tốc sang vàng; đổi 34 ranh giới hành chính sang trắng nét đứt.
+- [x] Kiểm thử tương tác, build và lưu checkpoint phát hành.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

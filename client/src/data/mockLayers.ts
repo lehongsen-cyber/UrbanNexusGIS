@@ -14,11 +14,13 @@ import type {
   LayerGroupId,
   LayerStyle,
   MapLayerDefinition,
+  ExpresswayRegion,
 } from "@/types/webgis";
 import { HCMC_METRO_DETAILED_SOURCE } from "@/data/hcmcMetroDetailedSource";
 import { HANOI_METRO_DETAILED_SOURCE } from "@/data/hanoiMetroDetailedSource";
 import { NATIONAL_HIGH_SPEED_RAIL_SOURCE } from "@/data/nationalHighSpeedRailSource";
 import { PROVINCE_ADMIN_SOURCES } from "@/data/adminSources";
+import { EXPRESSWAY_CT_SOURCES } from "@/data/expresswayCtSources";
 
 type Coordinate = [number, number];
 type Station = [name: string, longitude: number, latitude: number];
@@ -117,6 +119,7 @@ function createLayer(input: {
   geojson: FeatureCollection;
   style: Partial<LayerStyle>;
   visible?: boolean;
+  region?: ExpresswayRegion;
 }): MapLayerDefinition {
   const style = { ...BASE_STYLE, ...input.style };
   return {
@@ -341,12 +344,12 @@ const administrativeLayers: MapLayerDefinition[] = PROVINCE_ADMIN_SOURCES.map((p
     description: `Ranh giới hành chính ${province.name} theo Vietnamese Provinces Database.`,
     geojson: featureCollection([]),
     style: {
-      strokeColor: "#356C83",
-      fillColor: "#8CC8D3",
+      strokeColor: "#FFFFFF",
+      fillColor: "#FFFFFF",
       weight: 1.35,
-      dashArray: "",
-      opacity: 0.82,
-      fillOpacity: 0.055,
+      dashArray: "6 5",
+      opacity: 0.9,
+      fillOpacity: 0.025,
     },
     visible: true,
   }),
@@ -524,18 +527,19 @@ const ringRoadLayers: MapLayerDefinition[] = [
   }),
 ];
 
-const expresswayLayers: MapLayerDefinition[] = [
+const expresswayLayers: MapLayerDefinition[] = EXPRESSWAY_CT_SOURCES.map((expressway) =>
   createLayer({
-    id: "vietnam-expressway-system",
-    name: "Hệ thống đường cao tốc Việt Nam",
+    id: `vietnam-expressway-${expressway.code.toLowerCase().replace(".", "-")}`,
+    name: expressway.name,
     group: "expressways",
     kind: "line",
-    tag: "CAO TỐC",
-    description: "780 tuyến/đoạn được chuẩn hóa từ CaotocVN.kml; chỉ giữ highway=motorway, không gồm nhánh lên xuống.",
+    tag: expressway.code,
+    description: `${expressway.regionLabel} · ${expressway.segmentCount} đoạn · chiều dài hình học ước tính ${expressway.estimatedLengthKm.toLocaleString("vi-VN")} km.`,
     geojson: featureCollection([]),
-    style: { strokeColor: "#0C7C75", fillColor: "#0C7C75", weight: 2.8, opacity: 0.88 },
+    style: { strokeColor: "#F5C542", fillColor: "#F5C542", weight: 3.1, opacity: 0.92 },
+    region: expressway.region,
   }),
-];
+);
 
 export const DEFAULT_LAYERS: MapLayerDefinition[] = [
   ...administrativeLayers,

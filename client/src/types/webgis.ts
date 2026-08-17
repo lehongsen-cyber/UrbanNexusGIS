@@ -12,6 +12,8 @@ export type ExportFormat = "png" | "jpeg" | "pdf";
 
 export type ChoroplethMetric = "none" | "population" | "grdp" | "density";
 
+export type ExpresswayRegion = "north" | "central" | "south";
+
 export type MapRegionPreset = "vietnam" | "hcmc" | "dong-nai" | "binh-duong";
 
 export interface MeasurementSummary {
@@ -63,6 +65,8 @@ export interface MapLayerDefinition {
   visible: boolean;
   source: "mock" | "uploaded" | "drawn";
   fileName?: string;
+  /** Nhóm vùng cho các lớp cao tốc quản lý theo mã CT. */
+  region?: ExpresswayRegion;
   /** Tăng khi GeoJSON nạp bất đồng bộ thay đổi để MapCanvas dựng lại layer Leaflet. */
   dataRevision?: number;
 }

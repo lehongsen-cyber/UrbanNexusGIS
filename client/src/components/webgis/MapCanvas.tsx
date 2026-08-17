@@ -427,6 +427,16 @@ function popupHtml(
         <div class="popup-hint">Polygon chi tiết · nhấp layer trong sidebar để tùy chỉnh hiển thị</div>
       </div>`;
   }
+  if (layer.group === "expressways") {
+    const length = Number(properties?.estimatedLengthKm);
+    const rows = [
+      ["Mã tuyến", properties?.ctCode || layer.tag],
+      ["Khu vực", properties?.region || "—"],
+      ["Chiều dài ước tính", Number.isFinite(length) ? `${length.toLocaleString("vi-VN")} km` : "—"],
+      ["Số đoạn geometry", properties?.segments || "—"],
+    ].map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("");
+    return `<div class="gis-popup expressway-popup"><div class="popup-kicker" style="--popup-accent:${escapeHtml(layer.style.strokeColor)}">ĐƯỜNG CAO TỐC</div><div class="popup-title">${escapeHtml(featureName || layer.name)}</div><table class="tod-info-table"><tbody>${rows}</tbody></table><div class="popup-hint">Chiều dài là tổng hình học WGS84 từ dữ liệu KML, có thể khác số liệu công bố.</div></div>`;
+  }
   const detailRows = Object.entries(properties ?? {})
     .filter(([key, value]) => !["name", "Name", "title"].includes(key) && value != null)
     .slice(0, 3)
