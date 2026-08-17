@@ -10,6 +10,8 @@ export type MeasurementMode = "distance" | "area" | null;
 
 export type ExportFormat = "png" | "jpeg" | "pdf";
 
+export type ChoroplethMetric = "none" | "population" | "grdp" | "density";
+
 export type MapRegionPreset = "vietnam" | "hcmc" | "dong-nai" | "binh-duong";
 
 export interface MeasurementSummary {

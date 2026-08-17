@@ -129,6 +129,7 @@ interface MapCanvasProps {
   onCoordinatesChange: (coordinates: { lat: number; lng: number }) => void;
   onMeasurementChange: (summary: MeasurementSummary | null) => void;
   onDrawingComplete: (drawing: DrawingCompletion) => void;
+  onAdministrativeFeatureSelect: (code: string) => void;
 }
 
 export interface MapCanvasHandle {
@@ -335,6 +336,7 @@ function nearbyTodContext(
 }
 
 function getPaneName(layer: MapLayerDefinition): string {
+  if (layer.group === "administrative") return "adminPane";
   if (layer.group === "drawn") return "drawingPane";
   if (layer.kind === "polygon") return "todPane";
   if (layer.kind === "point") return "stationPane";
@@ -373,6 +375,27 @@ function getPathOptions(
     lineCap: "round",
     lineJoin: "round",
   };
+}
+
+function getFeaturePathOptions(
+  layer: MapLayerDefinition,
+  isDimmed: boolean,
+  isFocused: boolean,
+  properties: Record<string, unknown> | null | undefined,
+): PathOptions {
+  const base = getPathOptions(layer, isDimmed, isFocused);
+  const fill = properties?.__choroplethColor;
+  if (layer.group === "administrative" && typeof fill === "string" && fill) {
+    return {
+      ...base,
+      color: isFocused ? "#102A43" : "#FFFFFF",
+      fillColor: fill,
+      weight: isFocused ? 2.6 : 1.15,
+      opacity: isDimmed ? 0.1 : 0.92,
+      fillOpacity: isDimmed ? 0.04 : 0.7,
+    };
+  }
+  return base;
 }
 
 function popupHtml(
@@ -474,6 +497,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   onCoordinatesChange,
   onMeasurementChange,
   onDrawingComplete,
+  onAdministrativeFeatureSelect,
 }: MapCanvasProps, forwardedRef) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -488,6 +512,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   const measurementChangeRef = useRef(onMeasurementChange);
   const drawingModeRef = useRef<DrawingMode>(drawingMode);
   const drawingCompleteRef = useRef(onDrawingComplete);
+  const administrativeFeatureSelectRef = useRef(onAdministrativeFeatureSelect);
   const measurementGroupRef = useRef<L.FeatureGroup | null>(null);
   const drawingGroupRef = useRef<L.FeatureGroup | null>(null);
   const measurementPointsRef = useRef<L.LatLng[]>([]);
@@ -505,6 +530,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   measurementChangeRef.current = onMeasurementChange;
   drawingModeRef.current = drawingMode;
   drawingCompleteRef.current = onDrawingComplete;
+  administrativeFeatureSelectRef.current = onAdministrativeFeatureSelect;
 
   const redrawMeasurement = () => {
     const group = measurementGroupRef.current;
@@ -671,6 +697,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     });
 
     map.createPane("todPane").style.zIndex = "410";
+    map.createPane("adminPane").style.zIndex = "405";
     map.createPane("routePane").style.zIndex = "430";
     map.createPane("stationPane").style.zIndex = "450";
     map.createPane("measurementPane").style.zIndex = "480";
@@ -777,7 +804,12 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       if (!leafletLayer) {
         leafletLayer = L.geoJSON(safeFeatureCollection(definition.geojson), {
           pane: getPaneName(definition),
-          style: () => getPathOptions(definition, false, false),
+          style: (feature) => getFeaturePathOptions(
+            definition,
+            false,
+            false,
+            feature?.properties as Record<string, unknown> | null | undefined,
+          ),
           pointToLayer: (_feature, latlng) =>
             isStationLayer(definition)
               ? L.marker(latlng, { pane: getPaneName(definition), icon: stationMarkerIcon(definition) })
@@ -802,6 +834,10 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
                 appendMeasurementPointRef.current(event.latlng);
                 return;
               }
+              if (definition.group === "administrative") {
+                const code = String((feature.properties as Record<string, unknown> | null)?.code || "");
+                if (code) administrativeFeatureSelectRef.current(code);
+              }
               selectLayerRef.current(definition.id);
             });
           },
@@ -825,7 +861,8 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
           );
           child.setStyle(pathOptions);
         } else if (child instanceof L.Path) {
-          child.setStyle(pathOptions);
+          const featureProperties = (child as L.Path & { feature?: { properties?: Record<string, unknown> | null } }).feature?.properties;
+          child.setStyle(getFeaturePathOptions(definition, isDimmed, isFocused, featureProperties));
         }
       });
       const renderedLayer: L.Layer = leafletLayer;

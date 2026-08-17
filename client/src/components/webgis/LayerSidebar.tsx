@@ -12,6 +12,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import FavoritesPanel from "@/components/webgis/FavoritesPanel";
 import ShapeExchangePanel from "@/components/webgis/ShapeExchangePanel";
+import AdminDataPanel from "@/components/webgis/AdminDataPanel";
 import {
   ChevronDown,
   CircleDot,
@@ -34,6 +35,7 @@ import {
 } from "lucide-react";
 import type {
   BasemapId,
+  ChoroplethMetric,
   LayerGroupId,
   MapLayerDefinition,
   MapFavorite,
@@ -63,6 +65,13 @@ interface LayerSidebarProps {
   onToggleGroup: (group: LayerGroupId, visible: boolean) => void;
   onFitLayer: (id: string) => void;
   onUploadFiles: (files: File[]) => void;
+  selectedAdministrativeName: string | null;
+  loadedWardCount: number;
+  isLoadingWards: boolean;
+  choroplethMetric: ChoroplethMetric;
+  onChoroplethMetricChange: (metric: ChoroplethMetric) => void;
+  onLoadWards: () => void;
+  onExportAdministrative: (format: "geojson" | "kml") => void;
 }
 
 interface GroupMeta {
@@ -390,6 +399,13 @@ export default function LayerSidebar({
   onToggleGroup,
   onFitLayer,
   onUploadFiles,
+  selectedAdministrativeName,
+  loadedWardCount,
+  isLoadingWards,
+  choroplethMetric,
+  onChoroplethMetricChange,
+  onLoadWards,
+  onExportAdministrative,
 }: LayerSidebarProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -518,6 +534,16 @@ export default function LayerSidebar({
               })}
             </div>
           </section>
+
+          <AdminDataPanel
+            selectedName={selectedAdministrativeName}
+            wardCount={loadedWardCount}
+            isLoadingWards={isLoadingWards}
+            metric={choroplethMetric}
+            onMetricChange={onChoroplethMetricChange}
+            onLoadWards={onLoadWards}
+            onExport={onExportAdministrative}
+          />
 
           <FavoritesPanel
             favorites={favorites}

@@ -1,5 +1,14 @@
 # Công việc mở rộng Web GIS
 
+## Hành chính cấp dưới, choropleth và xuất ranh giới
+
+- [ ] Kiểm kê endpoint/tệp ranh giới quận huyện, xã phường và metadata từ repository nguồn.
+- [ ] Chuẩn bị tải theo yêu cầu quận huyện, xã phường khi chọn tỉnh/thành.
+- [ ] Chuẩn bị chỉ số choropleth dân số và kinh tế có provenance rõ ràng cho 34 tỉnh/thành.
+- [ ] Thêm nút xuất GeoJSON/KML cho ranh giới tỉnh/thành đang chọn.
+- [ ] Tạo công cụ chọn chỉ số choropleth, chú giải màu và popup số liệu.
+- [ ] Kiểm thử tải chi tiết, xuất, choropleth, build và checkpoint mới.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

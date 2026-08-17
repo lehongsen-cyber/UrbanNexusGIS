@@ -13,6 +13,7 @@ export interface MapSearchEntry {
   layerId: string;
   center?: [latitude: number, longitude: number];
   zoom?: number;
+  provinceCode?: string;
 }
 
 interface MapSearchProps {

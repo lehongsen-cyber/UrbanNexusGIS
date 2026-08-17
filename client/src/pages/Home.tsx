@@ -42,6 +42,7 @@ import {
 } from "@/lib/mapExport";
 import type {
   BasemapId,
+  ChoroplethMetric,
   DrawingCompletion,
   DrawingMode,
   ExportFormat,
@@ -54,9 +55,89 @@ import type {
   MeasurementSummary,
   TodSizeFilter,
 } from "@/types/webgis";
+import { ADMIN_STAT_SOURCE, PROVINCE_ADMIN_SOURCES, type ProvinceAdminSource } from "@/data/adminSources";
 
 const UPLOAD_COLORS = ["#4F46A5", "#C24172", "#0F766E", "#B45309", "#2563A8"];
 const VIETNAM_PROVINCES_GEOJSON_URL = "/manus-storage/vietnam_provinces_784b7ca6.geojson";
+const WARD_MANIFEST_URL = "/manus-storage/vietnam-wards-manifest_1da13507.json";
+const WARD_CDN_BASE = "https://cdn.jsdelivr.net/gh/thanglequoc/vietnamese-provinces-database";
+
+const ADMIN_LAYER_ID = "vietnam-administrative-provinces";
+const WARD_LAYER_ID = "vietnam-administrative-wards";
+
+function metricValue(source: ProvinceAdminSource, metric: ChoroplethMetric): number | null {
+  if (metric === "population") return source.population;
+  if (metric === "grdp") return source.grdpMillionVnd;
+  if (metric === "density") {
+    return source.population && source.areaKm2 ? source.population / source.areaKm2 : null;
+  }
+  return null;
+}
+
+function metricLabel(metric: ChoroplethMetric, value: number | null): string {
+  if (value == null) return "Chưa có số liệu công bố";
+  if (metric === "population") return `${Math.round(value).toLocaleString("vi-VN")} người`;
+  if (metric === "grdp") return `${Math.round(value).toLocaleString("vi-VN")} triệu đồng`;
+  if (metric === "density") return `${Math.round(value).toLocaleString("vi-VN")} người/km²`;
+  return "Ranh giới hành chính";
+}
+
+function choroplethColor(value: number | null, min: number, max: number): string | null {
+  if (value == null || !Number.isFinite(value)) return null;
+  const ratio = max === min ? 0.55 : Math.max(0, Math.min(1, (value - min) / (max - min)));
+  const hue = 203 - ratio * 165;
+  const light = 76 - ratio * 27;
+  return `hsl(${hue} 67% ${light}%)`;
+}
+
+function wardNameFromPath(path: string): string {
+  return decodeURIComponent(path.split("/").pop() || "Xã/phường")
+    .replace(/\.geojson$/i, "")
+    .replace(/^\d+_/, "")
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+/** Bổ sung metadata và màu chuyên đề mà vẫn giữ nguyên geometry tỉnh gốc. */
+function decorateAdministrativeFeatures(source: FeatureCollection, metric: ChoroplethMetric) {
+  const sourcesByCode = new Map(PROVINCE_ADMIN_SOURCES.map((item) => [item.code, item]));
+  const values = PROVINCE_ADMIN_SOURCES
+    .map((item) => metricValue(item, metric))
+    .filter((value): value is number => value != null && Number.isFinite(value));
+  const min = values.length ? Math.min(...values) : 0;
+  const max = values.length ? Math.max(...values) : 0;
+
+  return source.features.filter((feature) => feature.geometry).map((feature) => {
+    const original = feature.properties as Record<string, unknown> | null;
+    const code = String(original?.code || "").padStart(2, "0");
+    const province = sourcesByCode.get(code);
+    const value = province ? metricValue(province, metric) : null;
+    const name = String(original?.fullName || original?.name || province?.name || "Tỉnh/thành Việt Nam");
+    return {
+      ...feature,
+      properties: {
+        ...original,
+        code,
+        name,
+        type: "Ranh giới hành chính cấp tỉnh",
+        "Mã đơn vị": code || "—",
+        "Diện tích": province?.areaKm2 ? `${Number(province.areaKm2).toLocaleString("vi-VN")} km²` : "—",
+        "Chỉ số đang xem": metric === "none" ? "Ranh giới hành chính" : metricLabel(metric, value),
+        "Nguồn chỉ số": metric === "none" ? "Vietnamese Provinces Database v4.0.0" : ADMIN_STAT_SOURCE,
+        __choroplethColor: metric === "none" ? null : choroplethColor(value, min, max),
+        source: "Vietnamese Provinces Database v4.0.0",
+      },
+    };
+  });
+}
+
+function collectionFeatures(value: unknown): Feature[] {
+  if (!value || typeof value !== "object") return [];
+  const candidate = value as Partial<FeatureCollection> & Partial<Feature>;
+  if (candidate.type === "FeatureCollection" && Array.isArray(candidate.features)) return candidate.features as Feature[];
+  if (candidate.type === "Feature" && candidate.geometry) return [candidate as Feature];
+  return [];
+}
 
 function geometryTypes(geometry: Geometry | null): string[] {
   if (!geometry) return [];
@@ -153,7 +234,12 @@ export default function Home() {
   >("saved");
   const [exportingFormat, setExportingFormat] = useState<ExportFormat | null>(null);
   const [favorites, setFavorites] = useState<MapFavorite[]>(loadFavorites);
+  const [selectedProvinceCode, setSelectedProvinceCode] = useState<string | null>(null);
+  const [choroplethMetric, setChoroplethMetric] = useState<ChoroplethMetric>("none");
+  const [loadedWardCount, setLoadedWardCount] = useState(0);
+  const [isLoadingWards, setIsLoadingWards] = useState(false);
   const mapCanvasRef = useRef<MapCanvasHandle | null>(null);
+  const choroplethMetricRef = useRef(choroplethMetric);
   const [fitRequest, setFitRequest] = useState<FitRequest>(() => ({
     ids: [],
     token: Date.now(),
@@ -164,11 +250,17 @@ export default function Home() {
     () => layers.find((layer) => layer.id === selectedLayerId) ?? null,
     [layers, selectedLayerId],
   );
+  const selectedAdministrativeSource = useMemo(
+    () => PROVINCE_ADMIN_SOURCES.find((source) => source.code === selectedProvinceCode) ?? null,
+    [selectedProvinceCode],
+  );
+  const selectedAdministrativeName = selectedAdministrativeSource?.name ?? null;
+  choroplethMetricRef.current = choroplethMetric;
   const visibleCount = layers.filter((layer) => layer.visible).length;
   const uploadedCount = layers.filter((layer) => layer.source === "uploaded").length;
   const searchEntries = useMemo<MapSearchEntry[]>(() =>
     layers.flatMap((layer): MapSearchEntry[] => {
-      if (layer.group === "administrative") {
+      if (layer.group === "administrative" && layer.id === ADMIN_LAYER_ID) {
         return layer.geojson.features.flatMap((feature, index) => {
           const properties = feature.properties as Record<string, unknown> | null;
           const bbox = feature.bbox;
@@ -182,6 +274,7 @@ export default function Home() {
             secondary: `Ranh giới hành chính · ${String(properties.code || "")}`,
             kind: "province" as const,
             layerId: layer.id,
+            provinceCode: String(properties.code || "").padStart(2, "0"),
             center: [(minLatitude + maxLatitude) / 2, (minLongitude + maxLongitude) / 2] as [number, number],
             zoom: 7,
           }];
@@ -231,22 +324,9 @@ export default function Home() {
       })
       .then((source) => {
         if (disposed || source.type !== "FeatureCollection") return;
-        const features = source.features.filter((feature) => feature.geometry).map((feature) => {
-          const properties = feature.properties as Record<string, unknown> | null;
-          const name = String(properties?.fullName || properties?.name || "Tỉnh/thành Việt Nam");
-          return {
-            ...feature,
-            properties: {
-              name,
-              type: "Ranh giới hành chính cấp tỉnh",
-              "Mã đơn vị": String(properties?.code || "—"),
-              "Diện tích": properties?.areaKm2 ? `${Number(properties.areaKm2).toLocaleString("vi-VN")} km²` : "—",
-              source: "Vietnamese Provinces Database v4.0.0",
-            },
-          };
-        });
+        const features = decorateAdministrativeFeatures(source, choroplethMetricRef.current);
         setLayers((current) => current.map((layer) =>
-          layer.id === "vietnam-administrative-provinces"
+          layer.id === ADMIN_LAYER_ID
             ? { ...layer, geojson: { type: "FeatureCollection", features }, dataRevision: Date.now() }
             : layer,
         ));
@@ -254,6 +334,18 @@ export default function Home() {
       .catch((error) => console.warn("Không thể nạp ranh giới hành chính Việt Nam", error));
     return () => { disposed = true; };
   }, []);
+
+  useEffect(() => {
+    // Chỉ thay metadata màu của lớp tỉnh/thành; các lớp hạ tầng đang bật giữ nguyên.
+    setLayers((current) => current.map((layer) => {
+      if (layer.id !== ADMIN_LAYER_ID || !layer.geojson.features.length) return layer;
+      return {
+        ...layer,
+        geojson: { type: "FeatureCollection", features: decorateAdministrativeFeatures(layer.geojson, choroplethMetric) },
+        dataRevision: Date.now(),
+      };
+    }));
+  }, [choroplethMetric]);
 
   useEffect(() => {
     setPersistenceStatus("saving");
@@ -280,7 +372,21 @@ export default function Home() {
     setFitRequest({ ids: [], token: Date.now(), preset: "vietnam" });
   }, []);
 
+  const handleAdministrativeFeatureSelect = useCallback((rawCode: string) => {
+    const code = rawCode.padStart(2, "0");
+    if (!PROVINCE_ADMIN_SOURCES.some((source) => source.code === code)) return;
+    if (selectedProvinceCode && selectedProvinceCode !== code) {
+      setLayers((allLayers) => allLayers.filter((layer) => layer.id !== WARD_LAYER_ID));
+      setLoadedWardCount(0);
+    }
+    setSelectedProvinceCode(code);
+    setSelectedLayerId(ADMIN_LAYER_ID);
+  }, [selectedProvinceCode]);
+
   const selectSearchEntry = useCallback((entry: MapSearchEntry) => {
+    if (entry.kind === "province" && entry.provinceCode) {
+      handleAdministrativeFeatureSelect(entry.provinceCode);
+    }
     setSelectedLayerId(entry.layerId);
     setLayers((current) =>
       current.map((layer) =>
@@ -534,6 +640,149 @@ export default function Home() {
     }
     return "";
   };
+
+  const handleLoadWards = useCallback(async () => {
+    if (!selectedAdministrativeSource) {
+      toast.message("Chọn một tỉnh/thành trên bản đồ trước khi tải xã/phường");
+      return;
+    }
+    const cached = layers.find((layer) => layer.id === WARD_LAYER_ID);
+    if (cached && selectedProvinceCode) {
+      setSelectedLayerId(WARD_LAYER_ID);
+      fitIds([WARD_LAYER_ID]);
+      toast.message("Lớp xã/phường của tỉnh đang chọn đã được nạp");
+      return;
+    }
+
+    setIsLoadingWards(true);
+    const toastId = toast.loading(`Đang tải xã/phường ${selectedAdministrativeSource.name}…`);
+    try {
+      // Manifest được đóng gói cùng ứng dụng từ cây tệp nguồn. Nhờ đó chỉ tải
+      // đúng các GeoJSON của tỉnh được chọn, không bị giới hạn GitHub REST API.
+      const manifestResponse = await fetch(WARD_MANIFEST_URL);
+      if (!manifestResponse.ok) throw new Error(`Không thể lấy chỉ mục xã/phường (${manifestResponse.status}).`);
+      const manifest = await manifestResponse.json() as {
+        revision?: string;
+        pathsByCode?: Record<string, string[]>;
+      };
+      const revision = manifest.revision;
+      const files = (manifest.pathsByCode?.[selectedAdministrativeSource.code] ?? []).map((path) => ({
+        path,
+        download_url: revision ? `${WARD_CDN_BASE}@${revision}/${path}` : "",
+      }));
+      if (!files.length) throw new Error("Nguồn không có tệp GeoJSON xã/phường hợp lệ.");
+
+      const features: Feature[] = [];
+      const failures: string[] = [];
+      const batchSize = 14;
+      // Nạp theo lô nhỏ giúp CDN không bị gọi dồn, đồng thời vẫn giữ UI phản hồi.
+      for (let start = 0; start < files.length; start += batchSize) {
+        const batch = files.slice(start, start + batchSize);
+        const results = await Promise.all(batch.map(async (entry) => {
+          try {
+            const response = await fetch(entry.download_url!);
+            if (!response.ok) throw new Error(String(response.status));
+            return { entry, data: await response.json() };
+          } catch (error) {
+            return { entry, error };
+          }
+        }));
+        results.forEach((result) => {
+          if ("error" in result) {
+            failures.push(result.entry.path || "tệp không xác định");
+            return;
+          }
+          collectionFeatures(result.data).forEach((feature) => {
+            const properties = feature.properties as Record<string, unknown> | null;
+            features.push({
+              ...feature,
+              properties: {
+                ...properties,
+                name: String(properties?.name || properties?.fullName || wardNameFromPath(result.entry.path || "")),
+                type: "Ranh giới xã/phường",
+                "Tỉnh/thành": selectedAdministrativeSource.name,
+                source: "Vietnamese Provinces Database v4.0.0 · 2025",
+              },
+            });
+          });
+        });
+      }
+      if (!features.length) throw new Error("Không đọc được geometry xã/phường từ nguồn dữ liệu.");
+
+      const wardStyle: LayerStyle = {
+        strokeColor: "#2A6F97",
+        fillColor: "#77B6D4",
+        weight: 1.1,
+        dashArray: "",
+        opacity: 0.8,
+        fillOpacity: 0.12,
+        radius: 5,
+        shadow: false,
+        glow: false,
+        highlight: false,
+      };
+      const wardLayer: MapLayerDefinition = {
+        id: WARD_LAYER_ID,
+        name: `Xã/phường · ${selectedAdministrativeSource.name}`,
+        group: "administrative",
+        kind: "polygon",
+        tag: "XÃ/PHƯỜNG",
+        description: `Ranh giới xã/phường tải theo yêu cầu cho ${selectedAdministrativeSource.name}.`,
+        geojson: { type: "FeatureCollection", features },
+        style: wardStyle,
+        initialStyle: { ...wardStyle },
+        visible: true,
+        source: "mock",
+        dataRevision: Date.now(),
+      };
+      setLayers((current) => [...current.filter((layer) => layer.id !== WARD_LAYER_ID), wardLayer]);
+      setLoadedWardCount(features.length);
+      setSelectedLayerId(WARD_LAYER_ID);
+      window.setTimeout(() => fitIds([WARD_LAYER_ID]), 130);
+      toast.success(`Đã nạp ${features.length} xã/phường`, {
+        id: toastId,
+        description: failures.length ? `${failures.length} tệp nguồn không đọc được.` : selectedAdministrativeSource.name,
+      });
+    } catch (error) {
+      toast.error("Không thể tải xã/phường", {
+        id: toastId,
+        description: error instanceof Error ? error.message : "Vui lòng thử lại sau.",
+      });
+    } finally {
+      setIsLoadingWards(false);
+    }
+  }, [fitIds, layers, selectedAdministrativeSource, selectedProvinceCode]);
+
+  const handleExportAdministrative = useCallback((format: "geojson" | "kml") => {
+    if (!selectedProvinceCode || !selectedAdministrativeName) {
+      toast.message("Chọn một tỉnh/thành trước khi xuất ranh giới");
+      return;
+    }
+    const provinceLayer = layers.find((layer) => layer.id === ADMIN_LAYER_ID);
+    const feature = provinceLayer?.geojson.features.find((item) => String(item.properties?.code || "").padStart(2, "0") === selectedProvinceCode);
+    if (!feature) {
+      toast.error("Ranh giới tỉnh/thành chưa sẵn sàng để xuất");
+      return;
+    }
+    const collection: FeatureCollection = {
+      type: "FeatureCollection",
+      features: [{
+        ...feature,
+        properties: { ...feature.properties, name: selectedAdministrativeName, source: "Vietnamese Provinces Database v4.0.0" },
+      }],
+    };
+    const content = format === "geojson"
+      ? JSON.stringify(collection, null, 2)
+      : `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xmlEscape(selectedAdministrativeName)}</name><Placemark><name>${xmlEscape(selectedAdministrativeName)}</name><description>${xmlEscape("Ranh giới hành chính cấp tỉnh · Vietnamese Provinces Database v4.0.0")}</description>${geometryToKml(feature.geometry)}</Placemark></Document></kml>`;
+    const mime = format === "geojson" ? "application/geo+json" : "application/vnd.google-earth.kml+xml";
+    const url = URL.createObjectURL(new Blob([content], { type: `${mime};charset=utf-8` }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `ranh-gioi-${safeLayerName(selectedAdministrativeName).replace(/\s+/g, "-").toLowerCase()}.${format}`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Đã xuất ${selectedAdministrativeName} dạng ${format.toUpperCase()}`);
+  }, [layers, selectedAdministrativeName, selectedProvinceCode]);
 
   const exportShapes = useCallback((format: "geojson" | "kml") => {
     const shapes = layers.filter((layer) => layer.source === "drawn");
@@ -800,6 +1049,13 @@ export default function Home() {
           onToggleGroup={toggleGroup}
           onFitLayer={(id) => fitIds([id])}
           onUploadFiles={uploadFiles}
+          selectedAdministrativeName={selectedAdministrativeName}
+          loadedWardCount={loadedWardCount}
+          isLoadingWards={isLoadingWards}
+          choroplethMetric={choroplethMetric}
+          onChoroplethMetricChange={setChoroplethMetric}
+          onLoadWards={handleLoadWards}
+          onExportAdministrative={handleExportAdministrative}
         />
 
         <section className="map-workspace" aria-label="Không gian bản đồ">
@@ -818,6 +1074,7 @@ export default function Home() {
             onCoordinatesChange={setCoordinates}
             onMeasurementChange={setMeasurement}
             onDrawingComplete={completeDrawing}
+            onAdministrativeFeatureSelect={handleAdministrativeFeatureSelect}
           />
 
           <MeasureToolbar

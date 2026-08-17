@@ -30,3 +30,10 @@ Tệp mẫu Hà Nội tại <https://raw.githubusercontent.com/thanglequoc/vietn
 - Kích thước: **1.12 MB** sau đơn giản hóa hình học ở mức 0.00016 độ, nhằm phù hợp hiển thị Leaflet phía trình duyệt.
 - Các tệp ranh giới phát hành dạng `province.geojson` không mang metadata thống nhất, vì vậy pipeline tích hợp bổ sung mã `01–34`, tên tỉnh/thành chính thức, `fullName` và bbox geometry trước khi tải vào ứng dụng.
 - Kiểm thử: lớp được bật thành công từ sidebar (1/1); tìm `Hà Nội` trả về **Thành phố Hà Nội** với nhãn “Ranh giới hành chính”, đồng thời vẫn giữ kết quả Metro trùng tên để người dùng phân biệt.
+
+## Nguồn choropleth dân số và kinh tế
+
+- Dân số và diện tích: [Báo điện tử Chính phủ – Chi tiết 34 đơn vị hành chính cấp tỉnh](https://xaydungchinhsach.chinhphu.vn/chi-tiet-34-don-vi-hanh-chinh-cap-tinh-tu-12-6-2025-119250612141845533.htm), phản ánh Nghị quyết sắp xếp năm 2025.
+- Dân số và GRDP: [Cục Dân số – Tra cứu bản đồ, dân số, trung tâm hành chính, GRDP của 34 tỉnh thành](https://vnpa.moh.gov.vn/tra-cuu-ban-do-dan-so-trung-tam-hanh-chinh-grdp-cua-34-tinh-thanh-sau-sap-nhap/), xuất bản 29/11/2025, có bảng mô tả 34 đơn vị sau sắp xếp.
+- Chỉ số triển khai: **dân số (người)**, **GRDP (triệu đồng)** và **mật độ dân số (người/km²)** được tính từ hai nguồn trên; tooltip phải luôn ghi rõ nguồn và thời điểm.
+- Đơn vị cấp dưới: repository nguồn có các tệp `json/geojson/{mã_tỉnh}/wards/*.geojson` cho **3.321** xã/phường sau sắp xếp; không có lớp quận/huyện riêng vì cấu trúc địa phương hiện hành tổ chức theo hai cấp tỉnh và xã/phường.
