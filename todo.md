@@ -9,6 +9,13 @@
 - [ ] Tạo công cụ chọn chỉ số choropleth, chú giải màu và popup số liệu.
 - [ ] Kiểm thử tải chi tiết, xuất, choropleth, build và checkpoint mới.
 
+## Bật tắt chi tiết ranh giới 34 tỉnh thành
+
+- [x] Rà soát cách nạp GeoJSON hành chính và nhóm layer hiện tại.
+- [x] Tách FeatureCollection 34 tỉnh/thành thành 34 lớp MapLayerDefinition độc lập.
+- [x] Điều chỉnh luồng choropleth, lựa chọn tỉnh, xuất ranh giới và tải xã/phường theo từng lớp mới.
+- [x] Kiểm thử bật/tắt độc lập từng tỉnh/thành và lưu checkpoint phát hành.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

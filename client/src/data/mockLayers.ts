@@ -18,6 +18,7 @@ import type {
 import { HCMC_METRO_DETAILED_SOURCE } from "@/data/hcmcMetroDetailedSource";
 import { HANOI_METRO_DETAILED_SOURCE } from "@/data/hanoiMetroDetailedSource";
 import { NATIONAL_HIGH_SPEED_RAIL_SOURCE } from "@/data/nationalHighSpeedRailSource";
+import { PROVINCE_ADMIN_SOURCES } from "@/data/adminSources";
 
 type Coordinate = [number, number];
 type Station = [name: string, longitude: number, latitude: number];
@@ -326,15 +327,18 @@ const highSpeedRailLayers: MapLayerDefinition[] = [
   }),
 ];
 
-/** Placeholder được thay bằng 34 ranh giới cấp tỉnh/thành từ nguồn hành chính đã kiểm chứng. */
-const administrativeLayers: MapLayerDefinition[] = [
+/**
+ * Mỗi tỉnh/thành là một layer độc lập để người dùng có thể bật/tắt, phóng đến
+ * và tùy chỉnh style riêng. Geometry thật được Home.tsx nạp vào từng lớp theo mã.
+ */
+const administrativeLayers: MapLayerDefinition[] = PROVINCE_ADMIN_SOURCES.map((province) =>
   createLayer({
-    id: "vietnam-administrative-provinces",
-    name: "Ranh giới 34 tỉnh · thành",
+    id: `vietnam-administrative-province-${province.code}`,
+    name: province.name,
     group: "administrative",
     kind: "polygon",
-    tag: "34 T/T",
-    description: "Ranh giới hành chính cấp tỉnh/thành Việt Nam theo Vietnamese Provinces Database.",
+    tag: "TỈNH/TP",
+    description: `Ranh giới hành chính ${province.name} theo Vietnamese Provinces Database.`,
     geojson: featureCollection([]),
     style: {
       strokeColor: "#356C83",
@@ -344,9 +348,9 @@ const administrativeLayers: MapLayerDefinition[] = [
       opacity: 0.82,
       fillOpacity: 0.055,
     },
-    visible: false,
+    visible: true,
   }),
-];
+);
 
 /** 22 hướng tuyến và 652 ga Hà Nội, được tách theo mã nhóm trong KML nguồn. */
 const HANOI_ROUTE_COLORS = [
