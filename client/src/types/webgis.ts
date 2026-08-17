@@ -67,6 +67,8 @@ export interface MapLayerDefinition {
   fileName?: string;
   /** Nhóm vùng cho các lớp cao tốc quản lý theo mã CT. */
   region?: ExpresswayRegion;
+  /** Các mã CT liên quan đến lớp cao tốc; rỗng khi nguồn KML chưa gắn mã. */
+  ctCodes?: string[];
   /** Tăng khi GeoJSON nạp bất đồng bộ thay đổi để MapCanvas dựng lại layer Leaflet. */
   dataRevision?: number;
 }

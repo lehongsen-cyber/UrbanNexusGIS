@@ -55,6 +55,7 @@ interface LayerSidebarProps {
   onTodGroupVisibility: (group: string, visible: boolean) => void;
   onTodSizeVisibility: (size: TodSizeFilter, visible: boolean) => void;
   onExpresswayRegionVisibility: (region: ExpresswayRegion, visible: boolean) => void;
+  onExpresswayCtVisibility: (ctCode: string, visible: boolean) => void;
   favorites: MapFavorite[];
   onFitFavorite: (favorite: MapFavorite) => void;
   onRemoveFavorite: (id: string) => void;
@@ -151,7 +152,7 @@ const GROUPS: GroupMeta[] = [
   {
     id: "expressways",
     title: "Đường Cao tốc",
-    subtitle: "Mạng lưới cao tốc Việt Nam",
+    subtitle: "Tên hành lang và đoạn từ KML gốc",
     color: "#F5C542",
     icon: Route,
   },
@@ -251,10 +252,12 @@ function LayerGroup({
   todGroupFilters,
   todSizeFilters,
   expresswayRegionFilters,
+  expresswayCtFilters,
   onMetroStatusVisibility,
   onTodGroupVisibility,
   onTodSizeVisibility,
   onExpresswayRegionVisibility,
+  onExpresswayCtVisibility,
 }: {
   meta: GroupMeta;
   layers: MapLayerDefinition[];
@@ -267,10 +270,12 @@ function LayerGroup({
   todGroupFilters: Array<{ group: string; total: number; visible: number }>;
   todSizeFilters: Array<{ size: Exclude<TodSizeFilter, "all">; total: number; visible: number }>;
   expresswayRegionFilters: Array<{ region: ExpresswayRegion; label: string; total: number; visible: number }>;
+  expresswayCtFilters: Array<{ code: string; total: number; visible: number }>;
   onMetroStatusVisibility: (status: string, visible: boolean) => void;
   onTodGroupVisibility: (group: string, visible: boolean) => void;
   onTodSizeVisibility: (size: TodSizeFilter, visible: boolean) => void;
   onExpresswayRegionVisibility: (region: ExpresswayRegion, visible: boolean) => void;
+  onExpresswayCtVisibility: (ctCode: string, visible: boolean) => void;
 }) {
   const [expanded, setExpanded] = useState(meta.id !== "uploaded");
   const visibleCount = layers.filter((layer) => layer.visible).length;
@@ -384,6 +389,15 @@ function LayerGroup({
                   </button>
                 );
               })}
+              <strong className="tod-filter-label">Mã CT</strong>
+              {expresswayCtFilters.map((item) => {
+                const allVisible = item.visible === item.total;
+                return (
+                  <button key={item.code} type="button" className={allVisible ? "is-active" : ""} onClick={() => onExpresswayCtVisibility(item.code, !allVisible)} aria-pressed={allVisible}>
+                    <span>{item.code}</span><strong>{item.visible}/{item.total}</strong>{allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                  </button>
+                );
+              })}
             </div>
           )}
           <div className="layer-list">
@@ -407,6 +421,7 @@ export default function LayerSidebar({
   onTodGroupVisibility,
   onTodSizeVisibility,
   onExpresswayRegionVisibility,
+  onExpresswayCtVisibility,
   favorites,
   onFitFavorite,
   onRemoveFavorite,
@@ -489,6 +504,18 @@ export default function LayerSidebar({
       const regionLayers = layers.filter((layer) => layer.group === "expressways" && layer.region === definition.region);
       return { ...definition, total: regionLayers.length, visible: regionLayers.filter((layer) => layer.visible).length };
     });
+  }, [layers]);
+  const expresswayCtFilters = useMemo(() => {
+    const summary = new Map<string, { total: number; visible: number }>();
+    layers.filter((layer) => layer.group === "expressways").forEach((layer) => {
+      layer.ctCodes?.forEach((code) => {
+        const current = summary.get(code) ?? { total: 0, visible: 0 };
+        current.total += 1;
+        if (layer.visible) current.visible += 1;
+        summary.set(code, current);
+      });
+    });
+    return Array.from(summary, ([code, value]) => ({ code, ...value })).sort((a, b) => a.code.localeCompare(b.code, "vi"));
   }, [layers]);
 
   const acceptFiles = (files: FileList | File[]) => {
@@ -656,10 +683,12 @@ export default function LayerSidebar({
                 todGroupFilters={todGroupFilters}
                 todSizeFilters={todSizeFilters}
                 expresswayRegionFilters={expresswayRegionFilters}
+                expresswayCtFilters={expresswayCtFilters}
                 onMetroStatusVisibility={onMetroStatusVisibility}
                 onTodGroupVisibility={onTodGroupVisibility}
                 onTodSizeVisibility={onTodSizeVisibility}
                 onExpresswayRegionVisibility={onExpresswayRegionVisibility}
+                onExpresswayCtVisibility={onExpresswayCtVisibility}
               />
             ))}
           </div>

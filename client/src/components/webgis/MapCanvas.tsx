@@ -430,8 +430,9 @@ function popupHtml(
   if (layer.group === "expressways") {
     const length = Number(properties?.estimatedLengthKm);
     const rows = [
-      ["Mã tuyến", properties?.ctCode || layer.tag],
+      ["Mã CT", properties?.ctLabel || layer.tag],
       ["Khu vực", properties?.region || "—"],
+      ["Phân loại", properties?.status || "—"],
       ["Chiều dài ước tính", Number.isFinite(length) ? `${length.toLocaleString("vi-VN")} km` : "—"],
       ["Số đoạn geometry", properties?.segments || "—"],
     ].map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("");

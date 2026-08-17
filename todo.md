@@ -31,6 +31,14 @@
 - [x] Đổi cao tốc sang vàng; đổi 34 ranh giới hành chính sang trắng nét đứt.
 - [x] Kiểm thử tương tác, build và lưu checkpoint phát hành.
 
+## Đầy đủ dữ liệu và tên đoạn cao tốc
+
+- [x] Đối chiếu mọi segment motorway trong CaotocVN.kml và thống kê lý do bị loại.
+- [x] Gộp theo tên tuyến/đoạn dễ đọc, giữ các segment không có mã CT.
+- [x] Liên kết mỗi tên tuyến với mã CT, vùng và chiều dài ước tính khi dữ liệu có sẵn.
+- [x] Tổ chức sidebar theo tên tuyến, đồng thời giữ bộ lọc mã CT và vùng.
+- [x] Kiểm thử đủ dữ liệu, popup và phát hành checkpoint mới.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

@@ -20,7 +20,7 @@ import { HCMC_METRO_DETAILED_SOURCE } from "@/data/hcmcMetroDetailedSource";
 import { HANOI_METRO_DETAILED_SOURCE } from "@/data/hanoiMetroDetailedSource";
 import { NATIONAL_HIGH_SPEED_RAIL_SOURCE } from "@/data/nationalHighSpeedRailSource";
 import { PROVINCE_ADMIN_SOURCES } from "@/data/adminSources";
-import { EXPRESSWAY_CT_SOURCES } from "@/data/expresswayCtSources";
+import { EXPRESSWAY_ROUTE_SOURCES } from "@/data/expresswayRouteSources";
 
 type Coordinate = [number, number];
 type Station = [name: string, longitude: number, latitude: number];
@@ -120,6 +120,7 @@ function createLayer(input: {
   style: Partial<LayerStyle>;
   visible?: boolean;
   region?: ExpresswayRegion;
+  ctCodes?: string[];
 }): MapLayerDefinition {
   const style = { ...BASE_STYLE, ...input.style };
   return {
@@ -527,17 +528,18 @@ const ringRoadLayers: MapLayerDefinition[] = [
   }),
 ];
 
-const expresswayLayers: MapLayerDefinition[] = EXPRESSWAY_CT_SOURCES.map((expressway) =>
+const expresswayLayers: MapLayerDefinition[] = EXPRESSWAY_ROUTE_SOURCES.map((expressway) =>
   createLayer({
-    id: `vietnam-expressway-${expressway.code.toLowerCase().replace(".", "-")}`,
+    id: `vietnam-expressway-${expressway.id}`,
     name: expressway.name,
     group: "expressways",
     kind: "line",
-    tag: expressway.code,
-    description: `${expressway.regionLabel} · ${expressway.segmentCount} đoạn · chiều dài hình học ước tính ${expressway.estimatedLengthKm.toLocaleString("vi-VN")} km.`,
+    tag: expressway.ctCodes.join(" · ") || "CHƯA CÓ CT",
+    description: `${expressway.regionLabel} · ${expressway.status} · ${expressway.segmentCount} đoạn · chiều dài hình học ước tính ${expressway.estimatedLengthKm.toLocaleString("vi-VN")} km.`,
     geojson: featureCollection([]),
-    style: { strokeColor: "#F5C542", fillColor: "#F5C542", weight: 3.1, opacity: 0.92 },
+    style: { strokeColor: "#F5C542", fillColor: "#F5C542", weight: 2.4, opacity: 0.84 },
     region: expressway.region,
+    ctCodes: expressway.ctCodes,
   }),
 );
 
