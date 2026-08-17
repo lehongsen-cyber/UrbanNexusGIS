@@ -1,5 +1,11 @@
 # Công việc mở rộng Web GIS
 
+## Sửa lỗi Invalid LatLng
+
+- [x] Tái hiện lỗi và xác định lớp, geometry hoặc fit request tạo tọa độ NaN.
+- [x] Lọc an toàn tọa độ không hợp lệ trước khi Leaflet dựng marker, path hoặc bounds.
+- [x] Kiểm thử tải lại, phóng layer, search và build trước checkpoint sửa lỗi.
+
 ## Bỏ clustering nhà ga
 
 - [x] Gỡ MarkerCluster và CSS phụ trợ khỏi cơ chế hiển thị các lớp nhà ga.
@@ -142,6 +148,8 @@
 - Kiểm thử cuối: production build thành công; canvas toàn Việt Nam sử dụng clustering để giữ mật độ marker rõ ràng, sidebar tiếp tục đặt các nhóm ga chi tiết sau danh mục Metro TP.HCM.
 - Không clustering: plugin, refs, helper và CSS cluster đã được gỡ; ở phạm vi toàn Việt Nam, ga tốc độ cao và ga Metro hiển thị thành các marker tròn độc lập thay vì huy hiệu số lượng.
 - Kiểm thử cuối: TypeScript và production build thành công; ảnh desktop xác nhận toàn bộ marker ga dọc hành lang Bắc–Nam xuất hiện độc lập, không còn marker mang số lượng cụm.
+- Chẩn đoán LatLng: stack lỗi chỉ ra `map.fitBounds(VIETNAM_BOUNDS)` chạy trong lúc Leaflet nhận viewport không hợp lệ sau HMR/ErrorBoundary. MapCanvas nay chờ canvas có kích thước hữu hạn trước mọi `fitBounds`/`flyTo`, bọc action an toàn và lọc mọi GeoJSON có tọa độ không hữu hạn hoặc ngoài biên WGS84.
+- Kiểm thử sửa lỗi: tải trực tiếp `/?from_webdev=1` hiện render đầy đủ sidebar và canvas thay vì ErrorBoundary; thao tác phóng `Đường sắt tốc độ cao Bắc–Nam` hoàn tất ổn định, không tái xuất lỗi Invalid LatLng.
 - Sidebar rõ hơn: Metro TP.HCM trình bày tuần tự trạng thái → 12 toggle MRT → 8 tuyến vận hành/liên vùng/bổ sung; không còn lặp danh sách MRT phía dưới.
 - Ga tốc độ cao: 22 ga duy nhất (đã khử một bản Thanh Hóa lặp) chia thành 5 nhóm Miền Bắc 4, Bắc Trung Bộ 4, Trung Trung Bộ 5, Nam Trung Bộ 5 và Đông Nam Bộ 4; mỗi nhóm có chọn, phóng đến và ẩn/hiện riêng.
 - Kiểm thử desktop/mobile và production build thành công; clustering tiếp tục hiển thị các marker ga theo cụm ở phạm vi toàn Việt Nam.

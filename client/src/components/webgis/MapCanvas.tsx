@@ -57,6 +57,64 @@ const REGION_BOUNDS: Record<MapRegionPreset, L.LatLngBoundsExpression> = {
   "binh-duong": [[10.7, 106.38], [11.36, 106.98]],
 };
 
+function isFinitePosition(value: unknown): value is [number, number] {
+  return (
+    Array.isArray(value) &&
+    value.length >= 2 &&
+    typeof value[0] === "number" &&
+    typeof value[1] === "number" &&
+    Number.isFinite(value[0]) &&
+    Number.isFinite(value[1]) &&
+    Math.abs(value[0]) <= 180 &&
+    Math.abs(value[1]) <= 90
+  );
+}
+
+function hasFiniteCoordinates(value: unknown): boolean {
+  if (!Array.isArray(value)) return false;
+  if (typeof value[0] === "number" || typeof value[1] === "number") {
+    return isFinitePosition(value);
+  }
+  return value.length > 0 && value.every((item) => hasFiniteCoordinates(item));
+}
+
+function hasValidGeometry(geometry: GeoJsonObject | null): boolean {
+  if (!geometry) return false;
+  if (geometry.type === "GeometryCollection") {
+    const geometries = (geometry as { geometries?: GeoJsonObject[] }).geometries ?? [];
+    return geometries.length > 0 && geometries.every((item: GeoJsonObject) => hasValidGeometry(item));
+  }
+  return hasFiniteCoordinates((geometry as { coordinates?: unknown }).coordinates);
+}
+
+/** Lọc dữ liệu ngoại lai để một geometry hỏng không làm toàn bộ MapCanvas lỗi. */
+function safeFeatureCollection(source: FeatureCollection): FeatureCollection {
+  return {
+    ...source,
+    features: source.features.filter((feature) => hasValidGeometry(feature.geometry)),
+  };
+}
+
+/**
+ * Leaflet có thể tạo NaN khi flyTo/fitBounds chạy lúc canvas đang có kích thước 0
+ * (đặc biệt sau ErrorBoundary, HMR hoặc khi sidebar thay đổi layout). Chờ viewport
+ * hợp lệ rồi mới chạy action và bỏ qua an toàn nếu component đã unmount.
+ */
+function safelyRunMapAction(map: L.Map, action: () => void, attempt = 0): void {
+  if (!map.getContainer().isConnected || attempt > 6) return;
+  map.invalidateSize({ pan: false, debounceMoveend: true });
+  const size = map.getSize();
+  if (!Number.isFinite(size.x) || !Number.isFinite(size.y) || size.x < 2 || size.y < 2) {
+    window.setTimeout(() => safelyRunMapAction(map, action, attempt + 1), 90);
+    return;
+  }
+  try {
+    action();
+  } catch {
+    // Không cho một yêu cầu fit không hợp lệ làm ErrorBoundary thay toàn bộ ứng dụng.
+  }
+}
+
 interface MapCanvasProps {
   layers: MapLayerDefinition[];
   basemap: BasemapId;
@@ -635,7 +693,8 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     baseLayer.once("load", () => setReady(true));
     baseLayerRef.current = baseLayer;
     baseMapIdRef.current = basemap;
-    map.fitBounds(VIETNAM_BOUNDS, { padding: [18, 18], maxZoom: 6 });
+    mapRef.current = map;
+    safelyRunMapAction(map, () => map.fitBounds(VIETNAM_BOUNDS, { padding: [18, 18], maxZoom: 6 }));
 
     map.on("mousemove", (event) => {
       coordinateRef.current({ lat: event.latlng.lat, lng: event.latlng.lng });
@@ -653,7 +712,6 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     });
 
     const fallbackTimer = window.setTimeout(() => setReady(true), 1100);
-    mapRef.current = map;
     window.setTimeout(() => map.invalidateSize(), 80);
 
     return () => {
@@ -706,7 +764,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       let leafletLayer = layerRefs.current.get(definition.id);
 
       if (!leafletLayer) {
-        leafletLayer = L.geoJSON(definition.geojson as GeoJsonObject, {
+        leafletLayer = L.geoJSON(safeFeatureCollection(definition.geojson), {
           pane: getPaneName(definition),
           style: () => getPathOptions(definition, false, false),
           pointToLayer: (_feature, latlng) =>
@@ -831,17 +889,19 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     const map = mapRef.current;
     if (!map || !fitRequest) return;
 
-    if (fitRequest.center) {
-      map.flyTo(fitRequest.center, fitRequest.zoom ?? 14, { duration: 0.7 });
+    if (fitRequest.center && isFinitePosition(fitRequest.center)) {
+      safelyRunMapAction(map, () => map.flyTo(fitRequest.center!, fitRequest.zoom ?? 14, { duration: 0.7 }));
       return;
     }
 
     if (fitRequest.preset) {
-      map.flyToBounds(REGION_BOUNDS[fitRequest.preset], {
-        padding: [18, 18],
-        maxZoom: fitRequest.preset === "vietnam" ? 6 : 12,
-        duration: 0.7,
-      });
+      safelyRunMapAction(map, () =>
+        map.flyToBounds(REGION_BOUNDS[fitRequest.preset!], {
+          padding: [18, 18],
+          maxZoom: fitRequest.preset === "vietnam" ? 6 : 12,
+          duration: 0.7,
+        }),
+      );
       return;
     }
 
@@ -856,12 +916,14 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     });
 
     if (bounds.isValid()) {
-      map.flyToBounds(bounds.pad(0.12), {
-        paddingTopLeft: [30, 30],
-        paddingBottomRight: [30, 30],
-        maxZoom: 16,
-        duration: 0.7,
-      });
+      safelyRunMapAction(map, () =>
+        map.flyToBounds(bounds.pad(0.12), {
+          paddingTopLeft: [30, 30],
+          paddingBottomRight: [30, 30],
+          maxZoom: 16,
+          duration: 0.7,
+        }),
+      );
     }
   }, [fitRequest]);
 
