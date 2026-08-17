@@ -143,10 +143,24 @@ const GROUPS: GroupMeta[] = [
   },
   {
     id: "ringRoads",
-    title: "Đường Vành đai",
-    subtitle: "Vành đai 1–4",
-    color: "#C46A0A",
+    title: "Vành đai TP.HCM",
+    subtitle: "Theo VanhdaiHCM.kml",
+    color: "#D97706",
     icon: Orbit,
+  },
+  {
+    id: "hanoiRingRoads",
+    title: "Vành đai Hà Nội & Vùng Thủ đô",
+    subtitle: "Theo VanhdaiHN.kml",
+    color: "#C2410C",
+    icon: Orbit,
+  },
+  {
+    id: "nationalRoads",
+    title: "Quốc lộ Việt Nam",
+    subtitle: "Theo QuocloVN.kml",
+    color: "#2563A8",
+    icon: Route,
   },
   {
     id: "expressways",

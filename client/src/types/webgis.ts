@@ -33,6 +33,8 @@ export type LayerGroupId =
   | "hanoiStations"
   | "tod"
   | "ringRoads"
+  | "hanoiRingRoads"
+  | "nationalRoads"
   | "expressways"
   | "uploaded"
   | "drawn";

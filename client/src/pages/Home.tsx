@@ -61,6 +61,9 @@ import { ADMIN_STAT_SOURCE, PROVINCE_ADMIN_SOURCES, type ProvinceAdminSource } f
 const UPLOAD_COLORS = ["#4F46A5", "#C24172", "#0F766E", "#B45309", "#2563A8"];
 const VIETNAM_PROVINCES_GEOJSON_URL = "/manus-storage/vietnam_provinces_784b7ca6.geojson";
 const VIETNAM_EXPRESSWAYS_GEOJSON_URL = "/manus-storage/vietnam-expressways-by-name_945d1a73.geojson";
+const HCMC_RING_ROADS_GEOJSON_URL = "/manus-storage/hcmc-road-system_67f17dbd.geojson";
+const HANOI_RING_ROADS_GEOJSON_URL = "/manus-storage/hanoi-road-system_d9559e5d.geojson";
+const NATIONAL_ROADS_GEOJSON_URL = "/manus-storage/national-road-system_8672b362.geojson";
 const WARD_MANIFEST_URL = "/manus-storage/vietnam-wards-manifest_1da13507.json";
 const WARD_CDN_BASE = "https://cdn.jsdelivr.net/gh/thanglequoc/vietnamese-provinces-database";
 
@@ -395,6 +398,45 @@ export default function Home() {
         }));
       })
       .catch((error) => console.warn("Không thể nạp hệ thống đường cao tốc Việt Nam", error));
+    return () => { disposed = true; };
+  }, []);
+
+  useEffect(() => {
+    let disposed = false;
+    const systems = [
+      { url: HCMC_RING_ROADS_GEOJSON_URL, group: "ringRoads", layerPrefix: "hcmc-ring-", label: "Vành đai TP.HCM" },
+      { url: HANOI_RING_ROADS_GEOJSON_URL, group: "hanoiRingRoads", layerPrefix: "hanoi-ring-", label: "Vành đai Hà Nội" },
+      { url: NATIONAL_ROADS_GEOJSON_URL, group: "nationalRoads", layerPrefix: "national-road-", label: "Quốc lộ Việt Nam" },
+    ] as const;
+    const loadRoadSystems = async () => {
+      // Nạp tuần tự để asset Quốc lộ lớn không tạo đỉnh bộ nhớ trong lúc khởi tạo bản đồ.
+      for (const system of systems) {
+        try {
+          const response = await fetch(system.url);
+          if (!response.ok) throw new Error(String(response.status));
+          const geojson = await response.json() as FeatureCollection;
+          if (disposed || geojson.type !== "FeatureCollection") return;
+          const featuresByRouteId = new Map<string, typeof geojson.features>();
+          geojson.features.forEach((feature) => {
+            const routeId = String(feature.properties?.routeId || "");
+            const current = featuresByRouteId.get(routeId) ?? [];
+            current.push(feature);
+            featuresByRouteId.set(routeId, current);
+          });
+          setLayers((current) => current.map((layer) => {
+            if (layer.group !== system.group || !layer.id.startsWith(system.layerPrefix)) return layer;
+            const routeId = layer.id.slice(system.layerPrefix.length);
+            const features = featuresByRouteId.get(routeId);
+            return features?.length
+              ? { ...layer, geojson: { type: "FeatureCollection", features }, dataRevision: Date.now() }
+              : layer;
+          }));
+        } catch (error) {
+          console.warn(`Không thể nạp ${system.label}`, error);
+        }
+      }
+    };
+    void loadRoadSystems();
     return () => { disposed = true; };
   }, []);
 

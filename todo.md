@@ -52,6 +52,13 @@
 - [x] Giữ nguyên geometry nguồn và thể hiện segment đang xây dựng bằng nét đứt.
 - [x] Kiểm thử đúng tuyến, build và lưu checkpoint phát hành.
 
+## Cập nhật đường vành đai và quốc lộ từ KML
+
+- [x] Kiểm kê Placemark, tên tuyến và geometry trong VanhdaiHCM.kml, VanhdaiHN.kml và QuocloVN.kml.
+- [x] Xóa toàn bộ mock Vành đai TP.HCM và nạp lại từ VanhdaiHCM.kml.
+- [x] Tích hợp Vành đai Hà Nội/Vùng Thủ đô và hệ thống Quốc lộ Việt Nam.
+- [x] Tổ chức lại sidebar, kiểm thử dữ liệu và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

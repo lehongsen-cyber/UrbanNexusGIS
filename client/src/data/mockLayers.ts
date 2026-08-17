@@ -21,6 +21,7 @@ import { HANOI_METRO_DETAILED_SOURCE } from "@/data/hanoiMetroDetailedSource";
 import { NATIONAL_HIGH_SPEED_RAIL_SOURCE } from "@/data/nationalHighSpeedRailSource";
 import { PROVINCE_ADMIN_SOURCES } from "@/data/adminSources";
 import { EXPRESSWAY_ROUTE_SOURCES } from "@/data/expresswayRouteSources";
+import { HCMC_ROAD_SOURCES, HANOI_ROAD_SOURCES, NATIONAL_ROAD_SOURCES } from "@/data/roadSystemSources";
 
 type Coordinate = [number, number];
 type Station = [name: string, longitude: number, latitude: number];
@@ -461,72 +462,45 @@ const todLayers: MapLayerDefinition[] = HCMC_TOD_SOURCE.map((zone) =>
   }),
 );
 
-const ringRoadLayers: MapLayerDefinition[] = [
+/** Các hệ đường bộ dùng geometry trực tiếp từ ba tệp KML người dùng cung cấp. */
+const ringRoadLayers: MapLayerDefinition[] = HCMC_ROAD_SOURCES.map((road) =>
   createLayer({
-    id: "ring-road-1",
-    name: "Đường Vành đai 1",
+    id: `hcmc-ring-${road.id}`,
+    name: road.name,
     group: "ringRoads",
     kind: "line",
-    tag: "VĐ1",
-    description: "Vành đai nội đô minh họa quanh khu vực trung tâm mở rộng.",
-    geojson: featureCollection([
-      lineFeature("Vành đai 1", [
-        [106.647, 10.768], [106.656, 10.797], [106.675, 10.817], [106.705, 10.823],
-        [106.727, 10.809], [106.731, 10.784], [106.719, 10.758], [106.691, 10.744],
-        [106.662, 10.749], [106.647, 10.768],
-      ]),
-    ]),
-    style: { strokeColor: "#C46A0A", fillColor: "#C46A0A", weight: 4, dashArray: "12 6" },
+    tag: road.name.match(/Vành đai\s*([\d.]+)/i)?.[1] ? `VĐ${road.name.match(/Vành đai\s*([\d.]+)/i)?.[1]}` : "VĐ",
+    description: `${road.segmentCount} đoạn geometry từ VanhdaiHCM.kml.`,
+    geojson: featureCollection([]),
+    style: { strokeColor: "#D97706", fillColor: "#D97706", weight: 4.2, opacity: 0.92 },
   }),
+);
+
+const hanoiRingRoadLayers: MapLayerDefinition[] = HANOI_ROAD_SOURCES.map((road) =>
   createLayer({
-    id: "ring-road-2",
-    name: "Đường Vành đai 2",
-    group: "ringRoads",
+    id: `hanoi-ring-${road.id}`,
+    name: road.name,
+    group: "hanoiRingRoads",
     kind: "line",
-    tag: "VĐ2",
-    description: "Vành đai đô thị kết nối các cửa ngõ chính của TP.HCM.",
-    geojson: featureCollection([
-      lineFeature("Vành đai 2", [
-        [106.607, 10.731], [106.622, 10.795], [106.655, 10.852], [106.711, 10.879],
-        [106.772, 10.866], [106.811, 10.821], [106.803, 10.763], [106.765, 10.715],
-        [106.699, 10.688], [106.641, 10.699], [106.607, 10.731],
-      ]),
-    ]),
-    style: { strokeColor: "#E07B16", fillColor: "#E07B16", weight: 4.5, dashArray: "14 7" },
+    tag: road.name.match(/Vành đai\s*([\d.]+)/i)?.[1] ? `VĐ${road.name.match(/Vành đai\s*([\d.]+)/i)?.[1]}` : "VĐ",
+    description: `${road.segmentCount} đoạn geometry từ VanhdaiHN.kml.`,
+    geojson: featureCollection([]),
+    style: { strokeColor: "#C2410C", fillColor: "#C2410C", weight: 3.5, opacity: 0.88 },
   }),
+);
+
+const nationalRoadLayers: MapLayerDefinition[] = NATIONAL_ROAD_SOURCES.map((road) =>
   createLayer({
-    id: "ring-road-3",
-    name: "Đường Vành đai 3",
-    group: "ringRoads",
+    id: `national-road-${road.id}`,
+    name: road.name,
+    group: "nationalRoads",
     kind: "line",
-    tag: "VĐ3",
-    description: "Tuyến vành đai liên vùng qua TP.HCM, Bình Dương, Đồng Nai và Long An.",
-    geojson: featureCollection([
-      lineFeature("Vành đai 3", [
-        [106.505, 10.767], [106.551, 10.862], [106.626, 10.955], [106.744, 10.974],
-        [106.853, 10.925], [106.902, 10.834], [106.884, 10.728], [106.802, 10.650],
-        [106.687, 10.627], [106.578, 10.674], [106.505, 10.767],
-      ]),
-    ]),
-    style: { strokeColor: "#A9712B", fillColor: "#A9712B", weight: 5.5 },
+    tag: road.name.replace(/^Quốc lộ\s*/i, "QL"),
+    description: `${road.segmentCount} đoạn geometry từ QuocloVN.kml.`,
+    geojson: featureCollection([]),
+    style: { strokeColor: "#2563A8", fillColor: "#2563A8", weight: 2.1, opacity: 0.76 },
   }),
-  createLayer({
-    id: "ring-road-4",
-    name: "Đường Vành đai 4",
-    group: "ringRoads",
-    kind: "line",
-    tag: "VĐ4",
-    description: "Hành lang vành đai vùng TP.HCM quy mô lớn, dữ liệu minh họa.",
-    geojson: featureCollection([
-      lineFeature("Vành đai 4", [
-        [106.389, 10.739], [106.449, 10.894], [106.563, 11.037], [106.733, 11.081],
-        [106.914, 11.005], [107.006, 10.858], [106.995, 10.693], [106.876, 10.548],
-        [106.695, 10.504], [106.519, 10.574], [106.389, 10.739],
-      ]),
-    ]),
-    style: { strokeColor: "#8A5A15", fillColor: "#8A5A15", weight: 3.5, dashArray: "5 8" },
-  }),
-];
+);
 
 const expresswayLayers: MapLayerDefinition[] = EXPRESSWAY_ROUTE_SOURCES.map((expressway) =>
   createLayer({
@@ -551,6 +525,8 @@ export const DEFAULT_LAYERS: MapLayerDefinition[] = [
   ...stationLayers,
   ...todLayers,
   ...ringRoadLayers,
+  ...hanoiRingRoadLayers,
+  ...nationalRoadLayers,
   ...expresswayLayers,
 ];
 import { HCMC_TOD_SOURCE } from "@/data/hcmcTodSource";
