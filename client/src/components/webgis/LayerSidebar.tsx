@@ -254,13 +254,6 @@ function LayerGroup({
   const visibleCount = layers.filter((layer) => layer.visible).length;
   const allVisible = layers.length > 0 && visibleCount === layers.length;
   const GroupIcon = meta.icon;
-  const mrtLayers = meta.id === "metro"
-    ? layers.filter((layer) => /^MRT-(?:[1-9]|10)\b/i.test(layer.tag))
-    : [];
-  const hasStatusBreakdown = metroStatusFilters.length > 1;
-  const principalLayers = meta.id === "metro"
-    ? layers.filter((layer) => !/^MRT-(?:[1-9]|10)\b/i.test(layer.tag))
-    : layers;
 
   const renderLayerRow = (layer: MapLayerDefinition) => (
     <div
@@ -333,58 +326,7 @@ function LayerGroup({
       {expanded && (
         <>
           {meta.id === "metro" && (
-            <>
-              {hasStatusBreakdown ? (
-                <div className="group-filter-panel metro-status-filter" aria-label="Lọc tuyến Metro TP.HCM theo trạng thái">
-                  <div className="metro-filter-heading">
-                    <span>Trạng thái Metro TP.HCM</span>
-                    <small>Ẩn / hiện theo nhóm</small>
-                  </div>
-                  {metroStatusFilters.map((item) => {
-                    const allVisible = item.visible === item.total;
-                    return (
-                      <button
-                        key={item.status}
-                        type="button"
-                        className={allVisible ? "is-active" : ""}
-                        style={{ "--metro-status-color": item.color } as CSSProperties}
-                        onClick={() => onMetroStatusVisibility(item.status, !allVisible)}
-                        aria-pressed={allVisible}
-                      >
-                        <i style={{ background: item.color }} />
-                        <span>{item.status}</span>
-                        <strong>{item.visible}/{item.total}</strong>
-                        {allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="metro-source-note">Tuyến và ga dùng duy nhất dữ liệu KML Metro TP.HCM được cung cấp.</div>
-              )}
-              {mrtLayers.length > 0 && (
-                <div className="group-filter-panel mrt-route-filter" aria-label="Lọc chi tiết từng tuyến MRT">
-                  <div className="metro-filter-heading">
-                    <span>Tuyến MRT cụ thể</span>
-                    <small>Bật / tắt từng hướng tuyến</small>
-                  </div>
-                  {mrtLayers.map((layer) => (
-                    <button
-                      key={layer.id}
-                      type="button"
-                      className={layer.visible ? "is-active" : ""}
-                      style={{ "--mrt-route-color": layer.style.strokeColor } as CSSProperties}
-                      onClick={() => onToggleLayer(layer.id)}
-                      aria-pressed={layer.visible}
-                    >
-                      <i style={{ background: layer.style.strokeColor }} />
-                      <span>{layer.name}</span>
-                      {layer.visible ? <Eye size={12} /> : <EyeOff size={12} />}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </>
+            <div className="metro-source-note">Tuyến dùng duy nhất dữ liệu KML Metro TP.HCM được cung cấp.</div>
           )}
           {meta.id === "tod" && (
             <div className="group-filter-panel tod-filter" aria-label="Lọc khu vực TOD">
@@ -412,30 +354,8 @@ function LayerGroup({
               })}
             </div>
           )}
-          {meta.id === "stations" && (
-            <button
-              type="button"
-              className={`station-density-toggle ${allVisible ? "is-active" : ""}`}
-              onClick={() => onToggleGroup(meta.id, !allVisible)}
-              aria-pressed={allVisible}
-            >
-              {allVisible ? <Eye size={14} /> : <EyeOff size={14} />}
-              <span>{allVisible ? "Ẩn nhanh toàn bộ nhà ga" : "Hiện toàn bộ nhà ga"}</span>
-              <strong>{visibleCount}/{layers.length}</strong>
-            </button>
-          )}
           <div className="layer-list">
-            {meta.id === "metro" && principalLayers.length > 0 ? (
-              <div className="metro-mrt-subgroup">
-                <div className="metro-mrt-subgroup-head">
-                  <span>Tuyến vận hành · liên vùng · bổ sung</span>
-                  <strong>{principalLayers.filter((layer) => layer.visible).length}/{principalLayers.length}</strong>
-                </div>
-                {principalLayers.map(renderLayerRow)}
-              </div>
-            ) : (
-              principalLayers.map(renderLayerRow)
-            )}
+            {layers.map(renderLayerRow)}
           </div>
         </>
       )}
