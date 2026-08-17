@@ -395,6 +395,13 @@ function getFeaturePathOptions(
       fillOpacity: isDimmed ? 0.04 : 0.7,
     };
   }
+  if (layer.group === "expressways" && String(properties?.status || "").includes("Đang xây dựng")) {
+    return {
+      ...base,
+      dashArray: "10 8",
+      opacity: isDimmed ? 0.06 : Math.min(1, (base.opacity ?? 0.84) + 0.08),
+    };
+  }
   return base;
 }
 

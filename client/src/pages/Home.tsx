@@ -60,7 +60,7 @@ import { ADMIN_STAT_SOURCE, PROVINCE_ADMIN_SOURCES, type ProvinceAdminSource } f
 
 const UPLOAD_COLORS = ["#4F46A5", "#C24172", "#0F766E", "#B45309", "#2563A8"];
 const VIETNAM_PROVINCES_GEOJSON_URL = "/manus-storage/vietnam_provinces_784b7ca6.geojson";
-const VIETNAM_EXPRESSWAYS_GEOJSON_URL = "/manus-storage/vietnam-expressways-by-name_660900ec.geojson";
+const VIETNAM_EXPRESSWAYS_GEOJSON_URL = "/manus-storage/vietnam-expressways-by-name_945d1a73.geojson";
 const WARD_MANIFEST_URL = "/manus-storage/vietnam-wards-manifest_1da13507.json";
 const WARD_CDN_BASE = "https://cdn.jsdelivr.net/gh/thanglequoc/vietnamese-provinces-database";
 
@@ -379,14 +379,18 @@ export default function Home() {
       })
       .then((geojson) => {
         if (disposed || geojson.type !== "FeatureCollection") return;
-        const featureByRouteId = new Map(
-          geojson.features.map((feature) => [String(feature.properties?.routeId || ""), feature]),
-        );
+        const featuresByRouteId = new Map<string, typeof geojson.features>();
+        geojson.features.forEach((feature) => {
+          const routeId = String(feature.properties?.routeId || "");
+          const current = featuresByRouteId.get(routeId) ?? [];
+          current.push(feature);
+          featuresByRouteId.set(routeId, current);
+        });
         setLayers((current) => current.map((layer) => {
           const routeId = layer.group === "expressways" ? layer.id.replace("vietnam-expressway-", "") : "";
-          const feature = featureByRouteId.get(routeId);
-          return feature
-            ? { ...layer, geojson: { type: "FeatureCollection", features: [feature] }, dataRevision: Date.now() }
+          const routeFeatures = featuresByRouteId.get(routeId);
+          return routeFeatures?.length
+            ? { ...layer, geojson: { type: "FeatureCollection", features: routeFeatures }, dataRevision: Date.now() }
             : layer;
         }));
       })

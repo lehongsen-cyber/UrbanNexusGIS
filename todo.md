@@ -45,6 +45,13 @@
 - [x] Giữ ba điều khiển bật/tắt gọn cho Miền Bắc, Miền Trung và Miền Nam.
 - [x] Kiểm thử trạng thái nhóm, build và lưu checkpoint phát hành.
 
+## Kiểm tra tuyến Bến Lức – Long Thành
+
+- [x] Trích xuất các segment KML của Cao tốc Bến Lức – Long Thành và đo khoảng hở geometry.
+- [x] Xác định đoạn đứt nằm trong dữ liệu nguồn, không phải lỗi Leaflet: KML có 80 segment tạo 50 cụm endpoint ở ngưỡng 80m; quan hệ OpenStreetMap CT.01 có 98 way nhưng vẫn 48 cụm ở ngưỡng 80m.
+- [x] Giữ nguyên geometry nguồn và thể hiện segment đang xây dựng bằng nét đứt.
+- [x] Kiểm thử đúng tuyến, build và lưu checkpoint phát hành.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
