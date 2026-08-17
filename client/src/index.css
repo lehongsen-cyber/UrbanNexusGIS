@@ -3586,3 +3586,40 @@ white-space: nowrap;
   border-color: var(--mrt-route-color);
   box-shadow: inset 3px 0 0 var(--mrt-route-color);
 }
+
+/* UrbanNexus: dock phải giữ map là trung tâm; panel chỉ bung khi người dùng gọi. */
+.app-workspace { padding-right: 52px; }
+.tool-dock { position: absolute; z-index: 1100; top: 0; right: 0; bottom: 0; display: flex; pointer-events: none; }
+.tool-dock-rail { width: 52px; display: flex; flex-direction: column; align-items: stretch; padding: 8px 0; background: var(--navy-950); box-shadow: -7px 0 22px rgba(0, 41, 69, .22); pointer-events: auto; }
+.tool-dock-rail button { position: relative; display: flex; min-height: 54px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: rgba(255,255,255,.78); background: transparent; border: 0; transition: background 160ms var(--ease-out), color 160ms var(--ease-out); }
+.tool-dock-rail button span { font-size: 8px; line-height: 1; font-weight: 700; letter-spacing: .03em; }
+.tool-dock-rail button:hover, .tool-dock-rail button.is-active { color: #fff; background: var(--navy-700); }
+.tool-dock-rail button.is-active::after { position: absolute; top: 7px; right: 0; bottom: 7px; width: 3px; content: ""; background: var(--amber); }
+.tool-dock-rail button.is-separated { margin-top: auto; border-top: 1px solid rgba(255,255,255,.18); }
+.tool-dock-panel { position: relative; width: 260px; margin: 12px 0; overflow: hidden auto; color: var(--ink); background: var(--paper); box-shadow: -10px 0 28px rgba(0,41,69,.16); pointer-events: auto; }
+.tool-dock-panel-head { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 10px 13px; color: #fff; background: var(--navy-950); border-bottom: 3px solid var(--amber); }
+.tool-dock-panel-head small { display: block; font-size: 8px; letter-spacing: .12em; opacity: .72; }
+.tool-dock-panel-head strong { font-family: "Barlow Condensed", sans-serif; font-size: 18px; letter-spacing: .04em; text-transform: uppercase; }
+.tool-dock-panel-head button { display: grid; width: 30px; height: 30px; place-items: center; color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.32); }
+.tool-dock-panel-body { padding: 12px; }
+.tool-dock-panel-body .drawing-toolbar, .tool-dock-panel-body .measure-toolbar, .tool-dock-panel-body .style-panel { position: static; width: auto; max-height: none; box-shadow: none; border: 0; }
+.tool-dock-panel-body .style-panel { display: block; transform: none; opacity: 1; pointer-events: auto; }
+.tool-dock-empty { margin: 0; color: var(--muted-ink); font-size: 12px; line-height: 1.55; }
+.tool-dock-export-stack { display: grid; gap: 12px; }
+.quick-color-swatches { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.quick-color-swatches > span { margin-right: auto; font-size: 10px; font-weight: 700; color: var(--muted-ink); }
+.quick-color-swatches button { width: 22px; height: 22px; border: 2px solid var(--paper); border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+.quick-color-swatches button.is-active { box-shadow: 0 0 0 2px var(--navy-950); transform: scale(1.08); }
+.tool-dock-label-action { width: 100%; min-height: 40px; color: var(--navy-950); font-weight: 700; background: var(--amber); border: 1px solid #d28f00; }
+.gis-map-label { width: max-content !important; height: auto !important; background: transparent !important; border: 0 !important; }
+.gis-map-label span { display: inline-block; padding: 3px 7px; color: #fff; font: 700 13px/1.2 "IBM Plex Sans", sans-serif; text-shadow: 0 1px 3px rgba(0,0,0,.65); background: var(--label-color, #002945); border-radius: 2px; box-shadow: 0 2px 7px rgba(0,0,0,.24); white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .app-workspace { padding-right: 0; padding-bottom: 58px; }
+  .tool-dock { top: auto; left: 0; height: 58px; width: 100%; }
+  .tool-dock-rail { width: 100%; height: 58px; flex-direction: row; padding: 0 5px; box-shadow: 0 -7px 22px rgba(0, 41, 69, .22); }
+  .tool-dock-rail button { min-width: 0; min-height: 58px; flex: 1; }
+  .tool-dock-rail button.is-separated { margin-top: 0; border-top: 0; border-left: 1px solid rgba(255,255,255,.18); }
+  .tool-dock-rail button.is-active::after { top: 0; right: 7px; bottom: auto; left: 7px; width: auto; height: 3px; }
+  .tool-dock-panel { position: absolute; right: 0; bottom: 58px; left: 0; width: auto; max-height: min(62vh, 520px); margin: 0; box-shadow: 0 -10px 28px rgba(0,41,69,.2); }
+}

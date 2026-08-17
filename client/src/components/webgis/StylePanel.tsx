@@ -132,6 +132,19 @@ export default function StylePanel({
                   </div>
                 </label>
               </div>
+              <div className="quick-color-swatches" aria-label="Màu nhanh">
+                <span>Màu nhanh</span>
+                {["#F2A900", "#1D9E75", "#B7791F", "#002945", "#BA1A1A"].map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    className={layer.style.strokeColor.toUpperCase() === color ? "is-active" : ""}
+                    style={{ background: color }}
+                    onClick={() => onStyleChange({ strokeColor: color, fillColor: color })}
+                    aria-label={`Đổi màu ${color}`}
+                  />
+                ))}
+              </div>
             </section>
 
             <section className="style-section">

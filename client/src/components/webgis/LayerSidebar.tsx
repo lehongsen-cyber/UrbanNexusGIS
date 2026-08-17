@@ -11,8 +11,6 @@ import {
 } from "react";
 import type { LucideIcon } from "lucide-react";
 import FavoritesPanel from "@/components/webgis/FavoritesPanel";
-import ShapeExchangePanel from "@/components/webgis/ShapeExchangePanel";
-import AdminDataPanel from "@/components/webgis/AdminDataPanel";
 import {
   ChevronDown,
   CircleDot,
@@ -35,7 +33,6 @@ import {
 } from "lucide-react";
 import type {
   BasemapId,
-  ChoroplethMetric,
   ExpresswayRegion,
   LayerGroupId,
   MapLayerDefinition,
@@ -59,21 +56,11 @@ interface LayerSidebarProps {
   onFitFavorite: (favorite: MapFavorite) => void;
   onRemoveFavorite: (id: string) => void;
   onSaveCurrentLocation: () => void;
-  isImportingShapes: boolean;
-  onImportShapes: (files: File[]) => void;
-  onExportShapes: (format: "geojson" | "kml") => void;
   onSelectLayer: (id: string) => void;
   onToggleLayer: (id: string) => void;
   onToggleGroup: (group: LayerGroupId, visible: boolean) => void;
   onFitLayer: (id: string) => void;
   onUploadFiles: (files: File[]) => void;
-  selectedAdministrativeName: string | null;
-  loadedWardCount: number;
-  isLoadingWards: boolean;
-  choroplethMetric: ChoroplethMetric;
-  onChoroplethMetricChange: (metric: ChoroplethMetric) => void;
-  onLoadWards: () => void;
-  onExportAdministrative: (format: "geojson" | "kml") => void;
 }
 
 interface GroupMeta {
@@ -425,27 +412,16 @@ export default function LayerSidebar({
   onFitFavorite,
   onRemoveFavorite,
   onSaveCurrentLocation,
-  isImportingShapes,
-  onImportShapes,
-  onExportShapes,
   onSelectLayer,
   onToggleLayer,
   onToggleGroup,
   onFitLayer,
   onUploadFiles,
-  selectedAdministrativeName,
-  loadedWardCount,
-  isLoadingWards,
-  choroplethMetric,
-  onChoroplethMetricChange,
-  onLoadWards,
-  onExportAdministrative,
 }: LayerSidebarProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const activeLayerCount = layers.filter((layer) => layer.visible).length;
   const uploadedLayerCount = layers.filter((layer) => layer.source === "uploaded").length;
-  const drawnLayerCount = layers.filter((layer) => layer.source === "drawn").length;
   const groupedLayers = useMemo(
     () =>
       Object.fromEntries(
@@ -578,28 +554,11 @@ export default function LayerSidebar({
             </div>
           </section>
 
-          <AdminDataPanel
-            selectedName={selectedAdministrativeName}
-            wardCount={loadedWardCount}
-            isLoadingWards={isLoadingWards}
-            metric={choroplethMetric}
-            onMetricChange={onChoroplethMetricChange}
-            onLoadWards={onLoadWards}
-            onExport={onExportAdministrative}
-          />
-
           <FavoritesPanel
             favorites={favorites}
             onFit={onFitFavorite}
             onRemove={onRemoveFavorite}
             onSaveCurrentLocation={onSaveCurrentLocation}
-          />
-
-          <ShapeExchangePanel
-            shapeCount={drawnLayerCount}
-            isImporting={isImportingShapes}
-            onImport={onImportShapes}
-            onExport={onExportShapes}
           />
 
           <section className="sidebar-block upload-block">

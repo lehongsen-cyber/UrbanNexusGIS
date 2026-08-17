@@ -227,6 +227,22 @@ function circleCoordinates(center: L.LatLng, edge: L.LatLng): [number, number][]
 }
 
 function drawingCompletion(mode: DrawingMode, points: L.LatLng[]): DrawingCompletion | null {
+  if (mode === "label" && points.length >= 1) {
+    const point = points[0];
+    return {
+      geometry: { type: "FeatureCollection", features: [{ type: "Feature", properties: { drawingType: mode }, geometry: { type: "Point", coordinates: [point.lng, point.lat] } }] } as FeatureCollection,
+      kind: "point",
+      label: "Nhãn bản đồ",
+    };
+  }
+  if (mode === "point" && points.length >= 1) {
+    const point = points[0];
+    return {
+      geometry: { type: "FeatureCollection", features: [{ type: "Feature", properties: { drawingType: mode }, geometry: { type: "Point", coordinates: [point.lng, point.lat] } }] } as FeatureCollection,
+      kind: "point",
+      label: "Điểm đánh dấu",
+    };
+  }
   if (mode === "polyline" && points.length >= 2) {
     return {
       geometry: { type: "FeatureCollection", features: [{ type: "Feature", properties: { drawingType: mode }, geometry: { type: "LineString", coordinates: points.map((point) => [point.lng, point.lat]) } }] } as FeatureCollection,
@@ -244,7 +260,7 @@ function drawingCompletion(mode: DrawingMode, points: L.LatLng[]): DrawingComple
   if (points.length < 2) return null;
   const [start, end] = points;
   const coordinates = mode === "circle" ? circleCoordinates(start, end) : rectangleCoordinates(start, end, mode === "square");
-  const labels: Record<Exclude<DrawingMode, "polyline" | "polygon">, string> = { rectangle: "Hình chữ nhật", square: "Hình vuông", circle: "Hình tròn" };
+  const labels: Record<Exclude<DrawingMode, "polyline" | "polygon">, string> = { rectangle: "Hình chữ nhật", square: "Hình vuông", circle: "Hình tròn", point: "Điểm đánh dấu", label: "Nhãn bản đồ" };
   return {
     geometry: { type: "FeatureCollection", features: [{ type: "Feature", properties: { drawingType: mode }, geometry: { type: "Polygon", coordinates: [coordinates] } }] } as FeatureCollection,
     kind: "polygon",
@@ -636,6 +652,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
         .bindTooltip(String(index + 1), { permanent: true, direction: "center", className: "drawing-vertex-label" })
         .addTo(group);
     });
+    if (mode === "point" && points.length >= 1) L.circleMarker(points[0], { ...options, radius: 7, fillOpacity: 0.92 }).addTo(group);
     if (mode === "polyline" && points.length >= 2) L.polyline(points, options).addTo(group);
     if (mode === "polygon") {
       if (points.length >= 3) L.polygon(points, options).addTo(group);
@@ -661,12 +678,12 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     const mode = drawingModeRef.current;
     if (!mode) return;
     const current = drawingPointsRef.current;
-    const next = ["rectangle", "square", "circle"].includes(mode) && current.length >= 1
+    const next = ["point", "label"].includes(mode) ? [latlng] : ["rectangle", "square", "circle"].includes(mode) && current.length >= 1
       ? [current[0], latlng]
       : [...current, latlng];
     drawingPointsRef.current = next;
     redrawDrawing();
-    if (["rectangle", "square", "circle"].includes(mode) && next.length === 2) finalizeDrawing();
+    if (["point", "label"].includes(mode) || (["rectangle", "square", "circle"].includes(mode) && next.length === 2)) finalizeDrawing();
   };
 
   useImperativeHandle(
@@ -828,13 +845,22 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
             false,
             feature?.properties as Record<string, unknown> | null | undefined,
           ),
-          pointToLayer: (_feature, latlng) =>
-            isStationLayer(definition)
+          pointToLayer: (feature, latlng) => {
+            const properties = feature.properties as Record<string, unknown> | null | undefined;
+            if (properties?.drawingType === "label") {
+              return L.marker(latlng, {
+                pane: getPaneName(definition),
+                interactive: true,
+                icon: L.divIcon({ className: "gis-map-label", html: `<span style="--label-color:${escapeHtml(definition.style.strokeColor)}">${escapeHtml(properties.text || properties.name || "Nhãn")}</span>` }),
+              });
+            }
+            return isStationLayer(definition)
               ? L.marker(latlng, { pane: getPaneName(definition), icon: stationMarkerIcon(definition) })
               : L.circleMarker(latlng, {
                 ...getPathOptions(definition, false, false),
                 radius: definition.style.radius,
-              }),
+              });
+          },
           onEachFeature: (feature, featureLayer) => {
             featureLayer.bindPopup(
               popupHtml(

@@ -9,9 +9,9 @@ import type {
   MapLayerDefinition,
 } from "@/types/webgis";
 
-// v4 thay toàn bộ Metro TP.HCM bằng nguồn KML Biggee, tránh áp style/visibility
-// của các lớp Metro cũ vào danh mục tuyến và ga hoàn toàn mới.
-const STORAGE_KEY = "hcmc-infrastructure-map:workspace:v4";
+// v5 bổ sung point/label UrbanNexus; vẫn đọc v4 để không mất workspace đã lưu.
+const STORAGE_KEY = "hcmc-infrastructure-map:workspace:v5";
+const LEGACY_STORAGE_KEY = "hcmc-infrastructure-map:workspace:v4";
 
 interface SavedLayerState {
   id: string;
@@ -20,7 +20,7 @@ interface SavedLayerState {
 }
 
 interface SavedWorkspace {
-  version: 4;
+  version: 4 | 5;
   savedAt: string;
   basemap: BasemapId;
   layerStates: SavedLayerState[];
@@ -70,11 +70,11 @@ export function loadWorkspace(): HydratedWorkspace {
   if (typeof window === "undefined") return fallback;
 
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return fallback;
 
     const saved = JSON.parse(raw) as Partial<SavedWorkspace>;
-    if (saved.version !== 4 || !Array.isArray(saved.layerStates)) return fallback;
+    if ((saved.version !== 4 && saved.version !== 5) || !Array.isArray(saved.layerStates)) return fallback;
 
     const stateById = new Map(saved.layerStates.map((item) => [item.id, item]));
     const defaults = createDefaultLayers().map((layer) => {
@@ -113,7 +113,7 @@ export function saveWorkspace(
   basemap: BasemapId,
 ): number {
   const payload: SavedWorkspace = {
-    version: 4,
+    version: 5,
     savedAt: new Date().toISOString(),
     basemap,
     layerStates: layers
@@ -130,4 +130,5 @@ export function saveWorkspace(
 
 export function clearWorkspace(): void {
   window.localStorage.removeItem(STORAGE_KEY);
+  window.localStorage.removeItem(LEGACY_STORAGE_KEY);
 }

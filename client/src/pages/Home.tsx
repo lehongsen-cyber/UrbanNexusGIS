@@ -27,6 +27,9 @@ import MapCanvas, { type MapCanvasHandle } from "@/components/webgis/MapCanvas";
 import DrawingToolbar from "@/components/webgis/DrawingToolbar";
 import MeasureToolbar from "@/components/webgis/MeasureToolbar";
 import StylePanel from "@/components/webgis/StylePanel";
+import ShapeExchangePanel from "@/components/webgis/ShapeExchangePanel";
+import AdminDataPanel from "@/components/webgis/AdminDataPanel";
+import ToolDock, { type ToolId } from "@/components/webgis/ToolDock";
 import { DEFAULT_LAYERS } from "@/data/mockLayers";
 import {
   clearWorkspace,
@@ -197,16 +200,16 @@ function uploadedStyle(kind: LayerGeometryKind, index: number): LayerStyle {
   };
 }
 
-function drawnStyle(kind: Extract<LayerGeometryKind, "line" | "polygon">): LayerStyle {
-  const color = kind === "polygon" ? "#E8562A" : "#2679C7";
+function drawnStyle(kind: Extract<LayerGeometryKind, "line" | "polygon" | "point">): LayerStyle {
+  const color = kind === "polygon" ? "#E8562A" : kind === "point" ? "#F2A900" : "#2679C7";
   return {
     strokeColor: color,
     fillColor: color,
-    weight: 3.5,
+    weight: kind === "point" ? 2.5 : 3.5,
     dashArray: "",
     opacity: 0.98,
-    fillOpacity: kind === "polygon" ? 0.18 : 0,
-    radius: 7,
+    fillOpacity: kind === "point" ? 0.95 : kind === "polygon" ? 0.18 : 0,
+    radius: kind === "point" ? 8 : 7,
     shadow: true,
     glow: false,
     highlight: false,
@@ -237,6 +240,7 @@ export default function Home() {
   const [layers, setLayers] = useState<MapLayerDefinition[]>(initialWorkspace.layers);
   const [basemap, setBasemap] = useState<BasemapId>(initialWorkspace.basemap);
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
+  const [activeTool, setActiveTool] = useState<ToolId | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
     () => typeof window === "undefined" || window.innerWidth > 860,
   );
@@ -650,9 +654,10 @@ export default function Home() {
 
   const createDrawnLayer = useCallback((drawing: DrawingCompletion): MapLayerDefinition => {
     const style = drawnStyle(drawing.kind);
+    const text = String(drawing.geometry.features[0]?.properties?.text || "").trim();
     return {
       id: `drawn-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name: `${drawing.label} · ${new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}`,
+      name: text || `${drawing.label} · ${new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}`,
       group: "drawn",
       kind: drawing.kind,
       tag: "SHAPE",
@@ -922,7 +927,16 @@ export default function Home() {
   }, [layers]);
 
   const completeDrawing = useCallback((drawing: DrawingCompletion) => {
-    const layer = createDrawnLayer(drawing);
+    const isLabel = drawing.geometry.features[0]?.properties?.drawingType === "label";
+    const text = isLabel ? window.prompt("Nội dung nhãn", "")?.trim() : "";
+    if (isLabel && !text) {
+      setDrawingMode(null);
+      return;
+    }
+    const resolvedDrawing = isLabel
+      ? { ...drawing, geometry: { ...drawing.geometry, features: drawing.geometry.features.map((feature) => ({ ...feature, properties: { ...feature.properties, text, name: text } })) } }
+      : drawing;
+    const layer = createDrawnLayer(resolvedDrawing);
     setLayers((current) => [...current, layer]);
     setSelectedLayerId(layer.id);
     setDrawingMode(null);
@@ -1104,7 +1118,7 @@ export default function Home() {
           </div>
           <span className="brand-divider" />
           <div className="brand-copy">
-            <strong>Hệ thống Bản đồ Hạ tầng & Phát triển Dự án</strong>
+            <strong>UrbanNexus GIS</strong>
             <span>Hạ tầng giao thông · TOD · Phân tích không gian Việt Nam</span>
           </div>
         </div>
@@ -1144,14 +1158,12 @@ export default function Home() {
           onFitFavorite={fitFavorite}
           onRemoveFavorite={(id) => setFavorites((current) => current.filter((favorite) => favorite.id !== id))}
           onSaveCurrentLocation={saveCurrentLocation}
-          isImportingShapes={isImportingShapes}
-          onImportShapes={importShapeFiles}
-          onExportShapes={exportShapes}
           onSelectLayer={(id) => {
             // Chọn từ danh mục cũng phải thiết lập ngữ cảnh tỉnh như khi click trực tiếp trên map.
             const provinceCode = provinceCodeFromLayerId(id);
             if (provinceCode) handleAdministrativeFeatureSelect(provinceCode);
             else setSelectedLayerId(id);
+            setActiveTool("style");
             setLayers((current) =>
               current.map((layer) =>
                 layer.id === id && !layer.visible
@@ -1164,13 +1176,6 @@ export default function Home() {
           onToggleGroup={toggleGroup}
           onFitLayer={(id) => fitIds([id])}
           onUploadFiles={uploadFiles}
-          selectedAdministrativeName={selectedAdministrativeName}
-          loadedWardCount={loadedWardCount}
-          isLoadingWards={isLoadingWards}
-          choroplethMetric={choroplethMetric}
-          onChoroplethMetricChange={setChoroplethMetric}
-          onLoadWards={handleLoadWards}
-          onExportAdministrative={handleExportAdministrative}
         />
 
         <section className="map-workspace" aria-label="Không gian bản đồ">
@@ -1185,41 +1190,14 @@ export default function Home() {
             drawingMode={drawingMode}
             clearDrawingToken={clearDrawingToken}
             finishDrawingToken={finishDrawingToken}
-            onSelectLayer={setSelectedLayerId}
+            onSelectLayer={(id) => {
+              setSelectedLayerId(id);
+              setActiveTool("style");
+            }}
             onCoordinatesChange={setCoordinates}
             onMeasurementChange={setMeasurement}
             onDrawingComplete={completeDrawing}
             onAdministrativeFeatureSelect={handleAdministrativeFeatureSelect}
-          />
-
-          <MeasureToolbar
-            mode={measurementMode}
-            summary={measurement}
-            onModeChange={(mode) => {
-              setMeasurementMode(mode);
-              if (mode) setSelectedLayerId(null);
-            }}
-            onFinish={() => setMeasurementMode(null)}
-            onClear={() => {
-              setMeasurementMode(null);
-              setClearMeasurementToken((token) => token + 1);
-            }}
-          />
-
-          <DrawingToolbar
-            mode={drawingMode}
-            onModeChange={(mode) => {
-              setDrawingMode(mode);
-              if (mode) {
-                setMeasurementMode(null);
-                setSelectedLayerId(null);
-              }
-            }}
-            onFinish={() => setFinishDrawingToken((token) => token + 1)}
-            onClear={() => {
-              setDrawingMode(null);
-              setClearDrawingToken((token) => token + 1);
-            }}
           />
 
           <div className="map-top-tools">
@@ -1238,7 +1216,6 @@ export default function Home() {
                 onSelect={selectSearchEntry}
                 onToggleFavorite={toggleSearchFavorite}
               />
-              <ExportMenu exporting={exportingFormat} onExport={exportMap} />
               <div className="coordinate-readout">
                 <Crosshair size={14} />
                 <div>
@@ -1256,23 +1233,95 @@ export default function Home() {
             </div>
           )}
 
-          <StylePanel
-            layer={selectedLayer}
-            onClose={() => setSelectedLayerId(null)}
-            onStyleChange={(patch) => {
-              if (selectedLayer) updateLayerStyle(selectedLayer.id, patch);
-            }}
-            onReset={resetSelectedStyle}
-            onFit={() => selectedLayer && fitIds([selectedLayer.id])}
-            onDelete={deleteSelectedLayer}
-            onRename={(name) => selectedLayer && renameDrawnLayer(selectedLayer.id, name)}
-          />
         </section>
+        <ToolDock
+          activeTool={activeTool}
+          onActiveToolChange={setActiveTool}
+          panels={{
+            select: (
+              <AdminDataPanel
+                selectedName={selectedAdministrativeName}
+                wardCount={loadedWardCount}
+                isLoadingWards={isLoadingWards}
+                metric={choroplethMetric}
+                onMetricChange={setChoroplethMetric}
+                onLoadWards={handleLoadWards}
+                onExport={handleExportAdministrative}
+              />
+            ),
+            draw: (
+              <DrawingToolbar
+                mode={drawingMode}
+                onModeChange={(mode) => {
+                  setDrawingMode(mode);
+                  if (mode) {
+                    setMeasurementMode(null);
+                    setSelectedLayerId(null);
+                  }
+                }}
+                onFinish={() => setFinishDrawingToken((token) => token + 1)}
+                onClear={() => {
+                  setDrawingMode(null);
+                  setClearDrawingToken((token) => token + 1);
+                }}
+              />
+            ),
+            style: (
+              <StylePanel
+                layer={selectedLayer}
+                onClose={() => setActiveTool(null)}
+                onStyleChange={(patch) => selectedLayer && updateLayerStyle(selectedLayer.id, patch)}
+                onReset={resetSelectedStyle}
+                onFit={() => selectedLayer && fitIds([selectedLayer.id])}
+                onDelete={deleteSelectedLayer}
+                onRename={(name) => selectedLayer && renameDrawnLayer(selectedLayer.id, name)}
+              />
+            ),
+            effects: (
+              <StylePanel
+                layer={selectedLayer}
+                onClose={() => setActiveTool(null)}
+                onStyleChange={(patch) => selectedLayer && updateLayerStyle(selectedLayer.id, patch)}
+                onReset={resetSelectedStyle}
+                onFit={() => selectedLayer && fitIds([selectedLayer.id])}
+                onDelete={deleteSelectedLayer}
+                onRename={(name) => selectedLayer && renameDrawnLayer(selectedLayer.id, name)}
+              />
+            ),
+            measure: (
+              <MeasureToolbar
+                mode={measurementMode}
+                summary={measurement}
+                onModeChange={(mode) => {
+                  setMeasurementMode(mode);
+                  if (mode) setSelectedLayerId(null);
+                }}
+                onFinish={() => setMeasurementMode(null)}
+                onClear={() => {
+                  setMeasurementMode(null);
+                  setClearMeasurementToken((token) => token + 1);
+                }}
+              />
+            ),
+            label: <button type="button" className="tool-dock-label-action" onClick={() => { setDrawingMode("label"); setMeasurementMode(null); setSelectedLayerId(null); }}>Đặt nhãn trên bản đồ</button>,
+            export: (
+              <div className="tool-dock-export-stack">
+                <ShapeExchangePanel
+                  shapeCount={layers.filter((layer) => layer.source === "drawn").length}
+                  isImporting={isImportingShapes}
+                  onImport={importShapeFiles}
+                  onExport={exportShapes}
+                />
+                <ExportMenu exporting={exportingFormat} onExport={exportMap} />
+              </div>
+            ),
+          }}
+        />
       </main>
 
       <footer className="status-bar">
         <div className="status-primary">
-          <Wifi size={12} /><span>Nền tảng Leaflet</span><strong>SẴN SÀNG</strong>
+          <Wifi size={12} /><span>UrbanNexus GIS · Leaflet</span><strong>SẴN SÀNG</strong>
         </div>
         <i />
         <div>

@@ -94,11 +94,13 @@ export type DrawingMode =
   | "polygon"
   | "rectangle"
   | "square"
-  | "circle";
+  | "circle"
+  | "point"
+  | "label";
 
 export interface DrawingCompletion {
   geometry: FeatureCollection;
-  kind: Extract<LayerGeometryKind, "line" | "polygon">;
+  kind: Extract<LayerGeometryKind, "line" | "polygon" | "point">;
   label: string;
 }
 

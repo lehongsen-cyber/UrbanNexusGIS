@@ -1,5 +1,5 @@
 /** Công cụ vẽ nhanh trên canvas; style chi tiết dùng chung Style Panel sau khi tạo. */
-import { Circle, Pentagon, RectangleHorizontal, Route, Sparkles, Square, Trash2 } from "lucide-react";
+import { Circle, MapPin, Pentagon, RectangleHorizontal, Route, Sparkles, Square, Trash2 } from "lucide-react";
 import type { DrawingMode } from "@/types/webgis";
 
 interface DrawingToolbarProps {
@@ -15,6 +15,7 @@ const TOOLS: Array<{ mode: DrawingMode; label: string; icon: typeof Route; hint:
   { mode: "rectangle", label: "Chữ nhật", icon: RectangleHorizontal, hint: "Chọn 2 góc đối diện" },
   { mode: "square", label: "Hình vuông", icon: Square, hint: "Chọn điểm gốc và cạnh" },
   { mode: "circle", label: "Hình tròn", icon: Circle, hint: "Chọn tâm và bán kính" },
+  { mode: "point", label: "Điểm", icon: MapPin, hint: "Chọn một vị trí để đánh dấu" },
 ];
 
 export default function DrawingToolbar({ mode, onModeChange, onFinish, onClear }: DrawingToolbarProps) {

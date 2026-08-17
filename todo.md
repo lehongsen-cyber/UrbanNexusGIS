@@ -59,6 +59,19 @@
 - [x] Tích hợp Vành đai Hà Nội/Vùng Thủ đô và hệ thống Quốc lộ Việt Nam.
 - [x] Tổ chức lại sidebar, kiểm thử dữ liệu và phát hành checkpoint.
 
+## Đóng gói lưu trữ dự án
+
+- [x] Kiểm kê mã nguồn và cấu hình cần đưa vào tệp ZIP.
+- [x] Tạo gói ZIP, loại trừ dependency và tệp sinh tự động có thể tái tạo.
+- [x] Kiểm tra nội dung gói và bàn giao tệp tải xuống.
+
+## Chuyển UrbanNexus vào ứng dụng Manus
+
+- [x] Đối chiếu mã ToolDock, layout và panel UrbanNexus cục bộ với ứng dụng Manus hiện tại.
+- [x] Chuyển ToolDock, rút gọn sidebar và bảo toàn toàn bộ dữ liệu layer hiện có.
+- [x] Chuyển vẽ point, swatch màu, nhãn text và migration LocalStorage v5.
+- [x] Kiểm thử desktop/mobile, typecheck, build và xuất bản checkpoint UrbanNexus.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
