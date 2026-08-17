@@ -84,7 +84,7 @@ const GROUPS: GroupMeta[] = [
   {
     id: "highSpeedStations",
     title: "Ga tốc độ cao",
-    subtitle: "Phân theo hành lang vùng",
+    subtitle: "Danh sách từng ga Bắc–Nam",
     color: "#C93428",
     icon: MapPin,
   },
@@ -325,9 +325,6 @@ function LayerGroup({
 
       {expanded && (
         <>
-          {meta.id === "metro" && (
-            <div className="metro-source-note">Tuyến dùng duy nhất dữ liệu KML Metro TP.HCM được cung cấp.</div>
-          )}
           {meta.id === "tod" && (
             <div className="group-filter-panel tod-filter" aria-label="Lọc khu vực TOD">
               <div className="metro-filter-heading">

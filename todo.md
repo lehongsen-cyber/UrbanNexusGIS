@@ -1,5 +1,12 @@
 # Công việc mở rộng Web GIS
 
+## Danh sách ga tốc độ cao chi tiết
+
+- [x] Bỏ ghi chú nguồn KML khỏi phần Metro TP.HCM.
+- [x] Tạo một lớp riêng cho từng ga đường sắt tốc độ cao Bắc–Nam.
+- [x] Cập nhật nhãn, số lớp và điều khiển sidebar theo danh sách ga riêng lẻ.
+- [x] Kiểm thử phóng đến/ẩn hiện ga, build và checkpoint mới.
+
 ## Đồng bộ bố cục Metro TP.HCM với Metro Hà Nội
 
 - [x] Đối chiếu cấu trúc layer, tên nhánh và nhóm ga của Metro Hà Nội với Metro TP.HCM.
@@ -167,6 +174,7 @@
 - Kiểm thử sửa lỗi: tải trực tiếp `/?from_webdev=1` hiện render đầy đủ sidebar và canvas thay vì ErrorBoundary; thao tác phóng `Đường sắt tốc độ cao Bắc–Nam` hoàn tất ổn định, không tái xuất lỗi Invalid LatLng.
 - Thay thế Metro TP.HCM: tất cả tuyến và ga ứng dụng hiện lấy từ `MetroTP.HCM[Biggee.vn].kml`; xác minh mã nguồn mặc định không còn import hoặc ghép `HCMC_METRO_SOURCE`, `HCMC_BIGGEE_METRO_SOURCE` hay lớp tuyến bổ sung cũ. LocalStorage nâng v4 để trạng thái layer cũ không được áp lại.
 - Bố cục đồng nhất: Metro TP.HCM nay không còn panel trạng thái, MRT tách riêng hay danh mục tuyến phụ. Giống Metro Hà Nội, phần này liệt kê trực tiếp từng tuyến KML; nhóm nhà ga kế tiếp cũng liệt kê theo tuyến và sử dụng cùng hàng điều khiển chọn, phóng đến, ẩn/hiện.
+- Ga tốc độ cao: 22 ga duy nhất được chuyển từ 5 nhóm vùng thành 22 layer riêng lẻ có tên `Ga ĐSTĐC · [tên ga]`; sidebar cho phép chọn, phóng đến và ẩn/hiện từng ga. Ghi chú nguồn KML của Metro TP.HCM đã được gỡ. Production build hoàn tất thành công.
 - Sidebar rõ hơn: Metro TP.HCM trình bày tuần tự trạng thái → 12 toggle MRT → 8 tuyến vận hành/liên vùng/bổ sung; không còn lặp danh sách MRT phía dưới.
 - Ga tốc độ cao: 22 ga duy nhất (đã khử một bản Thanh Hóa lặp) chia thành 5 nhóm Miền Bắc 4, Bắc Trung Bộ 4, Trung Trung Bộ 5, Nam Trung Bộ 5 và Đông Nam Bộ 4; mỗi nhóm có chọn, phóng đến và ẩn/hiện riêng.
 - Kiểm thử desktop/mobile và production build thành công; clustering tiếp tục hiển thị các marker ga theo cụm ở phạm vi toàn Việt Nam.
