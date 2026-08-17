@@ -9,9 +9,9 @@ import type {
   MapLayerDefinition,
 } from "@/types/webgis";
 
-// v3 bổ sung shape do người dùng vẽ. Dùng khóa mới để giữ nguyên geometry Metro
-// chuẩn và không để workspace cũ thiếu trường drawnLayers gây lỗi khôi phục.
-const STORAGE_KEY = "hcmc-infrastructure-map:workspace:v3";
+// v4 thay toàn bộ Metro TP.HCM bằng nguồn KML Biggee, tránh áp style/visibility
+// của các lớp Metro cũ vào danh mục tuyến và ga hoàn toàn mới.
+const STORAGE_KEY = "hcmc-infrastructure-map:workspace:v4";
 
 interface SavedLayerState {
   id: string;
@@ -20,7 +20,7 @@ interface SavedLayerState {
 }
 
 interface SavedWorkspace {
-  version: 3;
+  version: 4;
   savedAt: string;
   basemap: BasemapId;
   layerStates: SavedLayerState[];
@@ -74,7 +74,7 @@ export function loadWorkspace(): HydratedWorkspace {
     if (!raw) return fallback;
 
     const saved = JSON.parse(raw) as Partial<SavedWorkspace>;
-    if (saved.version !== 3 || !Array.isArray(saved.layerStates)) return fallback;
+    if (saved.version !== 4 || !Array.isArray(saved.layerStates)) return fallback;
 
     const stateById = new Map(saved.layerStates.map((item) => [item.id, item]));
     const defaults = createDefaultLayers().map((layer) => {
@@ -113,7 +113,7 @@ export function saveWorkspace(
   basemap: BasemapId,
 ): number {
   const payload: SavedWorkspace = {
-    version: 3,
+    version: 4,
     savedAt: new Date().toISOString(),
     basemap,
     layerStates: layers

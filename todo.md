@@ -1,5 +1,13 @@
 # Công việc mở rộng Web GIS
 
+## Thay thế toàn bộ Metro TP.HCM bằng Biggee
+
+- [x] Kiểm kê số tuyến, ga, nhóm và thuộc tính trong tệp KML Biggee mới.
+- [x] Loại toàn bộ layer, nhóm ga, metadata và geometry Metro TP.HCM cũ.
+- [x] Nạp riêng toàn bộ tuyến và ga từ KML Biggee vào lớp Metro TP.HCM.
+- [x] Đồng bộ sidebar, tìm kiếm, bộ lọc MRT và LocalStorage với tập dữ liệu thay thế.
+- [x] Kiểm thử tuyến/ga, tìm kiếm, build và checkpoint mới.
+
 ## Sửa lỗi Invalid LatLng
 
 - [x] Tái hiện lỗi và xác định lớp, geometry hoặc fit request tạo tọa độ NaN.
@@ -150,6 +158,7 @@
 - Kiểm thử cuối: TypeScript và production build thành công; ảnh desktop xác nhận toàn bộ marker ga dọc hành lang Bắc–Nam xuất hiện độc lập, không còn marker mang số lượng cụm.
 - Chẩn đoán LatLng: stack lỗi chỉ ra `map.fitBounds(VIETNAM_BOUNDS)` chạy trong lúc Leaflet nhận viewport không hợp lệ sau HMR/ErrorBoundary. MapCanvas nay chờ canvas có kích thước hữu hạn trước mọi `fitBounds`/`flyTo`, bọc action an toàn và lọc mọi GeoJSON có tọa độ không hữu hạn hoặc ngoài biên WGS84.
 - Kiểm thử sửa lỗi: tải trực tiếp `/?from_webdev=1` hiện render đầy đủ sidebar và canvas thay vì ErrorBoundary; thao tác phóng `Đường sắt tốc độ cao Bắc–Nam` hoàn tất ổn định, không tái xuất lỗi Invalid LatLng.
+- Thay thế Metro TP.HCM: tất cả tuyến và ga ứng dụng hiện lấy từ `MetroTP.HCM[Biggee.vn].kml`; xác minh mã nguồn mặc định không còn import hoặc ghép `HCMC_METRO_SOURCE`, `HCMC_BIGGEE_METRO_SOURCE` hay lớp tuyến bổ sung cũ. LocalStorage nâng v4 để trạng thái layer cũ không được áp lại.
 - Sidebar rõ hơn: Metro TP.HCM trình bày tuần tự trạng thái → 12 toggle MRT → 8 tuyến vận hành/liên vùng/bổ sung; không còn lặp danh sách MRT phía dưới.
 - Ga tốc độ cao: 22 ga duy nhất (đã khử một bản Thanh Hóa lặp) chia thành 5 nhóm Miền Bắc 4, Bắc Trung Bộ 4, Trung Trung Bộ 5, Nam Trung Bộ 5 và Đông Nam Bộ 4; mỗi nhóm có chọn, phóng đến và ẩn/hiện riêng.
 - Kiểm thử desktop/mobile và production build thành công; clustering tiếp tục hiển thị các marker ga theo cụm ở phạm vi toàn Việt Nam.

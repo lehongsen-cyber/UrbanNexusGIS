@@ -105,7 +105,7 @@ const GROUPS: GroupMeta[] = [
   {
     id: "metro",
     title: "Metro TP.HCM",
-    subtitle: "Trạng thái · MRT · tuyến đô thị",
+    subtitle: "Tuyến KML · MRT · hướng tuyến đô thị",
     color: "#17844B",
     icon: TrainFront,
   },
@@ -161,14 +161,6 @@ const BASEMAP_OPTIONS: Array<{
   { id: "osm", label: "OSM", icon: MapIcon },
   { id: "satellite", label: "Vệ tinh", icon: Satellite },
   { id: "dark", label: "Nền tối", icon: Moon },
-];
-
-const METRO_STATUS_LEGEND = [
-  { label: "Khai thác", color: "#00A86B" },
-  { label: "Chuẩn bị", color: "#E79400" },
-  { label: "Đề xuất", color: "#C7377A" },
-  { label: "Liên vùng", color: "#2878D4" },
-  { label: "Mạng lưới mở rộng", color: "#6D28D9" },
 ];
 
 function metroStatus(layer: MapLayerDefinition): string {
@@ -265,6 +257,7 @@ function LayerGroup({
   const mrtLayers = meta.id === "metro"
     ? layers.filter((layer) => /^MRT-(?:[1-9]|10)\b/i.test(layer.tag))
     : [];
+  const hasStatusBreakdown = metroStatusFilters.length > 1;
   const principalLayers = meta.id === "metro"
     ? layers.filter((layer) => !/^MRT-(?:[1-9]|10)\b/i.test(layer.tag))
     : layers;
@@ -341,35 +334,34 @@ function LayerGroup({
         <>
           {meta.id === "metro" && (
             <>
-              <div className="group-filter-panel metro-status-filter" aria-label="Lọc tuyến Metro TP.HCM theo trạng thái">
-                <div className="metro-filter-heading">
-                  <span>Trạng thái Metro TP.HCM</span>
-                  <small>Ẩn / hiện theo nhóm</small>
+              {hasStatusBreakdown ? (
+                <div className="group-filter-panel metro-status-filter" aria-label="Lọc tuyến Metro TP.HCM theo trạng thái">
+                  <div className="metro-filter-heading">
+                    <span>Trạng thái Metro TP.HCM</span>
+                    <small>Ẩn / hiện theo nhóm</small>
+                  </div>
+                  {metroStatusFilters.map((item) => {
+                    const allVisible = item.visible === item.total;
+                    return (
+                      <button
+                        key={item.status}
+                        type="button"
+                        className={allVisible ? "is-active" : ""}
+                        style={{ "--metro-status-color": item.color } as CSSProperties}
+                        onClick={() => onMetroStatusVisibility(item.status, !allVisible)}
+                        aria-pressed={allVisible}
+                      >
+                        <i style={{ background: item.color }} />
+                        <span>{item.status}</span>
+                        <strong>{item.visible}/{item.total}</strong>
+                        {allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                      </button>
+                    );
+                  })}
                 </div>
-                <div className="metro-status-legend" aria-label="Chú giải trạng thái Metro">
-                  {METRO_STATUS_LEGEND.map((item) => (
-                    <span key={item.label}><i style={{ background: item.color }} />{item.label}</span>
-                  ))}
-                </div>
-                {metroStatusFilters.map((item) => {
-                  const allVisible = item.visible === item.total;
-                  return (
-                    <button
-                      key={item.status}
-                      type="button"
-                      className={allVisible ? "is-active" : ""}
-                      style={{ "--metro-status-color": item.color } as CSSProperties}
-                      onClick={() => onMetroStatusVisibility(item.status, !allVisible)}
-                      aria-pressed={allVisible}
-                    >
-                      <i style={{ background: item.color }} />
-                      <span>{item.status}</span>
-                      <strong>{item.visible}/{item.total}</strong>
-                      {allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
-                    </button>
-                  );
-                })}
-              </div>
+              ) : (
+                <div className="metro-source-note">Tuyến và ga dùng duy nhất dữ liệu KML Metro TP.HCM được cung cấp.</div>
+              )}
               {mrtLayers.length > 0 && (
                 <div className="group-filter-panel mrt-route-filter" aria-label="Lọc chi tiết từng tuyến MRT">
                   <div className="metro-filter-heading">
