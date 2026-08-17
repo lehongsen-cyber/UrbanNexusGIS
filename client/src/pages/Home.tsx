@@ -59,11 +59,13 @@ import { ADMIN_STAT_SOURCE, PROVINCE_ADMIN_SOURCES, type ProvinceAdminSource } f
 
 const UPLOAD_COLORS = ["#4F46A5", "#C24172", "#0F766E", "#B45309", "#2563A8"];
 const VIETNAM_PROVINCES_GEOJSON_URL = "/manus-storage/vietnam_provinces_784b7ca6.geojson";
+const VIETNAM_EXPRESSWAYS_GEOJSON_URL = "/manus-storage/vietnam-expressways_e8de4305.geojson";
 const WARD_MANIFEST_URL = "/manus-storage/vietnam-wards-manifest_1da13507.json";
 const WARD_CDN_BASE = "https://cdn.jsdelivr.net/gh/thanglequoc/vietnamese-provinces-database";
 
 const ADMIN_LAYER_PREFIX = "vietnam-administrative-province-";
 const WARD_LAYER_ID = "vietnam-administrative-wards";
+const EXPRESSWAY_SYSTEM_LAYER_ID = "vietnam-expressway-system";
 
 function provinceLayerId(code: string): string {
   return `${ADMIN_LAYER_PREFIX}${code.padStart(2, "0")}`;
@@ -350,6 +352,27 @@ export default function Home() {
         }));
       })
       .catch((error) => console.warn("Không thể nạp ranh giới hành chính Việt Nam", error));
+    return () => { disposed = true; };
+  }, []);
+
+  useEffect(() => {
+    let disposed = false;
+    // Nguồn KML được tiền xử lý thành GeoJSON MultiLineString để Leaflet dựng toàn mạng
+    // cao tốc hiệu quả, đồng thời bỏ các nhánh motorway_link không phải trục chính.
+    fetch(VIETNAM_EXPRESSWAYS_GEOJSON_URL)
+      .then((response) => {
+        if (!response.ok) throw new Error(`Không thể tải mạng lưới cao tốc (${response.status}).`);
+        return response.json() as Promise<FeatureCollection>;
+      })
+      .then((geojson) => {
+        if (disposed || geojson.type !== "FeatureCollection") return;
+        setLayers((current) => current.map((layer) =>
+          layer.id === EXPRESSWAY_SYSTEM_LAYER_ID
+            ? { ...layer, geojson, dataRevision: Date.now() }
+            : layer,
+        ));
+      })
+      .catch((error) => console.warn("Không thể nạp hệ thống đường cao tốc Việt Nam", error));
     return () => { disposed = true; };
   }, []);
 

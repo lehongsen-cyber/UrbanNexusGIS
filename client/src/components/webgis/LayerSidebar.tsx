@@ -149,7 +149,7 @@ const GROUPS: GroupMeta[] = [
   {
     id: "expressways",
     title: "Đường Cao tốc",
-    subtitle: "Hành lang kết nối vùng",
+    subtitle: "Mạng lưới cao tốc Việt Nam",
     color: "#0C7C75",
     icon: Route,
   },

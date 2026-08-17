@@ -16,6 +16,13 @@
 - [x] Điều chỉnh luồng choropleth, lựa chọn tỉnh, xuất ranh giới và tải xã/phường theo từng lớp mới.
 - [x] Kiểm thử bật/tắt độc lập từng tỉnh/thành và lưu checkpoint phát hành.
 
+## Hệ thống đường cao tốc Việt Nam
+
+- [x] Kiểm kê placemark, geometry và thuộc tính trong CaotocVN.kml.
+- [x] Chuẩn hóa các tuyến cao tốc thành layer hệ thống theo dữ liệu KML nguồn.
+- [x] Đồng bộ sidebar và style hiển thị của nhóm đường cao tốc.
+- [x] Kiểm thử bản đồ, build và lưu checkpoint phát hành.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

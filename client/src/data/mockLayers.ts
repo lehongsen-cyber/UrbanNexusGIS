@@ -526,79 +526,14 @@ const ringRoadLayers: MapLayerDefinition[] = [
 
 const expresswayLayers: MapLayerDefinition[] = [
   createLayer({
-    id: "expressway-long-thanh",
-    name: "Cao tốc TP.HCM · Long Thành · Dầu Giây",
+    id: "vietnam-expressway-system",
+    name: "Hệ thống đường cao tốc Việt Nam",
     group: "expressways",
     kind: "line",
-    tag: "CT01",
-    description: "Trục cao tốc hướng Đông kết nối TP.HCM với Đồng Nai.",
-    geojson: featureCollection([
-      lineFeature("TP.HCM - Long Thành - Dầu Giây", [
-        [106.756, 10.79], [106.793, 10.776], [106.832, 10.75], [106.872, 10.725],
-        [106.918, 10.706], [106.966, 10.718], [107.014, 10.751],
-      ]),
-    ]),
-    style: { strokeColor: "#0C7C75", fillColor: "#0C7C75", weight: 4.5 },
-  }),
-  createLayer({
-    id: "expressway-ben-luc",
-    name: "Cao tốc Bến Lức · Long Thành",
-    group: "expressways",
-    kind: "line",
-    tag: "CT02",
-    description: "Tuyến cao tốc Đông – Tây phía Nam vùng TP.HCM.",
-    geojson: featureCollection([
-      lineFeature("Bến Lức - Long Thành", [
-        [106.438, 10.63], [106.512, 10.645], [106.587, 10.656], [106.666, 10.664],
-        [106.744, 10.654], [106.822, 10.633], [106.9, 10.61], [106.971, 10.606],
-      ]),
-    ]),
-    style: { strokeColor: "#1889A8", fillColor: "#1889A8", weight: 4, dashArray: "12 5" },
-  }),
-  createLayer({
-    id: "expressway-trung-luong",
-    name: "Cao tốc TP.HCM · Trung Lương",
-    group: "expressways",
-    kind: "line",
-    tag: "CT03",
-    description: "Cửa ngõ cao tốc kết nối TP.HCM với Đồng bằng sông Cửu Long.",
-    geojson: featureCollection([
-      lineFeature("TP.HCM - Trung Lương", [
-        [106.594, 10.704], [106.552, 10.684], [106.505, 10.668], [106.456, 10.651],
-        [106.406, 10.636], [106.351, 10.622], [106.298, 10.606],
-      ]),
-    ]),
-    style: { strokeColor: "#2475A8", fillColor: "#2475A8", weight: 4.5 },
-  }),
-  createLayer({
-    id: "expressway-moc-bai",
-    name: "Cao tốc TP.HCM · Mộc Bài",
-    group: "expressways",
-    kind: "line",
-    tag: "CT04",
-    description: "Tuyến cao tốc dự kiến kết nối khu vực Tây Bắc và cửa khẩu Mộc Bài.",
-    geojson: featureCollection([
-      lineFeature("TP.HCM - Mộc Bài", [
-        [106.611, 10.87], [106.57, 10.899], [106.526, 10.933], [106.481, 10.969],
-        [106.431, 11.008], [106.384, 11.048], [106.34, 11.084],
-      ]),
-    ]),
-    style: { strokeColor: "#3556A8", fillColor: "#3556A8", weight: 4, dashArray: "9 6" },
-  }),
-  createLayer({
-    id: "expressway-bien-hoa-vung-tau",
-    name: "Cao tốc Biên Hòa · Vũng Tàu",
-    group: "expressways",
-    kind: "line",
-    tag: "CT05",
-    description: "Tuyến kết nối vùng Đông Nam Bộ, hiển thị phần tiếp cận TP.HCM.",
-    geojson: featureCollection([
-      lineFeature("Biên Hòa - Vũng Tàu", [
-        [106.864, 10.899], [106.899, 10.86], [106.93, 10.816], [106.96, 10.766],
-        [106.989, 10.715], [107.018, 10.664], [107.048, 10.612],
-      ]),
-    ]),
-    style: { strokeColor: "#526B84", fillColor: "#526B84", weight: 3.5, dashArray: "9 6" },
+    tag: "CAO TỐC",
+    description: "780 tuyến/đoạn được chuẩn hóa từ CaotocVN.kml; chỉ giữ highway=motorway, không gồm nhánh lên xuống.",
+    geojson: featureCollection([]),
+    style: { strokeColor: "#0C7C75", fillColor: "#0C7C75", weight: 2.8, opacity: 0.88 },
   }),
 ];
 
