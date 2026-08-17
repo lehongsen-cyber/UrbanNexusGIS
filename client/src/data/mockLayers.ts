@@ -326,6 +326,28 @@ const highSpeedRailLayers: MapLayerDefinition[] = [
   }),
 ];
 
+/** Placeholder được thay bằng 34 ranh giới cấp tỉnh/thành từ nguồn hành chính đã kiểm chứng. */
+const administrativeLayers: MapLayerDefinition[] = [
+  createLayer({
+    id: "vietnam-administrative-provinces",
+    name: "Ranh giới 34 tỉnh · thành",
+    group: "administrative",
+    kind: "polygon",
+    tag: "34 T/T",
+    description: "Ranh giới hành chính cấp tỉnh/thành Việt Nam theo Vietnamese Provinces Database.",
+    geojson: featureCollection([]),
+    style: {
+      strokeColor: "#356C83",
+      fillColor: "#8CC8D3",
+      weight: 1.35,
+      dashArray: "",
+      opacity: 0.82,
+      fillOpacity: 0.055,
+    },
+    visible: false,
+  }),
+];
+
 /** 22 hướng tuyến và 652 ga Hà Nội, được tách theo mã nhóm trong KML nguồn. */
 const HANOI_ROUTE_COLORS = [
   "#6446B7", "#1F7A8C", "#C44D58", "#B87509", "#087E8B", "#C13C71",
@@ -577,6 +599,7 @@ const expresswayLayers: MapLayerDefinition[] = [
 ];
 
 export const DEFAULT_LAYERS: MapLayerDefinition[] = [
+  ...administrativeLayers,
   ...highSpeedRailLayers,
   ...hanoiMetroLayers,
   ...hcmcMetroLayers,

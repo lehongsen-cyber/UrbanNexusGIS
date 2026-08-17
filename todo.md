@@ -1,5 +1,13 @@
 # Công việc mở rộng Web GIS
 
+## Dữ liệu hành chính Việt Nam
+
+- [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
+- [x] Xác định các lớp không gian/thuộc tính có thể dùng trực tiếp trên Leaflet.
+- [x] Chuẩn bị dữ liệu GeoJSON hành chính và tối ưu kích thước cho ứng dụng.
+- [x] Thêm layer, popup thông tin và điều khiển hiển thị dữ liệu hành chính.
+- [x] Kiểm thử tải layer, tra cứu, build và checkpoint mới.
+
 ## Danh sách ga tốc độ cao chi tiết
 
 - [x] Bỏ ghi chú nguồn KML khỏi phần Metro TP.HCM.
@@ -175,6 +183,9 @@
 - Thay thế Metro TP.HCM: tất cả tuyến và ga ứng dụng hiện lấy từ `MetroTP.HCM[Biggee.vn].kml`; xác minh mã nguồn mặc định không còn import hoặc ghép `HCMC_METRO_SOURCE`, `HCMC_BIGGEE_METRO_SOURCE` hay lớp tuyến bổ sung cũ. LocalStorage nâng v4 để trạng thái layer cũ không được áp lại.
 - Bố cục đồng nhất: Metro TP.HCM nay không còn panel trạng thái, MRT tách riêng hay danh mục tuyến phụ. Giống Metro Hà Nội, phần này liệt kê trực tiếp từng tuyến KML; nhóm nhà ga kế tiếp cũng liệt kê theo tuyến và sử dụng cùng hàng điều khiển chọn, phóng đến, ẩn/hiện.
 - Ga tốc độ cao: 22 ga duy nhất được chuyển từ 5 nhóm vùng thành 22 layer riêng lẻ có tên `Ga ĐSTĐC · [tên ga]`; sidebar cho phép chọn, phóng đến và ẩn/hiện từng ga. Ghi chú nguồn KML của Metro TP.HCM đã được gỡ. Production build hoàn tất thành công.
+- Hành chính Việt Nam: 34 ranh giới cấp tỉnh/thành được trích từ Vietnamese Provinces Database, đơn giản hóa còn 1.11 MB và lưu tĩnh tại `/manus-storage/vietnam_provinces_6e8246d4.geojson`. Sidebar đã tải thành công 1/1 layer và hiển thị ranh giới trực tiếp trên nền vệ tinh.
+- Tra cứu hành chính: GeoJSON triển khai được cập nhật tại `/manus-storage/vietnam_provinces_784b7ca6.geojson` với tên/mã/bbox chuẩn; tìm `Hà Nội` trả về Thành phố Hà Nội và kết quả Metro đồng tên theo đúng loại đối tượng.
+- Kiểm thử hiển thị: lớp Ranh giới hành chính chuyển đúng từ 0/1 sang 1/1; bản đồ hiển thị các đường biên tỉnh/thành trên nền vệ tinh, không phát sinh lỗi Leaflet khi GeoJSON tải bất đồng bộ.
 - Sidebar rõ hơn: Metro TP.HCM trình bày tuần tự trạng thái → 12 toggle MRT → 8 tuyến vận hành/liên vùng/bổ sung; không còn lặp danh sách MRT phía dưới.
 - Ga tốc độ cao: 22 ga duy nhất (đã khử một bản Thanh Hóa lặp) chia thành 5 nhóm Miền Bắc 4, Bắc Trung Bộ 4, Trung Trung Bộ 5, Nam Trung Bộ 5 và Đông Nam Bộ 4; mỗi nhóm có chọn, phóng đến và ẩn/hiện riêng.
 - Kiểm thử desktop/mobile và production build thành công; clustering tiếp tục hiển thị các marker ga theo cụm ở phạm vi toàn Việt Nam.

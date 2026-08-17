@@ -56,6 +56,7 @@ import type {
 } from "@/types/webgis";
 
 const UPLOAD_COLORS = ["#4F46A5", "#C24172", "#0F766E", "#B45309", "#2563A8"];
+const VIETNAM_PROVINCES_GEOJSON_URL = "/manus-storage/vietnam_provinces_784b7ca6.geojson";
 
 function geometryTypes(geometry: Geometry | null): string[] {
   if (!geometry) return [];
@@ -167,6 +168,25 @@ export default function Home() {
   const uploadedCount = layers.filter((layer) => layer.source === "uploaded").length;
   const searchEntries = useMemo<MapSearchEntry[]>(() =>
     layers.flatMap((layer): MapSearchEntry[] => {
+      if (layer.group === "administrative") {
+        return layer.geojson.features.flatMap((feature, index) => {
+          const properties = feature.properties as Record<string, unknown> | null;
+          const bbox = feature.bbox;
+          if (!properties || !Array.isArray(bbox) || bbox.length < 4) return [];
+          const [minLongitude, minLatitude, maxLongitude, maxLatitude] = bbox as number[];
+          if (![minLongitude, minLatitude, maxLongitude, maxLatitude].every(Number.isFinite)) return [];
+          const name = String(properties.fullName || properties.name || `Tỉnh/thành ${index + 1}`);
+          return [{
+            id: `province-${String(properties.code || index)}`,
+            name,
+            secondary: `Ranh giới hành chính · ${String(properties.code || "")}`,
+            kind: "province" as const,
+            layerId: layer.id,
+            center: [(minLatitude + maxLatitude) / 2, (minLongitude + maxLongitude) / 2] as [number, number],
+            zoom: 7,
+          }];
+        });
+      }
       if (layer.group === "metro") {
         const status = String(layer.geojson.features[0]?.properties?.status || "Metro");
         return [{
@@ -203,6 +223,39 @@ export default function Home() {
   }, [initialWorkspace.restored]);
 
   useEffect(() => {
+    let disposed = false;
+    fetch(VIETNAM_PROVINCES_GEOJSON_URL)
+      .then((response) => {
+        if (!response.ok) throw new Error(`Không thể tải ranh giới hành chính (${response.status}).`);
+        return response.json() as Promise<FeatureCollection>;
+      })
+      .then((source) => {
+        if (disposed || source.type !== "FeatureCollection") return;
+        const features = source.features.filter((feature) => feature.geometry).map((feature) => {
+          const properties = feature.properties as Record<string, unknown> | null;
+          const name = String(properties?.fullName || properties?.name || "Tỉnh/thành Việt Nam");
+          return {
+            ...feature,
+            properties: {
+              name,
+              type: "Ranh giới hành chính cấp tỉnh",
+              "Mã đơn vị": String(properties?.code || "—"),
+              "Diện tích": properties?.areaKm2 ? `${Number(properties.areaKm2).toLocaleString("vi-VN")} km²` : "—",
+              source: "Vietnamese Provinces Database v4.0.0",
+            },
+          };
+        });
+        setLayers((current) => current.map((layer) =>
+          layer.id === "vietnam-administrative-provinces"
+            ? { ...layer, geojson: { type: "FeatureCollection", features }, dataRevision: Date.now() }
+            : layer,
+        ));
+      })
+      .catch((error) => console.warn("Không thể nạp ranh giới hành chính Việt Nam", error));
+    return () => { disposed = true; };
+  }, []);
+
+  useEffect(() => {
     setPersistenceStatus("saving");
     const timer = window.setTimeout(() => {
       try {
@@ -235,7 +288,7 @@ export default function Home() {
       ),
     );
     if (entry.center) {
-      setFitRequest({ ids: [], token: Date.now(), center: entry.center, zoom: 15 });
+      setFitRequest({ ids: [], token: Date.now(), center: entry.center, zoom: entry.zoom ?? 15 });
     } else {
       fitIds([entry.layerId]);
     }
@@ -252,7 +305,7 @@ export default function Home() {
         id: entry.id,
         name: entry.name,
         secondary: entry.secondary,
-        kind: entry.kind,
+        kind: entry.kind === "province" ? "location" : entry.kind,
         layerId: entry.layerId,
         center: entry.center,
         createdAt: new Date().toISOString(),

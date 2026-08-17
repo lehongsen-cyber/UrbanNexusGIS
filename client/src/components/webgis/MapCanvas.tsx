@@ -480,6 +480,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   const baseLayerRef = useRef<L.TileLayer | null>(null);
   const baseMapIdRef = useRef<BasemapId>(basemap);
   const layerRefs = useRef(new Map<string, L.GeoJSON>());
+  const layerDataRevisionRef = useRef(new Map<string, number>());
   const layerSnapshotRef = useRef(layers);
   const selectLayerRef = useRef(onSelectLayer);
   const coordinateRef = useRef(onCoordinatesChange);
@@ -753,6 +754,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       if (!activeIds.has(layerId)) {
         map.removeLayer(leafletLayer);
         layerRefs.current.delete(layerId);
+        layerDataRevisionRef.current.delete(layerId);
       }
     });
 
@@ -762,6 +764,15 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
 
     layers.forEach((definition) => {
       let leafletLayer = layerRefs.current.get(definition.id);
+      const dataRevision = definition.dataRevision ?? 0;
+
+      // Các ranh giới hành chính được tải bất đồng bộ. Khi GeoJSON về, tái dựng
+      // layer Leaflet để geometry mới thay thế placeholder rỗng một cách an toàn.
+      if (leafletLayer && layerDataRevisionRef.current.get(definition.id) !== dataRevision) {
+        if (map.hasLayer(leafletLayer)) map.removeLayer(leafletLayer);
+        layerRefs.current.delete(definition.id);
+        leafletLayer = undefined;
+      }
 
       if (!leafletLayer) {
         leafletLayer = L.geoJSON(safeFeatureCollection(definition.geojson), {
@@ -796,6 +807,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
           },
         });
         layerRefs.current.set(definition.id, leafletLayer);
+        layerDataRevisionRef.current.set(definition.id, dataRevision);
       }
 
       const isDimmed = Boolean(

@@ -75,6 +75,13 @@ interface GroupMeta {
 
 const GROUPS: GroupMeta[] = [
   {
+    id: "administrative",
+    title: "Ranh giới hành chính",
+    subtitle: "34 tỉnh · thành Việt Nam",
+    color: "#356C83",
+    icon: MapIcon,
+  },
+  {
     id: "highSpeedRail",
     title: "Đường sắt tốc độ cao",
     subtitle: "Hành lang Bắc–Nam",

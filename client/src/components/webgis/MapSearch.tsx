@@ -2,16 +2,17 @@
  * Triết lý “Bản đồ quy hoạch điều hành”: tra cứu là một thao tác nhanh, hiển thị
  * đúng loại đối tượng và đưa người dùng về vị trí phân tích trong một lần chọn.
  */
-import { MapPin, Route, Search, Star, X } from "lucide-react";
+import { Landmark, MapPin, Route, Search, Star, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 export interface MapSearchEntry {
   id: string;
   name: string;
   secondary: string;
-  kind: "route" | "station";
+  kind: "route" | "station" | "province";
   layerId: string;
   center?: [latitude: number, longitude: number];
+  zoom?: number;
 }
 
 interface MapSearchProps {
@@ -70,8 +71,8 @@ export default function MapSearch({ entries, favoriteIds, onSelect, onToggleFavo
           if (event.key === "Enter" && results[0]) choose(results[0]);
           if (event.key === "Escape") setOpen(false);
         }}
-        placeholder="Tìm tuyến hoặc hơn 444 nhà ga Metro"
-        aria-label="Tìm tuyến Metro hoặc nhà ga"
+        placeholder="Tìm tỉnh/thành, tuyến hoặc nhà ga"
+        aria-label="Tìm tỉnh/thành, tuyến Metro hoặc nhà ga"
       />
       {query && (
         <button type="button" onClick={() => { setQuery(""); setOpen(false); }} aria-label="Xóa tìm kiếm">
@@ -81,7 +82,7 @@ export default function MapSearch({ entries, favoriteIds, onSelect, onToggleFavo
       {open && query && (
         <div className="map-search-results" role="listbox">
           {results.length ? results.map((entry) => {
-            const Icon = entry.kind === "station" ? MapPin : Route;
+            const Icon = entry.kind === "station" ? MapPin : entry.kind === "province" ? Landmark : Route;
             const isFavorite = favoriteIds.includes(entry.id);
             return (
               <div className="map-search-result" key={entry.id} role="option">
@@ -100,7 +101,7 @@ export default function MapSearch({ entries, favoriteIds, onSelect, onToggleFavo
               </div>
             );
           }) : (
-            <div className="search-empty">Không tìm thấy tuyến hoặc nhà ga phù hợp.</div>
+            <div className="search-empty">Không tìm thấy tỉnh/thành, tuyến hoặc nhà ga phù hợp.</div>
           )}
         </div>
       )}

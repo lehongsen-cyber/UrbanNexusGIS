@@ -20,6 +20,7 @@ export interface MeasurementSummary {
 }
 
 export type LayerGroupId =
+  | "administrative"
   | "highSpeedRail"
   | "highSpeedStations"
   | "metro"
@@ -60,6 +61,8 @@ export interface MapLayerDefinition {
   visible: boolean;
   source: "mock" | "uploaded" | "drawn";
   fileName?: string;
+  /** Tăng khi GeoJSON nạp bất đồng bộ thay đổi để MapCanvas dựng lại layer Leaflet. */
+  dataRevision?: number;
 }
 
 export type FavoriteKind = "route" | "station" | "location";
