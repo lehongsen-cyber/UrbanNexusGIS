@@ -39,6 +39,12 @@
 - [x] Tổ chức sidebar theo tên tuyến, đồng thời giữ bộ lọc mã CT và vùng.
 - [x] Kiểm thử đủ dữ liệu, popup và phát hành checkpoint mới.
 
+## Điều khiển cao tốc theo ba miền
+
+- [x] Bỏ bộ lọc mã CT dày đặc khỏi sidebar.
+- [x] Giữ ba điều khiển bật/tắt gọn cho Miền Bắc, Miền Trung và Miền Nam.
+- [x] Kiểm thử trạng thái nhóm, build và lưu checkpoint phát hành.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

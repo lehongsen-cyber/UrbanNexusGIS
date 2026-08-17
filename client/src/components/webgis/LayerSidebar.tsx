@@ -55,7 +55,6 @@ interface LayerSidebarProps {
   onTodGroupVisibility: (group: string, visible: boolean) => void;
   onTodSizeVisibility: (size: TodSizeFilter, visible: boolean) => void;
   onExpresswayRegionVisibility: (region: ExpresswayRegion, visible: boolean) => void;
-  onExpresswayCtVisibility: (ctCode: string, visible: boolean) => void;
   favorites: MapFavorite[];
   onFitFavorite: (favorite: MapFavorite) => void;
   onRemoveFavorite: (id: string) => void;
@@ -252,12 +251,10 @@ function LayerGroup({
   todGroupFilters,
   todSizeFilters,
   expresswayRegionFilters,
-  expresswayCtFilters,
   onMetroStatusVisibility,
   onTodGroupVisibility,
   onTodSizeVisibility,
   onExpresswayRegionVisibility,
-  onExpresswayCtVisibility,
 }: {
   meta: GroupMeta;
   layers: MapLayerDefinition[];
@@ -270,12 +267,10 @@ function LayerGroup({
   todGroupFilters: Array<{ group: string; total: number; visible: number }>;
   todSizeFilters: Array<{ size: Exclude<TodSizeFilter, "all">; total: number; visible: number }>;
   expresswayRegionFilters: Array<{ region: ExpresswayRegion; label: string; total: number; visible: number }>;
-  expresswayCtFilters: Array<{ code: string; total: number; visible: number }>;
   onMetroStatusVisibility: (status: string, visible: boolean) => void;
   onTodGroupVisibility: (group: string, visible: boolean) => void;
   onTodSizeVisibility: (size: TodSizeFilter, visible: boolean) => void;
   onExpresswayRegionVisibility: (region: ExpresswayRegion, visible: boolean) => void;
-  onExpresswayCtVisibility: (ctCode: string, visible: boolean) => void;
 }) {
   const [expanded, setExpanded] = useState(meta.id !== "uploaded");
   const visibleCount = layers.filter((layer) => layer.visible).length;
@@ -380,21 +375,12 @@ function LayerGroup({
           )}
           {meta.id === "expressways" && (
             <div className="group-filter-panel expressway-filter" aria-label="Lọc đường cao tốc theo khu vực">
-              <div className="metro-filter-heading"><span>Lọc đường cao tốc</span><small>Bắc / Trung / Nam</small></div>
+              <div className="metro-filter-heading"><span>Bật/tắt nhanh theo vùng</span><small>Ba nhóm quản lý</small></div>
               {expresswayRegionFilters.map((item) => {
                 const allVisible = item.visible === item.total;
                 return (
                   <button key={item.region} type="button" className={allVisible ? "is-active" : ""} onClick={() => onExpresswayRegionVisibility(item.region, !allVisible)} aria-pressed={allVisible}>
                     <span>{item.label}</span><strong>{item.visible}/{item.total}</strong>{allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
-                  </button>
-                );
-              })}
-              <strong className="tod-filter-label">Mã CT</strong>
-              {expresswayCtFilters.map((item) => {
-                const allVisible = item.visible === item.total;
-                return (
-                  <button key={item.code} type="button" className={allVisible ? "is-active" : ""} onClick={() => onExpresswayCtVisibility(item.code, !allVisible)} aria-pressed={allVisible}>
-                    <span>{item.code}</span><strong>{item.visible}/{item.total}</strong>{allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
                   </button>
                 );
               })}
@@ -421,7 +407,6 @@ export default function LayerSidebar({
   onTodGroupVisibility,
   onTodSizeVisibility,
   onExpresswayRegionVisibility,
-  onExpresswayCtVisibility,
   favorites,
   onFitFavorite,
   onRemoveFavorite,
@@ -498,24 +483,12 @@ export default function LayerSidebar({
   }, [layers]);
   const expresswayRegionFilters = useMemo(() => {
     const definitions: Array<{ region: ExpresswayRegion; label: string }> = [
-      { region: "north", label: "Bắc" }, { region: "central", label: "Trung" }, { region: "south", label: "Nam" },
+      { region: "north", label: "Miền Bắc" }, { region: "central", label: "Miền Trung" }, { region: "south", label: "Miền Nam" },
     ];
     return definitions.map((definition) => {
       const regionLayers = layers.filter((layer) => layer.group === "expressways" && layer.region === definition.region);
       return { ...definition, total: regionLayers.length, visible: regionLayers.filter((layer) => layer.visible).length };
     });
-  }, [layers]);
-  const expresswayCtFilters = useMemo(() => {
-    const summary = new Map<string, { total: number; visible: number }>();
-    layers.filter((layer) => layer.group === "expressways").forEach((layer) => {
-      layer.ctCodes?.forEach((code) => {
-        const current = summary.get(code) ?? { total: 0, visible: 0 };
-        current.total += 1;
-        if (layer.visible) current.visible += 1;
-        summary.set(code, current);
-      });
-    });
-    return Array.from(summary, ([code, value]) => ({ code, ...value })).sort((a, b) => a.code.localeCompare(b.code, "vi"));
   }, [layers]);
 
   const acceptFiles = (files: FileList | File[]) => {
@@ -683,12 +656,10 @@ export default function LayerSidebar({
                 todGroupFilters={todGroupFilters}
                 todSizeFilters={todSizeFilters}
                 expresswayRegionFilters={expresswayRegionFilters}
-                expresswayCtFilters={expresswayCtFilters}
                 onMetroStatusVisibility={onMetroStatusVisibility}
                 onTodGroupVisibility={onTodGroupVisibility}
                 onTodSizeVisibility={onTodSizeVisibility}
                 onExpresswayRegionVisibility={onExpresswayRegionVisibility}
-                onExpresswayCtVisibility={onExpresswayCtVisibility}
               />
             ))}
           </div>

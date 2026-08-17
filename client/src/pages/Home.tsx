@@ -575,12 +575,6 @@ export default function Home() {
     ));
   }, []);
 
-  const setExpresswayCtVisibility = useCallback((ctCode: string, visible: boolean) => {
-    setLayers((current) => current.map((layer) =>
-      layer.group === "expressways" && layer.ctCodes?.includes(ctCode) ? { ...layer, visible } : layer,
-    ));
-  }, []);
-
   const createUploadedLayer = useCallback(
     (
       geojson: FeatureCollection,
@@ -1100,7 +1094,6 @@ export default function Home() {
           onTodGroupVisibility={setTodGroupVisibility}
           onTodSizeVisibility={setTodSizeVisibility}
           onExpresswayRegionVisibility={setExpresswayRegionVisibility}
-          onExpresswayCtVisibility={setExpresswayCtVisibility}
           favorites={favorites}
           onFitFavorite={fitFavorite}
           onRemoveFavorite={(id) => setFavorites((current) => current.filter((favorite) => favorite.id !== id))}
