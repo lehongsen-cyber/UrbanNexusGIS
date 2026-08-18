@@ -1123,11 +1123,19 @@ export default function Home() {
           </div>
         </div>
         <div className="header-actions">
-          <div className="session-chip">
-            <span className="live-pulse" />
-            <div>
-              <small>Phiên bản đồ</small>
-              <strong>{visibleCount} lớp hoạt động</strong>
+          <div className="header-search-controls">
+            <MapSearch
+              entries={searchEntries}
+              favoriteIds={favorites.map((favorite) => favorite.id)}
+              onSelect={selectSearchEntry}
+              onToggleFavorite={toggleSearchFavorite}
+            />
+            <div className="coordinate-readout header-coordinate-readout">
+              <Crosshair size={14} />
+              <div>
+                <strong>{coordinates.lat.toFixed(5)}°N</strong>
+                <span>{coordinates.lng.toFixed(5)}°E</span>
+              </div>
             </div>
           </div>
           <button
@@ -1199,32 +1207,6 @@ export default function Home() {
             onDrawingComplete={completeDrawing}
             onAdministrativeFeatureSelect={handleAdministrativeFeatureSelect}
           />
-
-          <div className="map-top-tools">
-            <button
-              type="button"
-              className="map-sidebar-toggle"
-              onClick={() => setSidebarOpen((current) => !current)}
-            >
-              {sidebarOpen ? <PanelLeftClose size={16} /> : <Layers3 size={16} />}
-              <span>{sidebarOpen ? "Thu gọn lớp" : "Danh mục lớp"}</span>
-            </button>
-            <div className="map-utility-actions">
-              <MapSearch
-                entries={searchEntries}
-                favoriteIds={favorites.map((favorite) => favorite.id)}
-                onSelect={selectSearchEntry}
-                onToggleFavorite={toggleSearchFavorite}
-              />
-              <div className="coordinate-readout">
-                <Crosshair size={14} />
-                <div>
-                  <strong>{coordinates.lat.toFixed(5)}°N</strong>
-                  <span>{coordinates.lng.toFixed(5)}°E</span>
-                </div>
-              </div>
-            </div>
-          </div>
 
           {!selectedLayer && !measurementMode && !measurement && (
             <div className="map-help-chip">

@@ -72,6 +72,12 @@
 - [x] Chuyển vẽ point, swatch màu, nhãn text và migration LocalStorage v5.
 - [x] Kiểm thử desktop/mobile, typecheck, build và xuất bản checkpoint UrbanNexus.
 
+## Tinh chỉnh header UrbanNexus
+
+- [x] Thu gọn logo thành huy hiệu cân đối, loại phần whitespace dư thừa.
+- [x] Bỏ chip phiên bản đồ và chuyển tìm kiếm/tọa độ lên header cạnh nút Toàn Việt Nam.
+- [x] Kiểm thử header desktop/mobile và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
