@@ -103,6 +103,12 @@
 - [x] Giữ icon ghim amber và wordmark UrbanNexus GIS theo tỷ lệ UI mẫu.
 - [x] Kiểm thử header, build và xuất bản checkpoint.
 
+## Sao chép chính xác cụm thương hiệu mẫu
+
+- [x] Đối chiếu icon amber, typography và spacing với UI mẫu người dùng cung cấp.
+- [x] Áp dụng icon, wordmark và phụ đề theo đúng composition UI mẫu.
+- [x] Đối chiếu trực quan desktop/mobile, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
