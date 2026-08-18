@@ -3694,6 +3694,7 @@ white-space: nowrap;
 .brand-lockup-minimal .brand-copy { padding-top: 0; }
 .brand-lockup-minimal .brand-copy::before { content: none; }
 .brand-lockup-minimal .brand-copy strong { color: #eaf2f8; font-family: "Space Grotesk", "IBM Plex Sans", sans-serif; font-size: 16px; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; text-transform: none; }
+.brand-lockup-minimal .brand-copy .brand-gis { color: #f2b233; font-style: normal; }
 .brand-lockup-minimal .brand-copy span { display: block; margin-top: 4px; color: #8ca6ba; font-family: "IBM Plex Sans", sans-serif; font-size: 10px; font-weight: 400; line-height: 1; letter-spacing: 0; text-transform: none; white-space: nowrap; }
 .map-legend { position: absolute; z-index: 650; right: 66px; bottom: 34px; display: flex; align-items: center; gap: 10px; padding: 7px 10px; color: #d8edf5; font: 600 10px/1 "IBM Plex Sans", sans-serif; background: rgba(5, 20, 31, .9); border: 1px solid rgba(139, 195, 218, .24); border-radius: 7px; box-shadow: 0 8px 20px rgba(1, 11, 19, .32); backdrop-filter: blur(8px); }
 .map-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }

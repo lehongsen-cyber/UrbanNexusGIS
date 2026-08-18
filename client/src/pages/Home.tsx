@@ -1106,8 +1106,8 @@ export default function Home() {
             </svg>
           </span>
           <div className="brand-copy">
-            <strong>UrbanNexus GIS</strong>
-            <span>Việt Nam · Hạ tầng giao thông &amp; TOD</span>
+            <strong>UrbanNexus <em className="brand-gis">GIS</em></strong>
+            <span>Hạ tầng giao thông &amp; TOD</span>
           </div>
         </div>
         <div className="header-actions">

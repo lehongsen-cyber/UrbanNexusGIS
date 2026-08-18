@@ -133,6 +133,12 @@
 - [x] Giữ khả năng thu gọn sidebar bằng điều khiển nằm trong sidebar, không nằm cạnh brand.
 - [x] Đối chiếu trực quan, build và xuất bản checkpoint.
 
+## Điều chỉnh phụ đề và màu GIS
+
+- [x] Đổi phụ đề thành “Hạ tầng giao thông & TOD”.
+- [x] Bọc riêng “GIS” trong wordmark và áp màu amber theo UI mẫu.
+- [x] Kiểm thử header, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
