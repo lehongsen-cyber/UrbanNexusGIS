@@ -91,6 +91,12 @@
 - [x] Đưa filter tiến độ, quick action, legend và trạng thái hệ thống vào bố cục mới.
 - [x] Kiểm thử desktop/mobile, bảo toàn dữ liệu/layer/công cụ và xuất bản checkpoint.
 
+## Nhận diện header UrbanNexus tối giản
+
+- [x] Thay cụm logo huy hiệu và wordmark cũ bằng icon ghim amber, tên UrbanNexus GIS và phụ đề mới.
+- [x] Giữ nút sidebar độc lập, tinh chỉnh khoảng cách và hành vi responsive của header.
+- [x] Kiểm thử desktop/mobile, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

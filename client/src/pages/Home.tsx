@@ -12,6 +12,7 @@ import {
   HardDriveDownload,
   Layers3,
   LocateFixed,
+  MapPin,
   Menu,
   MousePointer2,
   PanelLeftClose,
@@ -1109,17 +1110,11 @@ export default function Home() {
         >
           {sidebarOpen ? <PanelLeftClose size={19} /> : <Menu size={19} />}
         </button>
-        <div className="brand-lockup">
-          <div className="brand-logo-frame">
-            <img
-              src="/manus-storage/logo_7bc03d6a.jpg"
-              alt="Pháp lý & Phát triển Dự án Group"
-            />
-          </div>
-          <span className="brand-divider" />
+        <div className="brand-lockup brand-lockup-minimal">
+          <span className="brand-symbol" aria-hidden="true"><MapPin size={23} fill="currentColor" /></span>
           <div className="brand-copy">
             <strong>UrbanNexus GIS</strong>
-            <span>Hạ tầng giao thông · TOD · Phân tích không gian Việt Nam</span>
+            <span>Việt Nam · Hạ tầng giao thông &amp; TOD</span>
           </div>
         </div>
         <div className="header-actions">
