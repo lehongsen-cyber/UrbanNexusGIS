@@ -1,6 +1,6 @@
 /**
- * Triết lý “Bản đồ quy hoạch điều hành”: sidebar phân tầng rõ, thao tác layer
- * trong một đến hai lần nhấp, dùng navy + amber và typography kỹ thuật.
+ * Thiết kế UrbanNexus dark control-room: sidebar ưu tiên Tổng quan → loại hạ tầng
+ * → danh mục chi tiết, giữ nguyên thao tác layer một đến hai lần nhấp.
  */
 import {
   useMemo,
@@ -182,6 +182,19 @@ const BASEMAP_OPTIONS: Array<{
   { id: "dark", label: "Nền tối", icon: Moon },
 ];
 
+const NATIONAL_CATEGORIES: Array<{
+  title: string;
+  detail: string;
+  color: string;
+  groups: LayerGroupId[];
+  icon: LucideIcon;
+}> = [
+  { title: "ĐS tốc độ cao", detail: "Hành lang & ga Bắc–Nam", color: "#EF4444", groups: ["highSpeedRail", "highSpeedStations"], icon: Route },
+  { title: "Metro đô thị", detail: "Hà Nội & TP.HCM", color: "#22C6D6", groups: ["hanoiMetro", "hanoiStations", "metro", "stations"], icon: TrainFront },
+  { title: "Đường cao tốc", detail: "Trục quốc gia & liên vùng", color: "#F5C542", groups: ["expressways"], icon: Route },
+  { title: "Quốc lộ & vành đai", detail: "Quốc lộ, Hà Nội & TP.HCM", color: "#FB923C", groups: ["nationalRoads", "ringRoads", "hanoiRingRoads"], icon: Orbit },
+];
+
 function metroStatus(layer: MapLayerDefinition): string {
   return String(layer.geojson.features[0]?.properties?.status || "Chưa phân loại");
 }
@@ -273,7 +286,8 @@ function LayerGroup({
   onTodSizeVisibility: (size: TodSizeFilter, visible: boolean) => void;
   onExpresswayRegionVisibility: (region: ExpresswayRegion, visible: boolean) => void;
 }) {
-  const [expanded, setExpanded] = useState(meta.id !== "uploaded");
+  // Hơn một nghìn lớp chỉ mở khi người dùng cần, để canvas và overview luôn dễ đọc.
+  const [expanded, setExpanded] = useState(false);
   const visibleCount = layers.filter((layer) => layer.visible).length;
   const allVisible = layers.length > 0 && visibleCount === layers.length;
   const GroupIcon = meta.icon;
@@ -480,6 +494,14 @@ export default function LayerSidebar({
       return { ...definition, total: regionLayers.length, visible: regionLayers.filter((layer) => layer.visible).length };
     });
   }, [layers]);
+  const nationalCategories = useMemo(() => NATIONAL_CATEGORIES.map((category) => {
+    const categoryLayers = category.groups.flatMap((group) => groupedLayers[group] ?? []);
+    return {
+      ...category,
+      total: categoryLayers.length,
+      visible: categoryLayers.filter((layer) => layer.visible).length,
+    };
+  }), [groupedLayers]);
 
   const acceptFiles = (files: FileList | File[]) => {
     const validFiles = Array.from(files).filter((file) =>
@@ -513,7 +535,7 @@ export default function LayerSidebar({
 
         <div className="sidebar-scroll">
           <section className="overview-card">
-            <div className="overview-kicker"><Layers3 size={13} /> Tình trạng hệ thống</div>
+            <div className="overview-kicker"><Layers3 size={13} /> Tổng quan quốc gia</div>
             <div className="overview-stats">
               <div>
                 <strong>{activeLayerCount}</strong>
@@ -529,6 +551,47 @@ export default function LayerSidebar({
               </div>
             </div>
           </section>
+
+          <section className="sidebar-block infrastructure-overview">
+            <div className="sidebar-block-title">
+              <span>Loại hạ tầng</span>
+              <small>Danh mục dữ liệu đang hoạt động</small>
+            </div>
+            <div className="infrastructure-category-grid">
+              {nationalCategories.map((category) => {
+                const Icon = category.icon;
+                return (
+                  <div className="infrastructure-category-card" key={category.title} style={{ "--category-color": category.color } as CSSProperties}>
+                    <Icon size={15} />
+                    <div>
+                      <strong>{category.title}</strong>
+                      <span>{category.visible}/{category.total} lớp</span>
+                    </div>
+                    <small>{category.detail}</small>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {metroStatusFilters.length > 0 && (
+            <section className="sidebar-block progress-filter-block">
+              <div className="sidebar-block-title">
+                <span>Tiến độ Metro</span>
+                <small>Lọc hiển thị nhanh</small>
+              </div>
+              <div className="progress-filter-chips">
+                {metroStatusFilters.map((item) => {
+                  const allVisible = item.visible === item.total;
+                  return (
+                    <button key={item.status} type="button" className={allVisible ? "is-active" : ""} onClick={() => onMetroStatusVisibility(item.status, !allVisible)}>
+                      <i style={{ background: item.color }} />{item.status}<strong>{item.visible}</strong>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           <section className="sidebar-block basemap-block">
             <div className="sidebar-block-title">

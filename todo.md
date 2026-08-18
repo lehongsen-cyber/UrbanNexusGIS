@@ -78,6 +78,19 @@
 - [x] Bỏ chip phiên bản đồ và chuyển tìm kiếm/tọa độ lên header cạnh nút Toàn Việt Nam.
 - [x] Kiểm thử header desktop/mobile và xuất bản checkpoint.
 
+## Đối chiếu UI UrbanNexus tham khảo
+
+- [x] Phân tích bố cục, hệ màu, tương tác và hierarchy trong HTML tham khảo.
+- [x] Đối chiếu với ứng dụng UrbanNexus đang chạy để xác định khác biệt hữu ích.
+- [x] Báo cáo các điều chỉnh UI nên áp dụng và triển khai theo phê duyệt của người dùng.
+
+## Redesign vỏ UI UrbanNexus
+
+- [x] Chuẩn hóa token dark control-room, typography, panel và hierarchy theo mẫu tham khảo.
+- [x] Đổi sidebar thành tổng quan quốc gia, category card và danh mục chi tiết theo nhu cầu.
+- [x] Đưa filter tiến độ, quick action, legend và trạng thái hệ thống vào bố cục mới.
+- [x] Kiểm thử desktop/mobile, bảo toàn dữ liệu/layer/công cụ và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

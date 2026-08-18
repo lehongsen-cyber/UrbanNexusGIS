@@ -83,3 +83,6 @@ Mọi tệp CSS, component và page liên quan phải ghi chú ở đầu tệp 
 - Barlow Condensed chỉ dành cho masthead, số liệu và nhãn kỹ thuật; IBM Plex Sans dành cho thao tác, metadata và microcopy nhằm tạo nhịp đọc dịu hơn.
 - Mô-típ “huy hiệu bản đồ + nút kết nối” được lặp lại bằng cặp chấm tín hiệu ở tool header, active group icon và thao tác xuất báo cáo.
 - Mọi floating control (tìm kiếm, xuất, tọa độ, đo đạc và vẽ) dùng cùng một nhịp vật liệu: nắp navy, thân trắng, viền kỹ thuật mảnh và amber chỉ báo trạng thái thao tác; catalogue layer được trình bày như sổ hạ tầng với swatch/đường chỉ màu dẫn hướng trước phần chữ.
+- Redesign UrbanNexus chuyển vỏ ứng dụng sang **dark control-room tối giản**: sidebar navy đậm, canvas ưu tiên, panel và thẻ dùng navy phân tầng thay cho các mảng trắng lớn. Amber, cyan và đỏ chỉ dùng như tín hiệu dữ liệu/trạng thái.
+- Sidebar ưu tiên tầng **Tổng quan quốc gia → Loại hạ tầng → Danh mục chi tiết**. Chỉ các nhóm người dùng mở mới bung toàn bộ layer để tránh cảm giác 1.500 lớp cùng tranh sự chú ý.
+- Thanh thao tác trên map dùng icon vuông nhỏ, filter tiến độ dùng chip ngắn, và legend đáy map giải thích tuyến/ga/TOD/trạng thái. Nội dung, dữ liệu, màu layer và logic hiện có không thay đổi.
