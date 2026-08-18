@@ -3688,8 +3688,9 @@ white-space: nowrap;
 .group-filter-panel button { color: #a8c8d5; background: rgba(15, 45, 62, .78); border-color: rgba(112, 169, 196, .16); }
 .group-filter-panel button.is-active { color: #f6fbfd; background: rgba(31, 96, 120, .7); border-color: rgba(34, 198, 214, .46); }
 .favorites-panel { margin: 0 12px 12px; color: #d7e9f2; background: rgba(7, 24, 39, .72); border: 1px solid rgba(112, 169, 196, .16); border-radius: 9px; }
-.brand-lockup-minimal { gap: 11px; min-width: 0; }
-.brand-lockup-minimal .brand-symbol { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; color: #1c2c35; background: linear-gradient(145deg, #ffc24d 0%, #eaa12d 100%); border: 0; border-radius: 11px; box-shadow: 0 5px 10px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255,255,255,.34); }
+.brand-lockup-minimal { gap: 12px; min-width: 0; }
+.brand-lockup-minimal .brand-symbol { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; background: linear-gradient(145deg, #ffc24d 0%, #eaa12d 100%); border: 0; border-radius: 10px; box-shadow: 0 5px 10px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255,255,255,.34); }
+.brand-lockup-minimal .brand-symbol svg { width: 28px; height: 28px; }
 .brand-lockup-minimal .brand-copy { padding-top: 0; }
 .brand-lockup-minimal .brand-copy::before { content: none; }
 .brand-lockup-minimal .brand-copy strong { color: #eaf2f8; font-family: "Space Grotesk", "IBM Plex Sans", sans-serif; font-size: 16px; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; text-transform: none; }

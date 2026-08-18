@@ -121,6 +121,18 @@
 - [x] Thay cụm thương hiệu hiện tại bằng bản sao nguyên mẫu.
 - [x] Đối chiếu trực quan, build và xuất bản checkpoint.
 
+## Khớp pixel-perfect theo ảnh mới
+
+- [x] Trích xuất chính xác markup và CSS của cụm thương hiệu từ HTML tham chiếu.
+- [x] Áp dụng icon 40px, title 16px, subtitle 11px và spacing 12px theo ảnh.
+- [x] Đối chiếu trực quan desktop/mobile, build và xuất bản checkpoint.
+
+## Khớp nguyên cụm thương hiệu không có menu
+
+- [x] Bỏ nút menu khỏi vùng header thương hiệu theo ảnh tham chiếu.
+- [x] Giữ khả năng thu gọn sidebar bằng điều khiển nằm trong sidebar, không nằm cạnh brand.
+- [x] Đối chiếu trực quan, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

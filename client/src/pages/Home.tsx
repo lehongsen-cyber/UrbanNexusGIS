@@ -12,10 +12,7 @@ import {
   HardDriveDownload,
   Layers3,
   LocateFixed,
-  MapPin,
-  Menu,
   MousePointer2,
-  PanelLeftClose,
   Route,
   Wifi,
 } from "lucide-react";
@@ -1101,17 +1098,13 @@ export default function Home() {
   return (
     <div className="gis-app-shell">
       <header className="app-header">
-        <button
-          type="button"
-          className="header-menu-button"
-          onClick={() => setSidebarOpen((current) => !current)}
-          aria-label={sidebarOpen ? "Thu gọn danh mục lớp" : "Mở danh mục lớp"}
-          title={sidebarOpen ? "Thu gọn sidebar" : "Mở sidebar"}
-        >
-          {sidebarOpen ? <PanelLeftClose size={19} /> : <Menu size={19} />}
-        </button>
         <div className="brand-lockup brand-lockup-minimal">
-          <span className="brand-symbol" aria-hidden="true"><MapPin size={23} fill="currentColor" /></span>
+          <span className="brand-symbol" aria-hidden="true">
+            <svg viewBox="0 0 70 70" focusable="false">
+              <path d="M35 14 C24 14 16 22 16 33 c0 13 19 33 19 33 s19-20 19-33 C54 22 46 14 35 14 z" fill="none" stroke="#2A1D00" strokeWidth="4.5" />
+              <circle cx="35" cy="32" r="6.5" fill="#2A1D00" />
+            </svg>
+          </span>
           <div className="brand-copy">
             <strong>UrbanNexus GIS</strong>
             <span>Việt Nam · Hạ tầng giao thông &amp; TOD</span>
