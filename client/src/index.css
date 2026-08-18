@@ -3689,6 +3689,8 @@ white-space: nowrap;
 .favorites-panel { margin: 0 12px 12px; color: #d7e9f2; background: rgba(7, 24, 39, .72); border: 1px solid rgba(112, 169, 196, .16); border-radius: 9px; }
 .brand-lockup-minimal { gap: 10px; min-width: 244px; }
 .brand-lockup-minimal .brand-symbol { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; color: #17222c; background: linear-gradient(145deg, #f7be49, #d88b18); border: 1px solid rgba(255, 226, 144, .74); border-radius: 12px; box-shadow: 0 7px 15px rgba(0, 0, 0, .23), inset 0 1px 0 rgba(255,255,255,.45); }
+.brand-lockup-minimal .brand-copy { padding-top: 0; }
+.brand-lockup-minimal .brand-copy::before { content: none; }
 .brand-lockup-minimal .brand-copy strong { color: #f4f9fb; font-family: "IBM Plex Sans", sans-serif; font-size: 16px; font-weight: 700; letter-spacing: -.02em; text-transform: none; }
 .brand-lockup-minimal .brand-copy span { margin-top: 2px; color: #9dbbc9; font-size: 10px; letter-spacing: .01em; text-transform: none; }
 .map-legend { position: absolute; z-index: 650; right: 66px; bottom: 34px; display: flex; align-items: center; gap: 10px; padding: 7px 10px; color: #d8edf5; font: 600 10px/1 "IBM Plex Sans", sans-serif; background: rgba(5, 20, 31, .9); border: 1px solid rgba(139, 195, 218, .24); border-radius: 7px; box-shadow: 0 8px 20px rgba(1, 11, 19, .32); backdrop-filter: blur(8px); }

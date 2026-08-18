@@ -97,6 +97,12 @@
 - [x] Giữ nút sidebar độc lập, tinh chỉnh khoảng cách và hành vi responsive của header.
 - [x] Kiểm thử desktop/mobile, build và xuất bản checkpoint.
 
+## Tinh gọn wordmark theo UI mẫu
+
+- [x] Bỏ dòng nhận diện “Trung tâm dữ liệu hạ tầng đô thị”.
+- [x] Giữ icon ghim amber và wordmark UrbanNexus GIS theo tỷ lệ UI mẫu.
+- [x] Kiểm thử header, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
