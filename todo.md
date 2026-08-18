@@ -109,6 +109,18 @@
 - [x] Áp dụng icon, wordmark và phụ đề theo đúng composition UI mẫu.
 - [x] Đối chiếu trực quan desktop/mobile, build và xuất bản checkpoint.
 
+## Khớp pixel cụm header theo mẫu mới
+
+- [x] Khớp header 60px, menu 38px, icon amber 42px và các khoảng đệm theo mẫu.
+- [x] Khôi phục subtitle xanh-xám 10px dưới wordmark UrbanNexus GIS 16px.
+- [x] Đối chiếu trực quan, build và xuất bản checkpoint.
+
+## Sao chép header từ UrbanNexus standalone
+
+- [x] Trích xuất nguyên markup và CSS cụm thương hiệu trong HTML tham chiếu.
+- [x] Thay cụm thương hiệu hiện tại bằng bản sao nguyên mẫu.
+- [x] Đối chiếu trực quan, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

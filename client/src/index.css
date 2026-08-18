@@ -261,7 +261,8 @@ white-space: nowrap;
 
 /* Tinh chỉnh hierarchy từ vòng đánh giá: title là anchor, metadata lùi về nền. */
 .app-header {
-  min-height: 72px;
+  min-height: 60px;
+  padding: 0 12px;
 }
 
 .brand-logo-frame {
@@ -3687,12 +3688,12 @@ white-space: nowrap;
 .group-filter-panel button { color: #a8c8d5; background: rgba(15, 45, 62, .78); border-color: rgba(112, 169, 196, .16); }
 .group-filter-panel button.is-active { color: #f6fbfd; background: rgba(31, 96, 120, .7); border-color: rgba(34, 198, 214, .46); }
 .favorites-panel { margin: 0 12px 12px; color: #d7e9f2; background: rgba(7, 24, 39, .72); border: 1px solid rgba(112, 169, 196, .16); border-radius: 9px; }
-.brand-lockup-minimal { gap: 12px; min-width: 0; }
-.brand-lockup-minimal .brand-symbol { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; color: #1c2c35; background: linear-gradient(145deg, #ffc24d 0%, #eaa12d 100%); border: 0; border-radius: 12px; box-shadow: 0 6px 12px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255,255,255,.34); }
+.brand-lockup-minimal { gap: 11px; min-width: 0; }
+.brand-lockup-minimal .brand-symbol { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; color: #1c2c35; background: linear-gradient(145deg, #ffc24d 0%, #eaa12d 100%); border: 0; border-radius: 11px; box-shadow: 0 5px 10px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255,255,255,.34); }
 .brand-lockup-minimal .brand-copy { padding-top: 0; }
 .brand-lockup-minimal .brand-copy::before { content: none; }
-.brand-lockup-minimal .brand-copy strong { color: #f7fafb; font-family: "IBM Plex Sans", sans-serif; font-size: 17px; font-weight: 700; line-height: 1.18; letter-spacing: -.025em; text-transform: none; }
-.brand-lockup-minimal .brand-copy span { margin-top: 3px; color: #a9c0cb; font-size: 11px; font-weight: 400; line-height: 1.18; letter-spacing: 0; text-transform: none; }
+.brand-lockup-minimal .brand-copy strong { color: #eaf2f8; font-family: "Space Grotesk", "IBM Plex Sans", sans-serif; font-size: 16px; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; text-transform: none; }
+.brand-lockup-minimal .brand-copy span { display: block; margin-top: 4px; color: #8ca6ba; font-family: "IBM Plex Sans", sans-serif; font-size: 10px; font-weight: 400; line-height: 1; letter-spacing: 0; text-transform: none; white-space: nowrap; }
 .map-legend { position: absolute; z-index: 650; right: 66px; bottom: 34px; display: flex; align-items: center; gap: 10px; padding: 7px 10px; color: #d8edf5; font: 600 10px/1 "IBM Plex Sans", sans-serif; background: rgba(5, 20, 31, .9); border: 1px solid rgba(139, 195, 218, .24); border-radius: 7px; box-shadow: 0 8px 20px rgba(1, 11, 19, .32); backdrop-filter: blur(8px); }
 .map-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .map-legend small { padding-left: 9px; color: #83abbc; border-left: 1px solid rgba(139, 195, 218, .2); white-space: nowrap; }
@@ -3705,7 +3706,7 @@ white-space: nowrap;
 
 @media (max-width: 700px) {
   .brand-lockup-minimal { min-width: 0; gap: 8px; }
-  .brand-lockup-minimal .brand-symbol { width: 38px; height: 38px; border-radius: 11px; }
+  .brand-lockup-minimal .brand-symbol { width: 38px; height: 38px; border-radius: 10px; }
   .brand-lockup-minimal .brand-copy strong { font-size: 14px; }
   .brand-lockup-minimal .brand-copy span { max-width: 138px; overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
   .overview-card { margin: 8px; }
