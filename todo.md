@@ -194,7 +194,15 @@
 - [x] Kiểm kê placemark, geometry và metadata trong CangVietNam.kml cùng DuongsatBacNam.kml.
 - [x] Chuẩn hóa hai KML thành GeoJSON/manifest lớp có tên trung tính.
 - [x] Thêm hai nhóm lớp vào sidebar với style và bật/tắt riêng.
-- [ ] Kiểm thử bản đồ, build và xuất bản checkpoint.
+- [x] Kiểm thử bản đồ, build và xuất bản checkpoint.
+
+## Danh sách ga và phân loại Cảng Việt Nam
+
+- [x] Kiểm kê trường tên, loại hình và geometry của từng ga Đường sắt Bắc–Nam và từng cảng.
+- [x] Chuẩn hóa danh sách tên; loại các đối tượng cảng không tên hoặc chỉ mang nhãn mặc định.
+- [x] Phân loại cảng biển, cảng sông, cảng cạn và cảng hàng không theo thuộc tính/hình học có thể kiểm chứng.
+- [x] Hiển thị danh sách chi tiết ga và cảng trong sidebar, kèm thao tác chọn, phóng đến, ẩn/hiện.
+- [x] Thêm bộ lọc cảng theo bốn loại, kiểm thử thao tác, build và xuất bản checkpoint.
 
 ## Dữ liệu hành chính Việt Nam
 

@@ -38,6 +38,7 @@ import type {
   LayerGroupId,
   MapLayerDefinition,
   MapFavorite,
+  PortCategory,
   TodSizeFilter,
 } from "@/types/webgis";
 
@@ -53,6 +54,7 @@ interface LayerSidebarProps {
   onTodGroupVisibility: (group: string, visible: boolean) => void;
   onTodSizeVisibility: (size: TodSizeFilter, visible: boolean) => void;
   onExpresswayRegionVisibility: (region: ExpresswayRegion, visible: boolean) => void;
+  onPortCategoryVisibility: (category: PortCategory, visible: boolean) => void;
   favorites: MapFavorite[];
   onFitFavorite: (favorite: MapFavorite) => void;
   onRemoveFavorite: (id: string) => void;
@@ -100,6 +102,13 @@ const GROUPS: GroupMeta[] = [
     subtitle: "Tuyến chính và nhánh kết nối",
     color: "#365D73",
     icon: TrainFront,
+  },
+  {
+    id: "northSouthRailStations",
+    title: "Ga Đường sắt Bắc–Nam",
+    subtitle: "Danh sách từng ga có tên",
+    color: "#B83B32",
+    icon: MapPin,
   },
   {
     id: "ports",
@@ -280,10 +289,12 @@ function LayerGroup({
   todGroupFilters,
   todSizeFilters,
   expresswayRegionFilters,
+  portCategoryFilters,
   onMetroStatusVisibility,
   onTodGroupVisibility,
   onTodSizeVisibility,
   onExpresswayRegionVisibility,
+  onPortCategoryVisibility,
 }: {
   meta: GroupMeta;
   layers: MapLayerDefinition[];
@@ -296,10 +307,12 @@ function LayerGroup({
   todGroupFilters: Array<{ group: string; total: number; visible: number }>;
   todSizeFilters: Array<{ size: Exclude<TodSizeFilter, "all">; total: number; visible: number }>;
   expresswayRegionFilters: Array<{ region: ExpresswayRegion; label: string; total: number; visible: number }>;
+  portCategoryFilters: Array<{ category: PortCategory; label: string; total: number; visible: number }>;
   onMetroStatusVisibility: (status: string, visible: boolean) => void;
   onTodGroupVisibility: (group: string, visible: boolean) => void;
   onTodSizeVisibility: (size: TodSizeFilter, visible: boolean) => void;
   onExpresswayRegionVisibility: (region: ExpresswayRegion, visible: boolean) => void;
+  onPortCategoryVisibility: (category: PortCategory, visible: boolean) => void;
 }) {
   // Hơn một nghìn lớp chỉ mở khi người dùng cần, để canvas và overview luôn dễ đọc.
   const [expanded, setExpanded] = useState(false);
@@ -416,6 +429,19 @@ function LayerGroup({
               })}
             </div>
           )}
+          {meta.id === "ports" && (
+            <div className="group-filter-panel port-filter" aria-label="Lọc cảng theo loại hình">
+              <div className="metro-filter-heading"><span>Lọc theo loại cảng</span><small>Chỉ gồm cảng có tên</small></div>
+              {portCategoryFilters.map((item) => {
+                const allVisible = item.visible === item.total;
+                return (
+                  <button key={item.category} type="button" className={allVisible ? "is-active" : ""} onClick={() => onPortCategoryVisibility(item.category, !allVisible)} aria-pressed={allVisible}>
+                    <span>{item.label}</span><strong>{item.visible}/{item.total}</strong>{allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <div className="layer-list">
             {layers.map(renderLayerRow)}
           </div>
@@ -437,6 +463,7 @@ export default function LayerSidebar({
   onTodGroupVisibility,
   onTodSizeVisibility,
   onExpresswayRegionVisibility,
+  onPortCategoryVisibility,
   favorites,
   onFitFavorite,
   onRemoveFavorite,
@@ -522,6 +549,18 @@ export default function LayerSidebar({
     return definitions.map((definition) => {
       const regionLayers = layers.filter((layer) => layer.group === "expressways" && layer.region === definition.region);
       return { ...definition, total: regionLayers.length, visible: regionLayers.filter((layer) => layer.visible).length };
+    });
+  }, [layers]);
+  const portCategoryFilters = useMemo(() => {
+    const definitions: Array<{ category: PortCategory; label: string }> = [
+      { category: "seaport", label: "Cảng biển" },
+      { category: "riverport", label: "Cảng sông" },
+      { category: "dryport", label: "Cảng cạn" },
+      { category: "airport", label: "Cảng hàng không" },
+    ];
+    return definitions.map((definition) => {
+      const categoryLayers = layers.filter((layer) => layer.group === "ports" && layer.portCategory === definition.category);
+      return { ...definition, total: categoryLayers.length, visible: categoryLayers.filter((layer) => layer.visible).length };
     });
   }, [layers]);
   const nationalCategories = useMemo(() => NATIONAL_CATEGORIES.map((category) => {
@@ -735,10 +774,12 @@ export default function LayerSidebar({
                 todGroupFilters={todGroupFilters}
                 todSizeFilters={todSizeFilters}
                 expresswayRegionFilters={expresswayRegionFilters}
+                portCategoryFilters={portCategoryFilters}
                 onMetroStatusVisibility={onMetroStatusVisibility}
                 onTodGroupVisibility={onTodGroupVisibility}
                 onTodSizeVisibility={onTodSizeVisibility}
                 onExpresswayRegionVisibility={onExpresswayRegionVisibility}
+                onPortCategoryVisibility={onPortCategoryVisibility}
               />
             ))}
           </div>

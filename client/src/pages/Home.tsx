@@ -32,6 +32,7 @@ import AdminDataPanel from "@/components/webgis/AdminDataPanel";
 import ToolDock, { type ToolId } from "@/components/webgis/ToolDock";
 import { useTheme } from "@/contexts/ThemeContext";
 import { DEFAULT_LAYERS } from "@/data/mockLayers";
+import { buildNorthSouthRailLayers, buildVietnamPortLayers } from "@/data/detailedTransportLayers";
 import {
   clearWorkspace,
   createDefaultLayers,
@@ -58,6 +59,7 @@ import type {
   MapFavorite,
   MeasurementMode,
   MeasurementSummary,
+  PortCategory,
   TodSizeFilter,
 } from "@/types/webgis";
 import { ADMIN_STAT_SOURCE, PROVINCE_ADMIN_SOURCES, type ProvinceAdminSource } from "@/data/adminSources";
@@ -331,6 +333,24 @@ export default function Home() {
           layerId: layer.id,
         }];
       }
+      if (layer.group === "northSouthRail" || layer.group === "northSouthRailStations") {
+        return [{
+          id: `rail-${layer.id}`,
+          name: layer.name.replace(/^Ga · /, ""),
+          secondary: layer.group === "northSouthRailStations" ? "Ga đường sắt Bắc–Nam" : "Mạng lưới đường sắt Bắc–Nam",
+          kind: layer.group === "northSouthRailStations" ? "station" : "route",
+          layerId: layer.id,
+        }];
+      }
+      if (layer.group === "ports") {
+        return [{
+          id: `port-${layer.id}`,
+          name: layer.name,
+          secondary: layer.tag,
+          kind: "route",
+          layerId: layer.id,
+        }];
+      }
       if (layer.group !== "stations") return [];
       return layer.geojson.features.flatMap((feature, index) => {
         if (feature.geometry?.type !== "Point") return [];
@@ -467,22 +487,32 @@ export default function Home() {
   useEffect(() => {
     let disposed = false;
     const systems = [
-      { id: "vietnam-ports", url: VIETNAM_PORTS_GEOJSON_URL, label: "Cảng Việt Nam" },
-      { id: "north-south-railway", url: NORTH_SOUTH_RAILWAY_GEOJSON_URL, label: "Đường sắt Bắc–Nam" },
+      {
+        url: VIETNAM_PORTS_GEOJSON_URL,
+        label: "Cảng Việt Nam",
+        groups: ["ports"] as const,
+        build: buildVietnamPortLayers,
+      },
+      {
+        url: NORTH_SOUTH_RAILWAY_GEOJSON_URL,
+        label: "Đường sắt Bắc–Nam",
+        groups: ["northSouthRail", "northSouthRailStations"] as const,
+        build: buildNorthSouthRailLayers,
+      },
     ] as const;
     const loadTransportSystems = async () => {
-      // Nạp tuần tự để hai bộ geometry quốc gia không tạo đỉnh bộ nhớ lúc khởi tạo map.
+      // Nạp tuần tự rồi tách thành từng lớp có tên để sidebar hỗ trợ thao tác chi tiết.
       for (const system of systems) {
         try {
           const response = await fetch(system.url);
           if (!response.ok) throw new Error(String(response.status));
           const geojson = await response.json() as FeatureCollection;
           if (disposed || geojson.type !== "FeatureCollection") return;
-          setLayers((current) => current.map((layer) =>
-            layer.id === system.id
-              ? { ...layer, geojson, dataRevision: Date.now() }
-              : layer,
-          ));
+          const detailedLayers = system.build(geojson);
+          setLayers((current) => [
+            ...current.filter((layer) => !system.groups.includes(layer.group as never)),
+            ...detailedLayers,
+          ]);
         } catch (error) {
           console.warn(`Không thể nạp ${system.label}`, error);
         }
@@ -658,6 +688,12 @@ export default function Home() {
   const setExpresswayRegionVisibility = useCallback((region: ExpresswayRegion, visible: boolean) => {
     setLayers((current) => current.map((layer) =>
       layer.group === "expressways" && layer.region === region ? { ...layer, visible } : layer,
+    ));
+  }, []);
+
+  const setPortCategoryVisibility = useCallback((category: PortCategory, visible: boolean) => {
+    setLayers((current) => current.map((layer) =>
+      layer.group === "ports" && layer.portCategory === category ? { ...layer, visible } : layer,
     ));
   }, []);
 
@@ -1184,6 +1220,7 @@ export default function Home() {
           onTodGroupVisibility={setTodGroupVisibility}
           onTodSizeVisibility={setTodSizeVisibility}
           onExpresswayRegionVisibility={setExpresswayRegionVisibility}
+          onPortCategoryVisibility={setPortCategoryVisibility}
           favorites={favorites}
           onFitFavorite={fitFavorite}
           onRemoveFavorite={(id) => setFavorites((current) => current.filter((favorite) => favorite.id !== id))}

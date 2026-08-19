@@ -14,6 +14,9 @@ export type ChoroplethMetric = "none" | "population" | "grdp" | "density";
 
 export type ExpresswayRegion = "north" | "central" | "south";
 
+/** Phân loại hiển thị cho các cảng có tên trong tập dữ liệu hạ tầng quốc gia. */
+export type PortCategory = "seaport" | "riverport" | "dryport" | "airport";
+
 export type MapRegionPreset = "vietnam" | "hcmc" | "dong-nai" | "binh-duong";
 
 export interface MeasurementSummary {
@@ -28,6 +31,7 @@ export type LayerGroupId =
   | "highSpeedRail"
   | "highSpeedStations"
   | "northSouthRail"
+  | "northSouthRailStations"
   | "ports"
   | "metro"
   | "stations"
@@ -73,6 +77,8 @@ export interface MapLayerDefinition {
   region?: ExpresswayRegion;
   /** Các mã CT liên quan đến lớp cao tốc; rỗng khi nguồn KML chưa gắn mã. */
   ctCodes?: string[];
+  /** Loại cảng, chỉ áp dụng cho các layer thuộc nhóm `ports`. */
+  portCategory?: PortCategory;
   /** Tăng khi GeoJSON nạp bất đồng bộ thay đổi để MapCanvas dựng lại layer Leaflet. */
   dataRevision?: number;
 }

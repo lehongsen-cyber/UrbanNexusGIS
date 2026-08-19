@@ -5,3 +5,19 @@ Ngày kiểm tra: 19/08/2026.
 Trang chính đã hiển thị hai danh mục mới trong sidebar: **Đường sắt Bắc–Nam** và **Cảng Việt Nam**. Mỗi danh mục có một lớp tổng hợp, trạng thái bật/tắt riêng và có thể mở rộng để chọn lớp, phóng đến khu vực dữ liệu hoặc ẩn/hiện. Bộ đếm tổng lớp hiển thị là **1516**, phù hợp với việc bổ sung hai lớp sau tập dữ liệu hiện có.
 
 Các mô tả kỹ thuật chứa tên tệp nguồn tại nhóm vành đai, quốc lộ và cao tốc cũng đã được thay bằng mô tả hạ tầng theo ngôn ngữ giao diện.
+
+## Danh sách ga và phân loại cảng
+
+Kiểm tra giao diện ngày 19/08/2026 xác nhận nhóm **Ga Đường sắt Bắc–Nam** hiển thị 302/302 layer điểm có tên. Nhóm **Cảng Việt Nam** hiển thị 486/486 cảng có tên, không còn các feature mang nhãn mặc định `Cảng Việt Nam`.
+
+Khi mở nhóm cảng, sidebar hiển thị bộ lọc bốn loại cùng hàng layer có thao tác chọn, phóng đến và ẩn/hiện: Cảng biển 239, Cảng sông 236, Cảng cạn 4 và Cảng hàng không 7. Từng mục hiển thị đúng tên gốc và nhãn loại cảng.
+
+Thao tác ẩn riêng nhóm **Cảng hàng không** làm bộ đếm chuyển từ 7/7 sang 0/7 và tổng layer đang hiển thị giảm đúng 7; bật lại khôi phục 7/7 cùng tổng 2303 layer. Một số tên thiếu dấu cần được nhận diện thêm bằng chuỗi đã chuẩn hóa để tránh xếp sai vào cảng biển.
+
+Sau khi áp dụng chuẩn hóa chuỗi không dấu, các tên như `Ben đo Rach Goc`, `Bến phà Vân Đồn` và `Bến Tàu Trà Vinh` được chuyển đúng sang Cảng sông. Bộ lọc hiện hiển thị 230 cảng biển, 245 cảng sông, 4 cảng cạn và 7 cảng hàng không; tổng vẫn là 486 cảng có tên.
+
+Nhóm **Ga Đường sắt Bắc–Nam** đã được mở và hiển thị tuần tự tên đầy đủ của 302 điểm ga, bắt đầu với An Mỹ, An Phú, Bạch Hạc, Bàn Cờ, Bản Thí, Bảo Hà và các ga tiếp theo. Mỗi hàng có thao tác chọn để chỉnh style, phóng đến và ẩn/hiện độc lập.
+
+Khi tải lại giao diện để xác nhận danh sách, trạng thái LocalStorage và tổng layer vẫn ổn định. Kiểm tra phát hiện ký tự `Đ` không được chuyển bởi bước bỏ dấu, nên quy tắc loại nhãn tuyến mặc định được điều chỉnh để khớp đúng tên `Đường sắt Bắc–Nam`.
+
+Xác nhận sau khi tải lại: nhãn tuyến mặc định đã bị loại; nhóm còn **301/301** ga có tên và toàn bản đồ có **2302/2302** layer đang hiển thị. Production build hoàn tất thành công.
