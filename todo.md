@@ -204,6 +204,13 @@
 - [x] Hiển thị danh sách chi tiết ga và cảng trong sidebar, kèm thao tác chọn, phóng đến, ẩn/hiện.
 - [x] Thêm bộ lọc cảng theo bốn loại, kiểm thử thao tác, build và xuất bản checkpoint.
 
+## Khu công nghiệp, Cụm công nghiệp và Khu chế xuất
+
+- [x] Kiểm kê Placemark, geometry, tên và thuộc tính trong KCNCCNKCX.kml.
+- [x] Chuẩn hóa KML thành GeoJSON và xác định quy tắc đặt tên, nhóm dữ liệu công nghiệp.
+- [x] Thêm lớp công nghiệp vào sidebar với chọn, phóng đến, ẩn/hiện và style riêng.
+- [x] Kiểm thử dữ liệu, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

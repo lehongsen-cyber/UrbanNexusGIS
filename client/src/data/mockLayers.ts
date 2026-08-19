@@ -359,6 +359,20 @@ const portLayers: MapLayerDefinition[] = [
   }),
 ];
 
+/** Placeholder được thay bằng từng khu/cụm/khu chế xuất sau khi GeoJSON công nghiệp nạp xong. */
+const industrialLayers: MapLayerDefinition[] = [
+  createLayer({
+    id: "vietnam-industrial-zones",
+    name: "Khu công nghiệp Việt Nam",
+    group: "industrial",
+    kind: "mixed",
+    tag: "CÔNG NGHIỆP",
+    description: "Khu công nghiệp, cụm công nghiệp và khu chế xuất có tên.",
+    geojson: featureCollection([]),
+    style: { strokeColor: "#8B5E34", fillColor: "#C6843D", weight: 1.5, opacity: 0.9, fillOpacity: 0.22, radius: 3.8 },
+  }),
+];
+
 /**
  * Mỗi tỉnh/thành là một layer độc lập để người dùng có thể bật/tắt, phóng đến
  * và tùy chỉnh style riêng. Geometry thật được Home.tsx nạp vào từng lớp theo mã.
@@ -549,6 +563,7 @@ export const DEFAULT_LAYERS: MapLayerDefinition[] = [
   ...highSpeedRailLayers,
   ...northSouthRailLayers,
   ...portLayers,
+  ...industrialLayers,
   ...hanoiMetroLayers,
   ...hcmcMetroLayers,
   ...stationLayers,

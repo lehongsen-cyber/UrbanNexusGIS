@@ -21,3 +21,7 @@ Nhóm **Ga Đường sắt Bắc–Nam** đã được mở và hiển thị tu�
 Khi tải lại giao diện để xác nhận danh sách, trạng thái LocalStorage và tổng layer vẫn ổn định. Kiểm tra phát hiện ký tự `Đ` không được chuyển bởi bước bỏ dấu, nên quy tắc loại nhãn tuyến mặc định được điều chỉnh để khớp đúng tên `Đường sắt Bắc–Nam`.
 
 Xác nhận sau khi tải lại: nhãn tuyến mặc định đã bị loại; nhóm còn **301/301** ga có tên và toàn bản đồ có **2302/2302** layer đang hiển thị. Production build hoàn tất thành công.
+
+Lớp công nghiệp từ KCNCCNKCX.kml đã nạp thành 462 layer tên duy nhất. Sidebar hiển thị đúng bộ lọc theo loại: 346 Khu công nghiệp, 111 Cụm công nghiệp và 5 Khu chế xuất; từng hàng hỗ trợ chọn style, phóng đến và ẩn/hiện.
+
+Ẩn riêng **Khu chế xuất** làm nhóm công nghiệp giảm chính xác từ 462 xuống 457 layer và bộ lọc chuyển thành 0/5; bật lại khôi phục đầy đủ 462/462 layer cùng tổng bản đồ 2764 layer.

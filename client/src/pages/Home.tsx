@@ -33,6 +33,7 @@ import ToolDock, { type ToolId } from "@/components/webgis/ToolDock";
 import { useTheme } from "@/contexts/ThemeContext";
 import { DEFAULT_LAYERS } from "@/data/mockLayers";
 import { buildNorthSouthRailLayers, buildVietnamPortLayers } from "@/data/detailedTransportLayers";
+import { buildIndustrialLayers } from "@/data/industrialLayers";
 import {
   clearWorkspace,
   createDefaultLayers,
@@ -53,6 +54,7 @@ import type {
   ExpresswayRegion,
   ExportFormat,
   FitRequest,
+  IndustrialCategory,
   LayerGeometryKind,
   LayerStyle,
   MapLayerDefinition,
@@ -68,6 +70,7 @@ const UPLOAD_COLORS = ["#4F46A5", "#C24172", "#0F766E", "#B45309", "#2563A8"];
 const VIETNAM_PROVINCES_GEOJSON_URL = "/manus-storage/vietnam_provinces_784b7ca6.geojson";
 const VIETNAM_PORTS_GEOJSON_URL = "/manus-storage/vietnam-ports_d1c58163.geojson";
 const NORTH_SOUTH_RAILWAY_GEOJSON_URL = "/manus-storage/north-south-railway_ea0e2adb.geojson";
+const VIETNAM_INDUSTRIAL_GEOJSON_URL = "/manus-storage/vietnam-industrial-zones_df5dd361.geojson";
 const VIETNAM_EXPRESSWAYS_GEOJSON_URL = "/manus-storage/vietnam-expressways-by-name_945d1a73.geojson";
 const HCMC_RING_ROADS_GEOJSON_URL = "/manus-storage/hcmc-road-system_67f17dbd.geojson";
 const HANOI_RING_ROADS_GEOJSON_URL = "/manus-storage/hanoi-road-system_d9559e5d.geojson";
@@ -351,6 +354,15 @@ export default function Home() {
           layerId: layer.id,
         }];
       }
+      if (layer.group === "industrial") {
+        return [{
+          id: `industrial-${layer.id}`,
+          name: layer.name,
+          secondary: layer.tag,
+          kind: "route",
+          layerId: layer.id,
+        }];
+      }
       if (layer.group !== "stations") return [];
       return layer.geojson.features.flatMap((feature, index) => {
         if (feature.geometry?.type !== "Point") return [];
@@ -498,6 +510,12 @@ export default function Home() {
         label: "Đường sắt Bắc–Nam",
         groups: ["northSouthRail", "northSouthRailStations"] as const,
         build: buildNorthSouthRailLayers,
+      },
+      {
+        url: VIETNAM_INDUSTRIAL_GEOJSON_URL,
+        label: "Khu công nghiệp Việt Nam",
+        groups: ["industrial"] as const,
+        build: buildIndustrialLayers,
       },
     ] as const;
     const loadTransportSystems = async () => {
@@ -694,6 +712,12 @@ export default function Home() {
   const setPortCategoryVisibility = useCallback((category: PortCategory, visible: boolean) => {
     setLayers((current) => current.map((layer) =>
       layer.group === "ports" && layer.portCategory === category ? { ...layer, visible } : layer,
+    ));
+  }, []);
+
+  const setIndustrialCategoryVisibility = useCallback((category: IndustrialCategory, visible: boolean) => {
+    setLayers((current) => current.map((layer) =>
+      layer.group === "industrial" && layer.industrialCategory === category ? { ...layer, visible } : layer,
     ));
   }, []);
 
@@ -1221,6 +1245,7 @@ export default function Home() {
           onTodSizeVisibility={setTodSizeVisibility}
           onExpresswayRegionVisibility={setExpresswayRegionVisibility}
           onPortCategoryVisibility={setPortCategoryVisibility}
+          onIndustrialCategoryVisibility={setIndustrialCategoryVisibility}
           favorites={favorites}
           onFitFavorite={fitFavorite}
           onRemoveFavorite={(id) => setFavorites((current) => current.filter((favorite) => favorite.id !== id))}

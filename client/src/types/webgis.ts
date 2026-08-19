@@ -17,6 +17,9 @@ export type ExpresswayRegion = "north" | "central" | "south";
 /** Phân loại hiển thị cho các cảng có tên trong tập dữ liệu hạ tầng quốc gia. */
 export type PortCategory = "seaport" | "riverport" | "dryport" | "airport";
 
+/** Phân nhóm không gian công nghiệp được xác định từ tên đối tượng trong KML. */
+export type IndustrialCategory = "industrial_zone" | "industrial_cluster" | "export_processing_zone";
+
 export type MapRegionPreset = "vietnam" | "hcmc" | "dong-nai" | "binh-duong";
 
 export interface MeasurementSummary {
@@ -33,6 +36,7 @@ export type LayerGroupId =
   | "northSouthRail"
   | "northSouthRailStations"
   | "ports"
+  | "industrial"
   | "metro"
   | "stations"
   | "hanoiMetro"
@@ -79,6 +83,8 @@ export interface MapLayerDefinition {
   ctCodes?: string[];
   /** Loại cảng, chỉ áp dụng cho các layer thuộc nhóm `ports`. */
   portCategory?: PortCategory;
+  /** Loại hình khu công nghiệp, chỉ áp dụng cho nhóm `industrial`. */
+  industrialCategory?: IndustrialCategory;
   /** Tăng khi GeoJSON nạp bất đồng bộ thay đổi để MapCanvas dựng lại layer Leaflet. */
   dataRevision?: number;
 }

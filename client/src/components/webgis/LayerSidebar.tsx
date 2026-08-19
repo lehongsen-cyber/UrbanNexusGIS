@@ -17,6 +17,7 @@ import {
   CircleDot,
   Eye,
   EyeOff,
+  Factory,
   FileArchive,
   Focus,
   Gauge,
@@ -35,6 +36,7 @@ import {
 import type {
   BasemapId,
   ExpresswayRegion,
+  IndustrialCategory,
   LayerGroupId,
   MapLayerDefinition,
   MapFavorite,
@@ -55,6 +57,7 @@ interface LayerSidebarProps {
   onTodSizeVisibility: (size: TodSizeFilter, visible: boolean) => void;
   onExpresswayRegionVisibility: (region: ExpresswayRegion, visible: boolean) => void;
   onPortCategoryVisibility: (category: PortCategory, visible: boolean) => void;
+  onIndustrialCategoryVisibility: (category: IndustrialCategory, visible: boolean) => void;
   favorites: MapFavorite[];
   onFitFavorite: (favorite: MapFavorite) => void;
   onRemoveFavorite: (id: string) => void;
@@ -116,6 +119,13 @@ const GROUPS: GroupMeta[] = [
     subtitle: "Cảng, bến và đầu mối hàng hải",
     color: "#0C7C75",
     icon: Anchor,
+  },
+  {
+    id: "industrial",
+    title: "Khu công nghiệp & KCX",
+    subtitle: "KCN · CCN · Khu chế xuất",
+    color: "#B26132",
+    icon: Factory,
   },
   {
     id: "hanoiMetro",
@@ -290,11 +300,13 @@ function LayerGroup({
   todSizeFilters,
   expresswayRegionFilters,
   portCategoryFilters,
+  industrialCategoryFilters,
   onMetroStatusVisibility,
   onTodGroupVisibility,
   onTodSizeVisibility,
   onExpresswayRegionVisibility,
   onPortCategoryVisibility,
+  onIndustrialCategoryVisibility,
 }: {
   meta: GroupMeta;
   layers: MapLayerDefinition[];
@@ -308,11 +320,13 @@ function LayerGroup({
   todSizeFilters: Array<{ size: Exclude<TodSizeFilter, "all">; total: number; visible: number }>;
   expresswayRegionFilters: Array<{ region: ExpresswayRegion; label: string; total: number; visible: number }>;
   portCategoryFilters: Array<{ category: PortCategory; label: string; total: number; visible: number }>;
+  industrialCategoryFilters: Array<{ category: IndustrialCategory; label: string; total: number; visible: number }>;
   onMetroStatusVisibility: (status: string, visible: boolean) => void;
   onTodGroupVisibility: (group: string, visible: boolean) => void;
   onTodSizeVisibility: (size: TodSizeFilter, visible: boolean) => void;
   onExpresswayRegionVisibility: (region: ExpresswayRegion, visible: boolean) => void;
   onPortCategoryVisibility: (category: PortCategory, visible: boolean) => void;
+  onIndustrialCategoryVisibility: (category: IndustrialCategory, visible: boolean) => void;
 }) {
   // Hơn một nghìn lớp chỉ mở khi người dùng cần, để canvas và overview luôn dễ đọc.
   const [expanded, setExpanded] = useState(false);
@@ -442,6 +456,19 @@ function LayerGroup({
               })}
             </div>
           )}
+          {meta.id === "industrial" && (
+            <div className="group-filter-panel industrial-filter" aria-label="Lọc khu công nghiệp theo loại hình">
+              <div className="metro-filter-heading"><span>Lọc theo loại hình</span><small>KCN · CCN · Khu chế xuất</small></div>
+              {industrialCategoryFilters.map((item) => {
+                const allVisible = item.visible === item.total;
+                return (
+                  <button key={item.category} type="button" className={allVisible ? "is-active" : ""} onClick={() => onIndustrialCategoryVisibility(item.category, !allVisible)} aria-pressed={allVisible}>
+                    <span>{item.label}</span><strong>{item.visible}/{item.total}</strong>{allVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <div className="layer-list">
             {layers.map(renderLayerRow)}
           </div>
@@ -464,6 +491,7 @@ export default function LayerSidebar({
   onTodSizeVisibility,
   onExpresswayRegionVisibility,
   onPortCategoryVisibility,
+  onIndustrialCategoryVisibility,
   favorites,
   onFitFavorite,
   onRemoveFavorite,
@@ -560,6 +588,17 @@ export default function LayerSidebar({
     ];
     return definitions.map((definition) => {
       const categoryLayers = layers.filter((layer) => layer.group === "ports" && layer.portCategory === definition.category);
+      return { ...definition, total: categoryLayers.length, visible: categoryLayers.filter((layer) => layer.visible).length };
+    });
+  }, [layers]);
+  const industrialCategoryFilters = useMemo(() => {
+    const definitions: Array<{ category: IndustrialCategory; label: string }> = [
+      { category: "industrial_zone", label: "Khu công nghiệp" },
+      { category: "industrial_cluster", label: "Cụm công nghiệp" },
+      { category: "export_processing_zone", label: "Khu chế xuất" },
+    ];
+    return definitions.map((definition) => {
+      const categoryLayers = layers.filter((layer) => layer.group === "industrial" && layer.industrialCategory === definition.category);
       return { ...definition, total: categoryLayers.length, visible: categoryLayers.filter((layer) => layer.visible).length };
     });
   }, [layers]);
@@ -775,11 +814,13 @@ export default function LayerSidebar({
                 todSizeFilters={todSizeFilters}
                 expresswayRegionFilters={expresswayRegionFilters}
                 portCategoryFilters={portCategoryFilters}
+                industrialCategoryFilters={industrialCategoryFilters}
                 onMetroStatusVisibility={onMetroStatusVisibility}
                 onTodGroupVisibility={onTodGroupVisibility}
                 onTodSizeVisibility={onTodSizeVisibility}
                 onExpresswayRegionVisibility={onExpresswayRegionVisibility}
                 onPortCategoryVisibility={onPortCategoryVisibility}
+                onIndustrialCategoryVisibility={onIndustrialCategoryVisibility}
               />
             ))}
           </div>
