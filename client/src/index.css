@@ -3597,14 +3597,15 @@ white-space: nowrap;
 .tool-dock-rail button:hover, .tool-dock-rail button.is-active { color: #fff; background: var(--navy-700); }
 .tool-dock-rail button.is-active::after { position: absolute; top: 7px; right: 0; bottom: 7px; width: 3px; content: ""; background: var(--amber); }
 .tool-dock-rail button.is-separated { margin-top: auto; border-top: 1px solid rgba(255,255,255,.18); }
-.tool-dock-panel { position: relative; width: 260px; margin: 12px 0; overflow: hidden auto; color: var(--ink); background: var(--paper); box-shadow: -10px 0 28px rgba(0,41,69,.16); pointer-events: auto; }
+.tool-dock-panel { position: relative; width: 260px; margin: 12px 0; overflow: hidden auto; color: #d8eaf2; background: #071a28; box-shadow: -10px 0 28px rgba(0, 15, 26, .38); pointer-events: auto; }
 .tool-dock-panel-head { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 10px 13px; color: #fff; background: var(--navy-950); border-bottom: 3px solid var(--amber); }
 .tool-dock-panel-head small { display: block; font-size: 8px; letter-spacing: .12em; opacity: .72; }
 .tool-dock-panel-head strong { font-family: "Barlow Condensed", sans-serif; font-size: 18px; letter-spacing: .04em; text-transform: uppercase; }
 .tool-dock-panel-head button { display: grid; width: 30px; height: 30px; place-items: center; color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.32); }
-.tool-dock-panel-body { padding: 12px; }
+.tool-dock-panel-body { min-height: 100%; padding: 12px; background: #071a28; }
 .tool-dock-panel-body .drawing-toolbar, .tool-dock-panel-body .measure-toolbar, .tool-dock-panel-body .style-panel { position: static; width: auto; max-height: none; box-shadow: none; border: 0; }
 .tool-dock-panel-body .style-panel { display: block; transform: none; opacity: 1; pointer-events: auto; }
+.tool-dock-panel-body .style-panel, .tool-dock-panel-body .measure-toolbar, .tool-dock-panel-body .drawing-toolbar { color: #d8eaf2; background: transparent; }
 .tool-dock-empty { margin: 0; color: var(--muted-ink); font-size: 12px; line-height: 1.55; }
 .tool-dock-export-stack { display: grid; gap: 12px; }
 .quick-color-swatches { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
@@ -3654,11 +3655,18 @@ white-space: nowrap;
 .infrastructure-category-card strong { display: block; color: #f4f9fb; font-family: "Barlow Condensed", sans-serif; font-size: 14px; letter-spacing: .02em; text-transform: uppercase; }
 .infrastructure-category-card span { display: block; margin-top: 2px; color: #8fb4c5; font-size: 10px; }
 .infrastructure-category-card > small { grid-column: 1 / -1; color: #6f99ac; font-size: 9px; line-height: 1.25; }
+.infrastructure-category-card:hover { border-color: color-mix(in srgb, var(--category-color) 56%, rgba(129, 186, 211, .16)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.025); }
 .progress-filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .progress-filter-chips button { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 4px 7px; color: #90b6c8; font: 600 10px/1 "IBM Plex Sans", sans-serif; background: rgba(5, 17, 28, .6); border: 1px solid rgba(117, 177, 203, .2); border-radius: 999px; }
 .progress-filter-chips button.is-active { color: #edf8fc; background: rgba(31, 95, 122, .42); border-color: rgba(34, 198, 214, .56); }
 .progress-filter-chips i { width: 6px; height: 6px; border-radius: 50%; }
 .progress-filter-chips strong { color: #f5c542; font-size: 10px; }
+
+/* Focus dễ nhận biết và tôn trọng thiết lập giảm chuyển động. */
+button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 2px solid #f5c542; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
 .basemap-block { background: rgba(11, 38, 55, .82); }
 .basemap-switcher { overflow: hidden; border-color: rgba(112, 169, 196, .22); border-radius: 7px; }
 .basemap-switcher button { color: #9fc2d1; background: rgba(5, 20, 32, .86); }
@@ -3714,10 +3722,17 @@ white-space: nowrap;
 .legend-tod { width: 11px; height: 11px; background: rgba(233, 120, 54, .55); border: 1px solid #e97836; border-radius: 2px; }
 
 @media (max-width: 700px) {
+  .app-header { display: grid; grid-template-columns: 106px minmax(0, 1fr) 40px; gap: 8px; min-height: 58px; padding: 6px 9px; }
+  .header-actions { display: contents; }
+  .header-search-controls { grid-column: 2; min-width: 0; width: 100%; }
+  .header-search-controls .map-search { width: 100%; min-width: 0; }
+  .header-fit-button { grid-column: 3; width: 40px; min-width: 40px; height: 40px; padding: 0; }
+  .header-fit-button span { display: none; }
   .brand-lockup-minimal { min-width: 0; gap: 8px; }
-  .brand-lockup-minimal .brand-symbol { width: 38px; height: 38px; border-radius: 10px; }
-  .brand-lockup-minimal .brand-copy strong { font-size: 14px; }
-  .brand-lockup-minimal .brand-copy span { max-width: 138px; overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+  .brand-lockup-minimal .brand-symbol { width: 34px; height: 34px; border-radius: 9px; }
+  .brand-lockup-minimal .brand-symbol svg { width: 24px; height: 24px; }
+  .brand-lockup-minimal .brand-copy strong { display: block; overflow: hidden; font-size: 12px; letter-spacing: -.04em; text-overflow: clip; white-space: nowrap; }
+  .brand-lockup-minimal .brand-copy span { max-width: 64px; overflow: hidden; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
   .sidebar-edge-toggle { top: 10px; left: 10px; }
   .sidebar-edge-toggle.is-open { left: 0; }
   .overview-card { margin: 8px; }

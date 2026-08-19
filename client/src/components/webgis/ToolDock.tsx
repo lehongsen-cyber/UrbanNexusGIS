@@ -37,7 +37,7 @@ export default function ToolDock({ activeTool, onActiveToolChange, panels }: Too
   return (
     <aside className={`tool-dock ${activeTool ? "is-open" : ""}`} aria-label="Dock công cụ bản đồ">
       {activeTool && (
-        <section className="tool-dock-panel" aria-label={`Công cụ ${TOOLS.find((tool) => tool.id === activeTool)?.label ?? ""}`}>
+        <section className="tool-dock-panel" role="dialog" aria-modal="false" aria-label={`Công cụ ${TOOLS.find((tool) => tool.id === activeTool)?.label ?? ""}`}>
           <header className="tool-dock-panel-head">
             <div>
               <small>CÔNG CỤ BẢN ĐỒ</small>

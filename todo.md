@@ -146,6 +146,13 @@
 - [x] Làm mới Leaflet canvas sau transition để bản đồ lấp đầy phần không gian sidebar thu gọn.
 - [x] Kiểm thử desktop/mobile, build và xuất bản checkpoint.
 
+## Cải thiện UI/UX theo UI/UX Pro Max
+
+- [x] Nghiên cứu framework UI/UX Pro Max từ nguồn người dùng cung cấp.
+- [x] Đánh giá các vấn đề UX còn lại trong UrbanNexus và chọn cải tiến không đổi logic GIS.
+- [x] Áp dụng hierarchy, feedback, accessibility và responsive phù hợp.
+- [x] Kiểm thử desktop/mobile, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

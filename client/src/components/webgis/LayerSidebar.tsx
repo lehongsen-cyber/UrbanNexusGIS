@@ -561,14 +561,19 @@ export default function LayerSidebar({
               {nationalCategories.map((category) => {
                 const Icon = category.icon;
                 return (
-                  <div className="infrastructure-category-card" key={category.title} style={{ "--category-color": category.color } as CSSProperties}>
+                  <article
+                    className="infrastructure-category-card"
+                    key={category.title}
+                    title={`${category.title}: ${category.detail}. ${category.visible} trên ${category.total} lớp đang hiển thị.`}
+                    style={{ "--category-color": category.color } as CSSProperties}
+                  >
                     <Icon size={15} />
                     <div>
                       <strong>{category.title}</strong>
                       <span>{category.visible}/{category.total} lớp</span>
                     </div>
                     <small>{category.detail}</small>
-                  </div>
+                  </article>
                 );
               })}
             </div>
@@ -607,6 +612,8 @@ export default function LayerSidebar({
                     type="button"
                     className={basemap === option.id ? "is-active" : ""}
                     onClick={() => onBasemapChange(option.id)}
+                    title={`Chuyển nền bản đồ sang ${option.label}`}
+                    aria-label={`Chuyển nền bản đồ sang ${option.label}`}
                     aria-pressed={basemap === option.id}
                   >
                     <Icon size={14} />
