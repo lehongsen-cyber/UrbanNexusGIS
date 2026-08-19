@@ -178,6 +178,12 @@
 - [x] Thay card bằng điều khiển nhanh Tuyến Metro, Nhà ga và Khu TOD.
 - [x] Kiểm thử sidebar, build và xuất bản checkpoint.
 
+## Rút gọn header
+
+- [x] Bỏ ô tọa độ và nút Toàn Việt Nam khỏi header.
+- [x] Cân lại không gian tìm kiếm và toggle Light/Dark.
+- [x] Kiểm thử header, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

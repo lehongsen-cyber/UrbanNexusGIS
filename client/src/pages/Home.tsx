@@ -7,11 +7,9 @@ import JSZip from "jszip";
 import { kml as kmlToGeoJson } from "@tmcw/togeojson";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import {
-  Crosshair,
   Database,
   HardDriveDownload,
   Layers3,
-  LocateFixed,
   MousePointer2,
   PanelLeftClose,
   PanelLeftOpen,
@@ -1128,13 +1126,6 @@ export default function Home() {
               onSelect={selectSearchEntry}
               onToggleFavorite={toggleSearchFavorite}
             />
-            <div className="coordinate-readout header-coordinate-readout">
-              <Crosshair size={14} />
-              <div>
-                <strong>{coordinates.lat.toFixed(5)}°N</strong>
-                <span>{coordinates.lng.toFixed(5)}°E</span>
-              </div>
-            </div>
           </div>
           <button
             type="button"
@@ -1146,14 +1137,6 @@ export default function Home() {
           >
             {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
             <span>{theme === "dark" ? "LIGHT" : "DARK"}</span>
-          </button>
-          <button
-            type="button"
-            className="header-fit-button"
-            onClick={fitVietnam}
-          >
-            <LocateFixed size={16} />
-            <span>Toàn Việt Nam</span>
           </button>
         </div>
       </header>
