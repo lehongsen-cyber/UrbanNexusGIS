@@ -184,6 +184,11 @@
 - [x] Cân lại không gian tìm kiếm và toggle Light/Dark.
 - [x] Kiểm thử header, build và xuất bản checkpoint.
 
+## Rút gọn canvas
+
+- [x] Bỏ chip hướng dẫn chọn lớp khỏi bản đồ.
+- [x] Kiểm thử canvas, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

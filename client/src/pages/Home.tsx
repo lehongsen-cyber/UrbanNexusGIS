@@ -1218,13 +1218,6 @@ export default function Home() {
             <small>Nét đứt · thi công / quy hoạch</small>
           </aside>
 
-          {!selectedLayer && !measurementMode && !measurement && (
-            <div className="map-help-chip">
-              <MousePointer2 size={14} />
-              <span>Chọn một lớp trên bản đồ hoặc danh mục để chỉnh hiển thị</span>
-            </div>
-          )}
-
         </section>
         <ToolDock
           activeTool={activeTool}
