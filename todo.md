@@ -153,6 +153,12 @@
 - [x] Áp dụng hierarchy, feedback, accessibility và responsive phù hợp.
 - [x] Kiểm thử desktop/mobile, build và xuất bản checkpoint.
 
+## Làm sạch nhãn nguồn dữ liệu
+
+- [x] Kiểm kê mọi nhãn nguồn bên thứ ba trong code, data, popup và export.
+- [x] Xóa hoặc thay bằng nhãn dữ liệu trung tính, không chứa tên nguồn; kiểm tra giao diện không còn từ khóa Biggee.
+- [x] Kiểm tra tìm kiếm, popup, sidebar, export, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
@@ -175,11 +181,11 @@
 - [x] Đồng bộ nhãn, thứ tự, đếm lớp và hành vi mở rộng sidebar giữa hai hệ Metro.
 - [x] Kiểm thử sidebar, phóng tuyến/ga, build và checkpoint mới.
 
-## Thay thế toàn bộ Metro TP.HCM bằng Biggee
+## Thay thế toàn bộ dữ liệu Metro TP.HCM
 
-- [x] Kiểm kê số tuyến, ga, nhóm và thuộc tính trong tệp KML Biggee mới.
+- [x] Kiểm kê số tuyến, ga, nhóm và thuộc tính trong tệp KML Metro mới.
 - [x] Loại toàn bộ layer, nhóm ga, metadata và geometry Metro TP.HCM cũ.
-- [x] Nạp riêng toàn bộ tuyến và ga từ KML Biggee vào lớp Metro TP.HCM.
+- [x] Nạp riêng toàn bộ tuyến và ga từ KML Metro vào lớp Metro TP.HCM.
 - [x] Đồng bộ sidebar, tìm kiếm, bộ lọc MRT và LocalStorage với tập dữ liệu thay thế.
 - [x] Kiểm thử tuyến/ga, tìm kiếm, build và checkpoint mới.
 
@@ -221,20 +227,20 @@
 
 ## Tinh gọn Metro TP.HCM và sidebar
 
-- [x] Rà soát tuyến/ga TP.HCM trùng giữa nguồn nền và KML Biggee để định nghĩa hợp nhất duy nhất.
-- [x] Ưu tiên geometry và ga Biggee khi trùng; bỏ các lớp bổ sung gây lặp trong danh mục TP.HCM.
-- [x] Chuẩn hóa nhãn Metro TP.HCM/Hà Nội, loại bỏ toàn bộ chữ “Biggee” khỏi giao diện.
+- [x] Rà soát tuyến/ga TP.HCM trùng giữa dữ liệu nền và KML Metro để định nghĩa hợp nhất duy nhất.
+- [x] Ưu tiên geometry và ga cập nhật khi trùng; bỏ các lớp bổ sung gây lặp trong danh mục TP.HCM.
+- [x] Chuẩn hóa nhãn Metro TP.HCM/Hà Nội, loại bỏ toàn bộ tên nguồn khỏi giao diện.
 - [x] Loại bỏ khối “Phóng nhanh theo vùng” khỏi sidebar.
 - [x] Thêm toggle nhanh ẩn/hiện toàn bộ lớp nhà ga đang hiển thị.
 - [x] Mở rộng chỉ mục tìm kiếm cho 444 vị trí ga TP.HCM mới.
 - [x] Phân nhóm MRT-1 đến MRT-10 trong danh mục Metro TP.HCM.
 - [x] Kiểm thử dữ liệu, sidebar, tìm kiếm, build và checkpoint mới.
 
-## Metro TP.HCM Biggee và cấu trúc sidebar
+## Metro TP.HCM và cấu trúc sidebar
 
-- [x] Kiểm kê geometry, tên tuyến và ga trong MetroTP.HCM[Biggee.vn].kml.
-- [x] Đối chiếu từng tuyến/ga Biggee với Metro TP.HCM hiện có và ghi nhận mức độ bao phủ.
-- [x] Ưu tiên geometry/ga từ Biggee, chỉ giữ geometry cũ cho tuyến hoặc phần tuyến chưa có trong Biggee.
+- [x] Kiểm kê geometry, tên tuyến và ga trong tệp Metro TP.HCM.
+- [x] Đối chiếu từng tuyến/ga cập nhật với Metro TP.HCM hiện có và ghi nhận mức độ bao phủ.
+- [x] Ưu tiên geometry/ga cập nhật, chỉ giữ geometry cũ cho tuyến hoặc phần tuyến chưa có dữ liệu mới.
 - [x] Sắp xếp lại sidebar theo: điều khiển → yêu thích → công cụ → hạ tầng quốc gia → Metro Hà Nội → Metro TP.HCM → TOD → đường bộ → shape.
 - [x] Kiểm thử tuyến/ga TP.HCM, thứ tự sidebar, build và checkpoint mới.
 
@@ -269,7 +275,7 @@
 ## TOD, vùng miền và hiệu ứng layer
 
 - [x] Kiểm kê Placemark TOD trong TL-TT-LTVÀTOD(6).kmz và chuyển geometry phù hợp sang GeoJSON.
-- [x] Thay các polygon TOD mock bằng vùng TOD nguồn KMZ, có tên và thuộc tính nguồn rõ ràng.
+- [x] Thay các polygon TOD mock bằng vùng TOD KMZ, có tên và thuộc tính rõ ràng.
 - [x] Chuẩn hóa màu Metro: đang khai thác, đang triển khai và đề xuất/quy hoạch.
 - [x] Thêm bộ lọc phóng nhanh TP.HCM, Đồng Nai và Bình Dương.
 - [x] Sửa hiệu ứng shadow, neon glow và highlight để SVG/Canvas Leaflet phản hồi trực quan.
@@ -306,7 +312,7 @@
 - TOD/vùng miền: nạp 564 polygon TOD thuộc 4 nhóm từ KMZ nguồn; nút TP.HCM xác nhận đưa canvas vào khung phân tích đô thị–vùng phụ cận.
 - Hiệu ứng SVG: lỗi gắn class trước `addTo(map)` đã được sửa. Kiểm thử Metro số 1 xác nhận shadow, glow và highlight cùng hoạt động; tuyến focus có blur đa lớp, nét 8,2px/opacity 1, các lớp khác bị làm mờ 0,06/1px.
 - Tra cứu mới: bộ lọc “Đề xuất” chuyển đúng từ 2/2 sang 0/2 và tổng tuyến Metro từ 8/8 xuống 6/8. Tìm “Bến Thành” trả về tuyến và ga; chọn Nhà Hát Thành Phố tự phóng đến tọa độ ga với zoom 15.
-- Popup TOD: click Polygon_001 của TOD Bắc Hải mở bảng gồm nhóm quy hoạch, loại đối tượng, tên polygon và nguồn `TL-TT-LTVÀTOD(6).kmz`.
+- Popup TOD: click Polygon_001 của TOD Bắc Hải mở bảng gồm nhóm quy hoạch, loại đối tượng và tên polygon.
 - Yêu thích/shape: đã lưu vị trí con trỏ vào LocalStorage; hình tròn được tạo bằng hai click, trở thành lớp `SHAPE`, tự mở Style Panel với màu, nét liền/gạch/chấm, opacity và ba hiệu ứng hiện hữu.
 - Khôi phục: tải lại ứng dụng vẫn có danh sách yêu thích và `Shape vẽ tay` với hình tròn đã tạo. Popup `TOD Bắc Hải / Polygon_001` hiển thị 3 tuyến và 4 ga gần nhất, bao gồm khoảng cách xấp xỉ theo km/m.
 - Bộ lọc TOD: ẩn `TOD Bắc Hải` chuyển đúng 1/1 sang 0/1, giảm nhóm quy mô nhỏ từ 3/3 xuống 2/3; bật lại khôi phục toàn bộ. Build production, desktop và mobile đều xác nhận không có lỗi TypeScript hay runtime mới.
@@ -317,9 +323,9 @@
 - Nhập shape: tải lại GeoJSON vừa xuất tạo thêm một lớp `SHAPE · NHẬP`, tự phóng đến geometry, mở Style Panel và giữ đầy đủ trường đổi tên/các điều khiển style; số shape tăng từ 1 lên 2.
 - Xác minh kỹ thuật: TypeScript check và production build hoàn tất thành công; console sau nhập shape không ghi nhận lỗi runtime mới.
 - Metro Hà Nội: thao tác phóng lớp đưa bản đồ tới vùng Hà Nội với dữ liệu 22 tuyến và 652 ga hiển thị trong phạm vi 10 km, xác nhận geometry KML được nạp đúng vị trí.
-- Metro TP.HCM Biggee: kiểm kê 18 hướng tuyến và 444 vị trí ga. Năm hướng tuyến khớp ID được ưu tiên geometry Biggee; 12 hướng tuyến chỉ có trong Biggee được bổ sung; ba tuyến gốc không có hướng tuyến trùng tiếp tục giữ METROTP.HCM.kmz.
+- Metro TP.HCM: kiểm kê 18 hướng tuyến và 444 vị trí ga. Năm hướng tuyến khớp ID được ưu tiên geometry cập nhật; 12 hướng tuyến bổ sung được nạp thêm; ba tuyến gốc không có hướng tuyến trùng tiếp tục giữ geometry hiện có.
 - Sidebar mới: điều khiển/yêu thích/shape/import đặt ở đầu; sau đó là ĐSTĐC → Metro Hà Nội → Metro TP.HCM (kèm lọc trạng thái tại chỗ) → ga TP.HCM → TOD (kèm lọc tại chỗ) → đường vành đai/cao tốc → shape vẽ tay.
-- Kiểm thử Metro Biggee: phóng Metro số 1 hiển thị hành lang Bến Thành–Suối Tiên theo geometry KML Biggee ở zoom khu vực; danh mục Metro TP.HCM có 20 tuyến (8 nguồn nền + 12 hướng tuyến Biggee), bộ lọc trạng thái nằm đúng trong nhóm Metro TP.HCM.
+- Kiểm thử Metro: phóng Metro số 1 hiển thị hành lang Bến Thành–Suối Tiên theo geometry KML ở zoom khu vực; danh mục Metro TP.HCM có 20 tuyến, bộ lọc trạng thái nằm đúng trong nhóm Metro TP.HCM.
 - Kiểm thử cuối: TypeScript và production build thành công; desktop xác nhận sidebar giữ các control ở đầu, map toàn Việt Nam và lớp ĐSTĐC/ga quốc gia hoạt động ổn định khi nạp 48 lớp hệ thống.
 - Tinh gọn: khối “Phóng nhanh theo vùng” không còn xuất hiện; danh mục còn 40 lớp do 9 lớp ga TP.HCM cũ được hợp nhất thành 1 lớp gồm 478 vị trí (ưu tiên nguồn cập nhật, giữ 34 ga nền không trùng).
 - Toggle ga: nút `Ẩn nhanh toàn bộ nhà ga` lập tức đưa số marker Leaflet về 0; nút chuyển trạng thái để có thể bật lại lớp ga hợp nhất.
@@ -333,7 +339,7 @@
 - Kiểm thử cuối: TypeScript và production build thành công; ảnh desktop xác nhận toàn bộ marker ga dọc hành lang Bắc–Nam xuất hiện độc lập, không còn marker mang số lượng cụm.
 - Chẩn đoán LatLng: stack lỗi chỉ ra `map.fitBounds(VIETNAM_BOUNDS)` chạy trong lúc Leaflet nhận viewport không hợp lệ sau HMR/ErrorBoundary. MapCanvas nay chờ canvas có kích thước hữu hạn trước mọi `fitBounds`/`flyTo`, bọc action an toàn và lọc mọi GeoJSON có tọa độ không hữu hạn hoặc ngoài biên WGS84.
 - Kiểm thử sửa lỗi: tải trực tiếp `/?from_webdev=1` hiện render đầy đủ sidebar và canvas thay vì ErrorBoundary; thao tác phóng `Đường sắt tốc độ cao Bắc–Nam` hoàn tất ổn định, không tái xuất lỗi Invalid LatLng.
-- Thay thế Metro TP.HCM: tất cả tuyến và ga ứng dụng hiện lấy từ `MetroTP.HCM[Biggee.vn].kml`; xác minh mã nguồn mặc định không còn import hoặc ghép `HCMC_METRO_SOURCE`, `HCMC_BIGGEE_METRO_SOURCE` hay lớp tuyến bổ sung cũ. LocalStorage nâng v4 để trạng thái layer cũ không được áp lại.
+- Thay thế Metro TP.HCM: tất cả tuyến và ga ứng dụng hiện dùng bộ dữ liệu Metro đã chuẩn hóa; xác minh mã nguồn mặc định không còn import hoặc ghép lớp tuyến bổ sung cũ. LocalStorage nâng v4 để trạng thái layer cũ không được áp lại.
 - Bố cục đồng nhất: Metro TP.HCM nay không còn panel trạng thái, MRT tách riêng hay danh mục tuyến phụ. Giống Metro Hà Nội, phần này liệt kê trực tiếp từng tuyến KML; nhóm nhà ga kế tiếp cũng liệt kê theo tuyến và sử dụng cùng hàng điều khiển chọn, phóng đến, ẩn/hiện.
 - Ga tốc độ cao: 22 ga duy nhất được chuyển từ 5 nhóm vùng thành 22 layer riêng lẻ có tên `Ga ĐSTĐC · [tên ga]`; sidebar cho phép chọn, phóng đến và ẩn/hiện từng ga. Ghi chú nguồn KML của Metro TP.HCM đã được gỡ. Production build hoàn tất thành công.
 - Hành chính Việt Nam: 34 ranh giới cấp tỉnh/thành được trích từ Vietnamese Provinces Database, đơn giản hóa còn 1.11 MB và lưu tĩnh tại `/manus-storage/vietnam_provinces_6e8246d4.geojson`. Sidebar đã tải thành công 1/1 layer và hiển thị ranh giới trực tiếp trên nền vệ tinh.

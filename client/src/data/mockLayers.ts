@@ -139,7 +139,7 @@ const METRO_STATUS_STYLE: Record<string, { color: string; dashArray: string; lab
   "Chuẩn bị đầu tư": { color: "#E79400", dashArray: "12 7", label: "Chuẩn bị đầu tư" },
   "Đề xuất": { color: "#C7377A", dashArray: "4 8", label: "Đề xuất" },
   "Liên vùng": { color: "#2878D4", dashArray: "14 7", label: "Kết nối liên vùng" },
-  "Theo Biggee": { color: "#6D28D9", dashArray: "10 5", label: "Mạng lưới mở rộng" },
+  "Mở rộng": { color: "#6D28D9", dashArray: "10 5", label: "Mạng lưới mở rộng" },
 };
 
 function statusStyle(status: string) {
@@ -151,15 +151,15 @@ function statusStyle(status: string) {
 }
 
 /**
- * Metro TP.HCM dùng duy nhất geometry và vị trí ga từ MetroTP.HCM[Biggee.vn].kml.
+ * Metro TP.HCM dùng geometry và vị trí ga đã chuẩn hóa cho ứng dụng.
  * Không ghép, ghi đè hoặc giữ lại bất cứ tuyến/ga nào của các nguồn TP.HCM cũ.
  */
 const HCMC_ROUTE_COLORS = [
   "#6D28D9", "#087E8B", "#C7377A", "#D07112", "#2878D4", "#0C8C57",
   "#A543A1", "#25787E", "#B35D0A", "#3755A6", "#BD335D", "#607D22",
 ];
-type HcmcBiggeeRoute = (typeof HCMC_METRO_DETAILED_SOURCE.routes)[number];
-const hcmcRoutesByGroup = new Map<string, HcmcBiggeeRoute[]>();
+type HcmcMetroRoute = (typeof HCMC_METRO_DETAILED_SOURCE.routes)[number];
+const hcmcRoutesByGroup = new Map<string, HcmcMetroRoute[]>();
 HCMC_METRO_DETAILED_SOURCE.routes.forEach((route) => {
   const previous = hcmcRoutesByGroup.get(route.group) ?? [];
   hcmcRoutesByGroup.set(route.group, [...previous, route]);
@@ -176,12 +176,12 @@ const hcmcMetroLayers: MapLayerDefinition[] = HCMC_METRO_DETAILED_SOURCE.routes.
     group: "metro",
     kind: "line",
     tag: routeCode,
-    description: `Geometry tuyến từ MetroTP.HCM[Biggee.vn].kml · ${route.coordinates.length.toLocaleString("vi-VN")} đỉnh WGS84.`,
+    description: `${route.coordinates.length.toLocaleString("vi-VN")} đỉnh WGS84.`,
     geojson: featureCollection([
       lineFeature(
         routeLabel,
         route.coordinates.map(([longitude, latitude]) => [longitude, latitude] as Coordinate),
-        { source: "MetroTP.HCM[Biggee.vn].kml", routeGroup: route.group, status: "Dữ liệu KML" },
+        { routeGroup: route.group, status: "Dữ liệu KML" },
       ),
     ]),
     style: { strokeColor: color, fillColor: color, weight: 4.2, dashArray: "" },
@@ -237,7 +237,7 @@ function dedupeStationRecords(stations: HcmcStationRecord[]): HcmcStationRecord[
   return kept;
 }
 
-/** Ga TP.HCM lấy duy nhất từ KML Biggee; bản trùng tên–vị trí trong cùng KML được gộp. */
+/** Ga TP.HCM được chuẩn hóa; bản trùng tên–vị trí được gộp. */
 const hcmcStationRecords = dedupeStationRecords(HCMC_METRO_DETAILED_SOURCE.stations.map(
   (station) => ({
     station: [displayStationName(station.name), station.coordinates[0], station.coordinates[1]] as Station,
@@ -262,7 +262,7 @@ const stationLayers: MapLayerDefinition[] = Array.from(hcmcStationsByRoute.entri
       group: "stations",
       kind: "point",
       tag: `GA · ${records.length}`,
-      description: `${records.length} ga của ${routeName} từ MetroTP.HCM[Biggee.vn].kml; các bản ghi trùng tên–vị trí trong cùng KML đã gộp.`,
+      description: `${records.length} ga của ${routeName}; các bản ghi trùng tên–vị trí đã gộp.`,
       geojson: featureCollection(pointFeatures(records.map((record) => record.station))),
       style: {
         strokeColor: color,
