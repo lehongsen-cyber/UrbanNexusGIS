@@ -3696,6 +3696,13 @@ white-space: nowrap;
 .brand-lockup-minimal .brand-copy strong { color: #eaf2f8; font-family: "Space Grotesk", "IBM Plex Sans", sans-serif; font-size: 16px; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; text-transform: none; }
 .brand-lockup-minimal .brand-copy .brand-gis { color: #f2b233; font-style: normal; }
 .brand-lockup-minimal .brand-copy span { display: block; margin-top: 4px; color: #8ca6ba; font-family: "IBM Plex Sans", sans-serif; font-size: 10px; font-weight: 400; line-height: 1; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+
+/* Điều khiển sidebar nằm trên mép canvas, không can thiệp cụm thương hiệu. */
+.sidebar-edge-toggle { position: absolute; z-index: 660; top: 13px; left: 12px; display: grid; width: 32px; height: 32px; place-items: center; color: #e5f0f4; background: #173e55; border: 1px solid rgba(164, 201, 217, .5); border-radius: 7px; box-shadow: 0 5px 13px rgba(0,0,0,.24); transition: transform 160ms var(--ease-out), background 160ms var(--ease-out); }
+.sidebar-edge-toggle:hover { background: #24556e; }
+.sidebar-edge-toggle:active { transform: scale(.96); }
+.sidebar-edge-toggle.is-open { left: 0; transform: translateX(-50%); }
+.sidebar-edge-toggle.is-open:active { transform: translateX(-50%) scale(.96); }
 .map-legend { position: absolute; z-index: 650; right: 66px; bottom: 34px; display: flex; align-items: center; gap: 10px; padding: 7px 10px; color: #d8edf5; font: 600 10px/1 "IBM Plex Sans", sans-serif; background: rgba(5, 20, 31, .9); border: 1px solid rgba(139, 195, 218, .24); border-radius: 7px; box-shadow: 0 8px 20px rgba(1, 11, 19, .32); backdrop-filter: blur(8px); }
 .map-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .map-legend small { padding-left: 9px; color: #83abbc; border-left: 1px solid rgba(139, 195, 218, .2); white-space: nowrap; }
@@ -3711,6 +3718,8 @@ white-space: nowrap;
   .brand-lockup-minimal .brand-symbol { width: 38px; height: 38px; border-radius: 10px; }
   .brand-lockup-minimal .brand-copy strong { font-size: 14px; }
   .brand-lockup-minimal .brand-copy span { max-width: 138px; overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+  .sidebar-edge-toggle { top: 10px; left: 10px; }
+  .sidebar-edge-toggle.is-open { left: 0; }
   .overview-card { margin: 8px; }
   .sidebar-block { margin: 0 8px 9px; }
   .infrastructure-category-grid { grid-template-columns: 1fr 1fr; }

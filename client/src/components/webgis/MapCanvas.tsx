@@ -134,6 +134,7 @@ interface MapCanvasProps {
 
 export interface MapCanvasHandle {
   capture: (format: "png" | "jpeg") => Promise<string>;
+  invalidateSize: () => void;
 }
 
 function calculateDistance(points: L.LatLng[]): number {
@@ -689,6 +690,12 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   useImperativeHandle(
     forwardedRef,
     () => ({
+      invalidateSize: () => {
+        const map = mapRef.current;
+        if (!map) return;
+        // Chờ transition grid/sidebar hoàn tất trước khi Leaflet đọc lại kích thước canvas.
+        window.setTimeout(() => map.invalidateSize({ pan: false, debounceMoveend: true }), 180);
+      },
       capture: async (format) => {
         const target = containerRef.current;
         const map = mapRef.current;

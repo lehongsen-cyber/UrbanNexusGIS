@@ -139,6 +139,13 @@
 - [x] Bọc riêng “GIS” trong wordmark và áp màu amber theo UI mẫu.
 - [x] Kiểm thử header, build và xuất bản checkpoint.
 
+## Khôi phục điều khiển sidebar
+
+- [x] Đặt nút ẩn/hiện ở mép sidebar, tách khỏi cụm thương hiệu header.
+- [x] Nối lại state sidebar hiện có và giữ khả năng mở lại khi đã thu gọn.
+- [x] Làm mới Leaflet canvas sau transition để bản đồ lấp đầy phần không gian sidebar thu gọn.
+- [x] Kiểm thử desktop/mobile, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

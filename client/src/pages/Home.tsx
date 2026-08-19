@@ -13,6 +13,8 @@ import {
   Layers3,
   LocateFixed,
   MousePointer2,
+  PanelLeftClose,
+  PanelLeftOpen,
   Route,
   Wifi,
 } from "lucide-react";
@@ -267,6 +269,10 @@ export default function Home() {
     token: Date.now(),
     preset: "vietnam",
   }));
+
+  useEffect(() => {
+    mapCanvasRef.current?.invalidateSize();
+  }, [sidebarOpen]);
 
   const selectedLayer = useMemo(
     () => layers.find((layer) => layer.id === selectedLayerId) ?? null,
@@ -1195,6 +1201,16 @@ export default function Home() {
             onDrawingComplete={completeDrawing}
             onAdministrativeFeatureSelect={handleAdministrativeFeatureSelect}
           />
+
+          <button
+            type="button"
+            className={`sidebar-edge-toggle ${sidebarOpen ? "is-open" : ""}`}
+            onClick={() => setSidebarOpen((open) => !open)}
+            aria-label={sidebarOpen ? "Thu gọn danh mục lớp" : "Mở danh mục lớp"}
+            title={sidebarOpen ? "Thu gọn sidebar" : "Mở sidebar"}
+          >
+            {sidebarOpen ? <PanelLeftClose size={17} /> : <PanelLeftOpen size={17} />}
+          </button>
 
           <aside className="map-legend" aria-label="Chú giải hạ tầng">
             <span><i className="legend-line legend-rail" />Đường sắt & Metro</span>
