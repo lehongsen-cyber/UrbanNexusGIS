@@ -22,9 +22,14 @@ export function ThemeProvider({
   switchable = false,
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(() => {
-    if (switchable) {
-      const stored = localStorage.getItem("theme");
-      return (stored as Theme) || defaultTheme;
+    if (switchable && typeof window !== "undefined") {
+      try {
+        const stored = window.localStorage?.getItem("theme");
+        return stored === "light" || stored === "dark" ? stored : defaultTheme;
+      } catch {
+        // Một số iframe/preview chặn storage; fallback về theme mặc định để app vẫn render.
+        return defaultTheme;
+      }
     }
     return defaultTheme;
   });
@@ -37,8 +42,12 @@ export function ThemeProvider({
       root.classList.remove("dark");
     }
 
-    if (switchable) {
-      localStorage.setItem("theme", theme);
+    if (switchable && typeof window !== "undefined") {
+      try {
+        window.localStorage?.setItem("theme", theme);
+      } catch {
+        // Theme vẫn đổi trong session hiện tại khi storage không khả dụng.
+      }
     }
   }, [theme, switchable]);
 

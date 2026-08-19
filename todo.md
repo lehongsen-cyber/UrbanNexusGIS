@@ -159,6 +159,19 @@
 - [x] Xóa hoặc thay bằng nhãn dữ liệu trung tính, không chứa tên nguồn; kiểm tra giao diện không còn từ khóa Biggee.
 - [x] Kiểm tra tìm kiếm, popup, sidebar, export, build và xuất bản checkpoint.
 
+## Định hướng UI khác biệt
+
+- [x] Xem nội dung giao diện tham chiếu trong liên kết Facebook; nội dung video bị lớp đăng nhập che nên chỉ sử dụng mô tả công khai làm ngữ cảnh, không sao chép UI chưa quan sát được.
+- [x] So sánh với UrbanNexus hiện tại, lập các hướng visual khác biệt nhưng vẫn phù hợp Web GIS.
+- [x] Đề xuất hướng ưu tiên; người dùng đã chọn chuyển hướng sang AI Agent Depth có Light/Dark.
+
+## Redesign theo AI Agent Depth và Light/Dark
+
+- [x] Phân tích layout, typography, panel và interaction của ai-agent-depth.vercel.app.
+- [x] Thiết kế token theme sáng/tối, trạng thái lưu cục bộ và toggle có thể truy cập.
+- [x] Chuyển phần vỏ UI UrbanNexus sang ngôn ngữ tham chiếu, không đổi data/logic GIS.
+- [x] Kiểm thử desktop/mobile, hai theme, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

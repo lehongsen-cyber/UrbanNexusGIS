@@ -3705,6 +3705,100 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .brand-lockup-minimal .brand-copy .brand-gis { color: #f2b233; font-style: normal; }
 .brand-lockup-minimal .brand-copy span { display: block; margin-top: 4px; color: #8ca6ba; font-family: "IBM Plex Sans", sans-serif; font-size: 10px; font-weight: 400; line-height: 1; letter-spacing: 0; text-transform: none; white-space: nowrap; }
 
+/* Atlas Operations: lớp UI sáng mang tính biên tập, với dark mode tương phản cao. */
+.gis-app-shell {
+  --atlas-paper: #f3f0e8;
+  --atlas-surface: #fbfaf6;
+  --atlas-ink: #17343b;
+  --atlas-muted: #6d7d80;
+  --atlas-line: #d7d1c4;
+  --atlas-teal: #0e706f;
+  --atlas-amber: #c17c28;
+  background: var(--atlas-paper);
+  color: var(--atlas-ink);
+}
+.dark .gis-app-shell {
+  --atlas-paper: #102026;
+  --atlas-surface: #162a31;
+  --atlas-ink: #e8f0ee;
+  --atlas-muted: #a6b9b7;
+  --atlas-line: #2b454b;
+  --atlas-teal: #5cc8b6;
+  --atlas-amber: #e5aa50;
+}
+.gis-app-shell .app-header {
+  background: var(--atlas-surface);
+  border-bottom: 1px solid var(--atlas-line);
+  box-shadow: none;
+}
+.gis-app-shell .app-header::after { background: var(--atlas-teal); opacity: .92; }
+.gis-app-shell .brand-lockup-minimal .brand-copy strong { color: var(--atlas-ink); font-family: Georgia, "Times New Roman", serif; font-size: 17px; letter-spacing: -.035em; }
+.gis-app-shell .brand-lockup-minimal .brand-copy span { color: var(--atlas-muted); }
+.gis-app-shell .brand-lockup-minimal .brand-gis { color: var(--atlas-teal); }
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 11px;
+  color: var(--atlas-ink); background: transparent; border: 1px solid var(--atlas-line); border-radius: 999px;
+  font-family: "IBM Plex Sans", sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .08em;
+  transition: background 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.theme-toggle:hover { color: var(--atlas-surface); background: var(--atlas-ink); border-color: var(--atlas-ink); }
+.theme-toggle:active { transform: scale(.96); }
+.gis-app-shell .header-fit-button { color: #fffdf6; background: var(--atlas-teal); border-color: var(--atlas-teal); box-shadow: none; }
+.gis-app-shell .header-fit-button:hover { filter: brightness(.92); }
+.gis-app-shell .header-search-controls .map-search, .gis-app-shell .header-coordinate-readout { background: var(--atlas-surface); border-color: var(--atlas-line); box-shadow: none; }
+.gis-app-shell .header-coordinate-readout strong, .gis-app-shell .header-coordinate-readout span { color: var(--atlas-ink); }
+.gis-app-shell .layer-sidebar { color: var(--atlas-ink); background: var(--atlas-paper); border-right: 1px solid var(--atlas-line); }
+.gis-app-shell .sidebar-overview, .gis-app-shell .layer-group, .gis-app-shell .sidebar-section, .gis-app-shell .favorites-panel, .gis-app-shell .upload-panel { background: var(--atlas-surface); border-color: var(--atlas-line); box-shadow: none; }
+.gis-app-shell .sidebar-eyebrow, .gis-app-shell .layer-group-subtitle, .gis-app-shell .sidebar-section-label { color: var(--atlas-muted); }
+.gis-app-shell .infrastructure-category-card { background: color-mix(in srgb, var(--atlas-surface) 92%, var(--category-color)); border-color: var(--atlas-line); }
+.gis-app-shell .infrastructure-category-card strong, .gis-app-shell .infrastructure-category-card span, .gis-app-shell .infrastructure-category-card > small { color: var(--atlas-ink); }
+.gis-app-shell .progress-filter-chips button, .gis-app-shell .basemap-switch button { color: var(--atlas-ink); background: transparent; border-color: var(--atlas-line); }
+.gis-app-shell .progress-filter-chips button.is-active, .gis-app-shell .basemap-switch button.is-active { color: #fffdf6; background: var(--atlas-teal); border-color: var(--atlas-teal); }
+.gis-app-shell .tool-dock-rail { background: var(--atlas-surface); border-left: 1px solid var(--atlas-line); box-shadow: none; }
+.gis-app-shell .tool-dock-rail button { color: var(--atlas-muted); }
+.gis-app-shell .tool-dock-rail button.is-active, .gis-app-shell .tool-dock-rail button:hover { color: var(--atlas-teal); background: color-mix(in srgb, var(--atlas-teal) 12%, transparent); }
+.gis-app-shell .tool-dock-panel, .gis-app-shell .tool-dock-panel-body { color: var(--atlas-ink); background: var(--atlas-surface); border-left: 1px solid var(--atlas-line); box-shadow: -12px 0 24px rgba(20, 46, 52, .1); }
+.dark .gis-app-shell .tool-dock-panel, .dark .gis-app-shell .tool-dock-panel-body { box-shadow: -12px 0 24px rgba(0, 0, 0, .23); }
+.gis-app-shell .map-legend { color: var(--atlas-ink); background: color-mix(in srgb, var(--atlas-surface) 94%, transparent); border-color: var(--atlas-line); box-shadow: none; }
+.gis-app-shell .status-bar { color: var(--atlas-muted); background: var(--atlas-surface); border-top-color: var(--atlas-line); }
+.dark .gis-app-shell .leaflet-control-zoom a { color: var(--atlas-ink); background: var(--atlas-surface); border-bottom-color: var(--atlas-line); }
+@media (max-width: 720px) {
+  .theme-toggle { height: 32px; padding: 0 9px; font-size: 9px; }
+  .gis-app-shell .app-header { background: var(--atlas-surface); }
+}
+
+/* Override cuối: các surface cũ chuyển thành “atlas paper” ở Light và petroleum ở Dark. */
+.gis-app-shell .layer-sidebar { background: var(--atlas-paper) !important; color: var(--atlas-ink) !important; border-right-color: var(--atlas-line) !important; }
+.gis-app-shell .overview-card,
+.gis-app-shell .sidebar-block,
+.gis-app-shell .layer-group,
+.gis-app-shell .favorites-block,
+.gis-app-shell .upload-block { background: var(--atlas-surface) !important; border-color: var(--atlas-line) !important; box-shadow: none !important; }
+.gis-app-shell .overview-card::before { background: linear-gradient(140deg, color-mix(in srgb, var(--atlas-teal) 35%, transparent), transparent 67%) !important; }
+.gis-app-shell .overview-card h2,
+.gis-app-shell .sidebar-block-title,
+.gis-app-shell .layer-group-title,
+.gis-app-shell .layer-item-name { color: var(--atlas-ink) !important; }
+.gis-app-shell .overview-stat { background: transparent !important; border-color: var(--atlas-line) !important; }
+.gis-app-shell .overview-stat strong { color: var(--atlas-amber) !important; }
+.gis-app-shell .overview-stat span,
+.gis-app-shell .layer-group-subtitle,
+.gis-app-shell .sidebar-block-title small,
+.gis-app-shell .layer-item-detail,
+.gis-app-shell .upload-copy p { color: var(--atlas-muted) !important; }
+.gis-app-shell .infrastructure-category-card { background: transparent !important; border-color: var(--atlas-line) !important; }
+.gis-app-shell .infrastructure-category-card:hover { background: color-mix(in srgb, var(--atlas-teal) 7%, var(--atlas-surface)) !important; }
+.gis-app-shell .layer-row { border-bottom-color: var(--atlas-line) !important; }
+.gis-app-shell .layer-row:hover { background: color-mix(in srgb, var(--atlas-teal) 7%, transparent) !important; }
+.gis-app-shell .layer-row.is-selected { background: color-mix(in srgb, var(--atlas-teal) 14%, transparent) !important; }
+.gis-app-shell .sidebar-scroll::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--atlas-muted) 42%, transparent); }
+.dark .gis-app-shell .layer-sidebar { background: #102026 !important; }
+.dark .gis-app-shell .overview-card,
+.dark .gis-app-shell .sidebar-block,
+.dark .gis-app-shell .layer-group,
+.dark .gis-app-shell .favorites-block,
+.dark .gis-app-shell .upload-block { background: #162a31 !important; }
+
 /* Điều khiển sidebar nằm trên mép canvas, không can thiệp cụm thương hiệu. */
 .sidebar-edge-toggle { position: absolute; z-index: 660; top: 13px; left: 12px; display: grid; width: 32px; height: 32px; place-items: center; color: #e5f0f4; background: #173e55; border: 1px solid rgba(164, 201, 217, .5); border-radius: 7px; box-shadow: 0 5px 13px rgba(0,0,0,.24); transition: transform 160ms var(--ease-out), background 160ms var(--ease-out); }
 .sidebar-edge-toggle:hover { background: #24556e; }

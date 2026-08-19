@@ -16,6 +16,8 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Route,
+  Moon,
+  Sun,
   Wifi,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -30,6 +32,7 @@ import StylePanel from "@/components/webgis/StylePanel";
 import ShapeExchangePanel from "@/components/webgis/ShapeExchangePanel";
 import AdminDataPanel from "@/components/webgis/AdminDataPanel";
 import ToolDock, { type ToolId } from "@/components/webgis/ToolDock";
+import { useTheme } from "@/contexts/ThemeContext";
 import { DEFAULT_LAYERS } from "@/data/mockLayers";
 import {
   clearWorkspace,
@@ -236,6 +239,7 @@ function safeLayerName(value: string): string {
 }
 
 export default function Home() {
+  const { theme, toggleTheme } = useTheme();
   const [initialWorkspace] = useState(loadWorkspace);
   const [layers, setLayers] = useState<MapLayerDefinition[]>(initialWorkspace.layers);
   const [basemap, setBasemap] = useState<BasemapId>(initialWorkspace.basemap);
@@ -1132,6 +1136,17 @@ export default function Home() {
               </div>
             </div>
           </div>
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
+            aria-pressed={theme === "dark"}
+            title={theme === "dark" ? "LIGHT" : "DARK"}
+          >
+            {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+            <span>{theme === "dark" ? "LIGHT" : "DARK"}</span>
+          </button>
           <button
             type="button"
             className="header-fit-button"
