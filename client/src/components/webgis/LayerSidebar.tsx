@@ -463,6 +463,21 @@ export default function LayerSidebar({
       });
     return Array.from(summary, ([status, value]) => ({ status, ...value }));
   }, [layers]);
+  const metroQuickControls = useMemo(() => {
+    const definitions: Array<{ group: LayerGroupId; label: string; detail: string }> = [
+      { group: "metro", label: "Tuyến Metro", detail: "Hà Nội & TP.HCM" },
+      { group: "stations", label: "Nhà ga", detail: "Điểm ga & đầu mối" },
+      { group: "tod", label: "Khu TOD", detail: "Vùng quanh ga" },
+    ];
+    return definitions.map((definition) => {
+      const groupLayers = groupedLayers[definition.group] ?? [];
+      return {
+        ...definition,
+        total: groupLayers.length,
+        visible: groupLayers.filter((layer) => layer.visible).length,
+      };
+    });
+  }, [groupedLayers]);
   const todGroupFilters = useMemo(() => {
     const summary = new Map<string, { total: number; visible: number }>();
     layers.filter((layer) => layer.group === "tod").forEach((layer) => {
@@ -579,24 +594,30 @@ export default function LayerSidebar({
             </div>
           </section>
 
-          {metroStatusFilters.length > 0 && (
-            <section className="sidebar-block progress-filter-block">
+          <section className="sidebar-block metro-quick-block">
               <div className="sidebar-block-title">
-                <span>Tiến độ Metro</span>
-                <small>Lọc hiển thị nhanh</small>
+                <span>Điều khiển Metro</span>
+                <small>Bật/tắt nhanh</small>
               </div>
-              <div className="progress-filter-chips">
-                {metroStatusFilters.map((item) => {
-                  const allVisible = item.visible === item.total;
+              <div className="metro-quick-grid">
+                {metroQuickControls.map((item) => {
+                  const allVisible = item.total > 0 && item.visible === item.total;
                   return (
-                    <button key={item.status} type="button" className={allVisible ? "is-active" : ""} onClick={() => onMetroStatusVisibility(item.status, !allVisible)}>
-                      <i style={{ background: item.color }} />{item.status}<strong>{item.visible}</strong>
+                    <button
+                      key={item.group}
+                      type="button"
+                      className={allVisible ? "is-active" : ""}
+                      onClick={() => onToggleGroup(item.group, !allVisible)}
+                      aria-pressed={allVisible}
+                    >
+                      <span>{item.label}</span>
+                      <strong>{item.visible}/{item.total}</strong>
+                      <small>{item.detail}</small>
                     </button>
                   );
                 })}
               </div>
             </section>
-          )}
 
           <section className="sidebar-block basemap-block">
             <div className="sidebar-block-title">

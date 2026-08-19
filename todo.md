@@ -172,6 +172,12 @@
 - [x] Chuyển phần vỏ UI UrbanNexus sang ngôn ngữ tham chiếu, không đổi data/logic GIS.
 - [x] Kiểm thử desktop/mobile, hai theme, build và xuất bản checkpoint.
 
+## Điều khiển Metro hữu ích
+
+- [x] Kiểm kê card Tiến độ Metro và metadata trạng thái hiện có: chỉ có “Dữ liệu KML” nên không đủ ý nghĩa để lọc tiến độ.
+- [x] Thay card bằng điều khiển nhanh Tuyến Metro, Nhà ga và Khu TOD.
+- [x] Kiểm thử sidebar, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
