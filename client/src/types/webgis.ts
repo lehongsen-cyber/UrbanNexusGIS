@@ -27,6 +27,8 @@ export type LayerGroupId =
   | "administrative"
   | "highSpeedRail"
   | "highSpeedStations"
+  | "northSouthRail"
+  | "ports"
   | "metro"
   | "stations"
   | "hanoiMetro"

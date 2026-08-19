@@ -332,6 +332,33 @@ const highSpeedRailLayers: MapLayerDefinition[] = [
   }),
 ];
 
+/** Lớp hạ tầng quốc gia; geometry thật được Home.tsx nạp bất đồng bộ từ GeoJSON đã chuẩn hóa. */
+const northSouthRailLayers: MapLayerDefinition[] = [
+  createLayer({
+    id: "north-south-railway",
+    name: "Đường sắt Bắc–Nam",
+    group: "northSouthRail",
+    kind: "mixed",
+    tag: "ĐƯỜNG SẮT",
+    description: "Mạng lưới đường sắt Bắc–Nam và các nhánh kết nối.",
+    geojson: featureCollection([]),
+    style: { strokeColor: "#365D73", fillColor: "#365D73", weight: 2.35, opacity: 0.86, fillOpacity: 0.14, radius: 3.2 },
+  }),
+];
+
+const portLayers: MapLayerDefinition[] = [
+  createLayer({
+    id: "vietnam-ports",
+    name: "Cảng Việt Nam",
+    group: "ports",
+    kind: "mixed",
+    tag: "CẢNG",
+    description: "Hệ thống cảng, bến và đầu mối hàng hải Việt Nam.",
+    geojson: featureCollection([]),
+    style: { strokeColor: "#0C7C75", fillColor: "#15938A", weight: 1.6, opacity: 0.9, fillOpacity: 0.22, radius: 3.8 },
+  }),
+];
+
 /**
  * Mỗi tỉnh/thành là một layer độc lập để người dùng có thể bật/tắt, phóng đến
  * và tùy chỉnh style riêng. Geometry thật được Home.tsx nạp vào từng lớp theo mã.
@@ -520,6 +547,8 @@ const expresswayLayers: MapLayerDefinition[] = EXPRESSWAY_ROUTE_SOURCES.map((exp
 export const DEFAULT_LAYERS: MapLayerDefinition[] = [
   ...administrativeLayers,
   ...highSpeedRailLayers,
+  ...northSouthRailLayers,
+  ...portLayers,
   ...hanoiMetroLayers,
   ...hcmcMetroLayers,
   ...stationLayers,

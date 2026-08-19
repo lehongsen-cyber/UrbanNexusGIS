@@ -64,6 +64,8 @@ import { ADMIN_STAT_SOURCE, PROVINCE_ADMIN_SOURCES, type ProvinceAdminSource } f
 
 const UPLOAD_COLORS = ["#4F46A5", "#C24172", "#0F766E", "#B45309", "#2563A8"];
 const VIETNAM_PROVINCES_GEOJSON_URL = "/manus-storage/vietnam_provinces_784b7ca6.geojson";
+const VIETNAM_PORTS_GEOJSON_URL = "/manus-storage/vietnam-ports_d1c58163.geojson";
+const NORTH_SOUTH_RAILWAY_GEOJSON_URL = "/manus-storage/north-south-railway_ea0e2adb.geojson";
 const VIETNAM_EXPRESSWAYS_GEOJSON_URL = "/manus-storage/vietnam-expressways-by-name_945d1a73.geojson";
 const HCMC_RING_ROADS_GEOJSON_URL = "/manus-storage/hcmc-road-system_67f17dbd.geojson";
 const HANOI_RING_ROADS_GEOJSON_URL = "/manus-storage/hanoi-road-system_d9559e5d.geojson";
@@ -461,6 +463,34 @@ export default function Home() {
       };
     }));
   }, [choroplethMetric]);
+
+  useEffect(() => {
+    let disposed = false;
+    const systems = [
+      { id: "vietnam-ports", url: VIETNAM_PORTS_GEOJSON_URL, label: "Cảng Việt Nam" },
+      { id: "north-south-railway", url: NORTH_SOUTH_RAILWAY_GEOJSON_URL, label: "Đường sắt Bắc–Nam" },
+    ] as const;
+    const loadTransportSystems = async () => {
+      // Nạp tuần tự để hai bộ geometry quốc gia không tạo đỉnh bộ nhớ lúc khởi tạo map.
+      for (const system of systems) {
+        try {
+          const response = await fetch(system.url);
+          if (!response.ok) throw new Error(String(response.status));
+          const geojson = await response.json() as FeatureCollection;
+          if (disposed || geojson.type !== "FeatureCollection") return;
+          setLayers((current) => current.map((layer) =>
+            layer.id === system.id
+              ? { ...layer, geojson, dataRevision: Date.now() }
+              : layer,
+          ));
+        } catch (error) {
+          console.warn(`Không thể nạp ${system.label}`, error);
+        }
+      }
+    };
+    void loadTransportSystems();
+    return () => { disposed = true; };
+  }, []);
 
   useEffect(() => {
     setPersistenceStatus("saving");

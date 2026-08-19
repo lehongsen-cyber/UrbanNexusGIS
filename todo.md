@@ -189,6 +189,13 @@
 - [x] Bỏ chip hướng dẫn chọn lớp khỏi bản đồ.
 - [x] Kiểm thử canvas, build và xuất bản checkpoint.
 
+## Cảng Việt Nam và Đường sắt Bắc–Nam
+
+- [x] Kiểm kê placemark, geometry và metadata trong CangVietNam.kml cùng DuongsatBacNam.kml.
+- [x] Chuẩn hóa hai KML thành GeoJSON/manifest lớp có tên trung tính.
+- [x] Thêm hai nhóm lớp vào sidebar với style và bật/tắt riêng.
+- [ ] Kiểm thử bản đồ, build và xuất bản checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

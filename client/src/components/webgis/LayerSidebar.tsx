@@ -13,6 +13,7 @@ import type { LucideIcon } from "lucide-react";
 import FavoritesPanel from "@/components/webgis/FavoritesPanel";
 import {
   ChevronDown,
+  Anchor,
   CircleDot,
   Eye,
   EyeOff,
@@ -94,6 +95,20 @@ const GROUPS: GroupMeta[] = [
     icon: MapPin,
   },
   {
+    id: "northSouthRail",
+    title: "Đường sắt Bắc–Nam",
+    subtitle: "Tuyến chính và nhánh kết nối",
+    color: "#365D73",
+    icon: TrainFront,
+  },
+  {
+    id: "ports",
+    title: "Cảng Việt Nam",
+    subtitle: "Cảng, bến và đầu mối hàng hải",
+    color: "#0C7C75",
+    icon: Anchor,
+  },
+  {
     id: "hanoiMetro",
     title: "Metro Hà Nội",
     subtitle: "Mạng lưới đô thị thủ đô",
@@ -131,28 +146,28 @@ const GROUPS: GroupMeta[] = [
   {
     id: "ringRoads",
     title: "Vành đai TP.HCM",
-    subtitle: "Theo VanhdaiHCM.kml",
+    subtitle: "Các tuyến vành đai đô thị",
     color: "#D97706",
     icon: Orbit,
   },
   {
     id: "hanoiRingRoads",
     title: "Vành đai Hà Nội & Vùng Thủ đô",
-    subtitle: "Theo VanhdaiHN.kml",
+    subtitle: "Các tuyến vành đai vùng thủ đô",
     color: "#C2410C",
     icon: Orbit,
   },
   {
     id: "nationalRoads",
     title: "Quốc lộ Việt Nam",
-    subtitle: "Theo QuocloVN.kml",
+    subtitle: "Các trục quốc lộ kết nối liên vùng",
     color: "#2563A8",
     icon: Route,
   },
   {
     id: "expressways",
     title: "Đường Cao tốc",
-    subtitle: "Tên hành lang và đoạn từ KML gốc",
+    subtitle: "Hành lang cao tốc quốc gia và liên vùng",
     color: "#F5C542",
     icon: Route,
   },
