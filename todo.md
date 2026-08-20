@@ -251,6 +251,12 @@
 - [x] Lưu thứ tự và trạng thái mở/đóng vào trình duyệt, có phương án phục hồi an toàn.
 - [x] Kiểm thử kéo-thả, khôi phục trạng thái, production build và phát hành checkpoint.
 
+## Hoàn thiện trải nghiệm Sidebar
+
+- [x] Thêm nút Khôi phục mặc định ở phần đầu sidebar để đặt lại thứ tự và trạng thái khối.
+- [x] Thêm chuyển động mượt cho thu gọn/mở rộng và trạng thái khối đang kéo/thả.
+- [x] Kiểm thử reset, kéo-thả, Light/Dark, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

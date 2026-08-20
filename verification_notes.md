@@ -45,3 +45,7 @@ Sidebar đã có header riêng, tay nắm kéo-thả và nút thu gọn cho bả
 Sau khi tải lại ứng dụng, **Loại hạ tầng** vẫn giữ trạng thái thu gọn từ LocalStorage. Kiểm tra kéo-thả đã chuyển thành công **Điều khiển Metro** lên trước **Loại hạ tầng**; thứ tự mới và trạng thái thu gọn được ghi đúng vào khóa `sidebar-layout:v1`.
 
 Sau kiểm thử, bộ nhớ trình duyệt được đặt lại về thứ tự mặc định bảy khối và không có khối nào bị thu gọn. Tải lại xác nhận bố cục đề xuất đã được phục hồi đúng, đồng thời xác nhận cơ chế đọc LocalStorage hoạt động ổn định.
+
+Nút **Khôi phục mặc định** xuất hiện ở đầu sidebar với mô tả truy cập rõ ràng. Các header khối có phản hồi kéo-thả và vùng nội dung chuyển qua wrapper grid để tạo chuyển động mượt khi thu gọn/mở rộng, đồng thời tôn trọng nguyên tắc chỉ animate opacity/transform và thuộc tính layout cần thiết cho accordion.
+
+Kiểm thử thao tác: thu gọn khối **Loại hạ tầng** làm lưới hạ tầng co lại theo chuyển động accordion; bấm **Khôi phục mặc định** mở lại đầy đủ lưới và đặt lại thứ tự/trạng thái về mặc định như kỳ vọng.

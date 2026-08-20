@@ -3891,6 +3891,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 
 /* Sidebar cá nhân hóa: mỗi khối có header rõ ràng, thu gọn an toàn và kéo-thả bằng tay nắm. */
 .gis-app-shell .sidebar-personal-block {
+  position: relative;
   margin: 0 12px 12px;
   overflow: hidden;
   color: var(--atlas-ink);
@@ -3900,7 +3901,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
   box-shadow: 0 3px 12px color-mix(in srgb, var(--atlas-ink) 8%, transparent);
   transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
 }
-.gis-app-shell .sidebar-personal-block.is-dragging { opacity: .52; transform: scale(.985); border-color: var(--atlas-teal); }
+.gis-app-shell .sidebar-layout-actions { display: flex; justify-content: flex-end; margin: 0 12px 8px; }
+.gis-app-shell .sidebar-layout-reset { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 5px 9px; font-size: 10px; font-weight: 800; color: var(--atlas-teal); background: color-mix(in srgb, var(--atlas-teal) 8%, var(--atlas-surface)); border: 1px solid color-mix(in srgb, var(--atlas-teal) 34%, var(--atlas-line)); border-radius: 7px; }
+.gis-app-shell .sidebar-layout-reset:hover { color: var(--atlas-ink); background: color-mix(in srgb, var(--atlas-teal) 18%, var(--atlas-surface)); }
+.gis-app-shell .sidebar-layout-reset:active { transform: scale(.97); }
+.gis-app-shell .sidebar-personal-block.is-dragging { z-index: 3; opacity: .56; transform: scale(.987) rotate(.15deg); border-color: var(--atlas-amber); box-shadow: 0 12px 24px color-mix(in srgb, var(--atlas-ink) 24%, transparent); }
+.gis-app-shell .sidebar-personal-block.is-drag-over { border-color: var(--atlas-teal); box-shadow: 0 0 0 2px color-mix(in srgb, var(--atlas-teal) 40%, transparent), 0 8px 18px color-mix(in srgb, var(--atlas-ink) 14%, transparent); transform: translateY(2px); }
+.gis-app-shell .sidebar-personal-block.is-drag-over::before { content: "Thả để đặt khối tại đây"; position: absolute; z-index: 4; top: -10px; left: 14px; padding: 2px 7px; font-size: 9px; font-weight: 800; letter-spacing: .03em; color: #062f32; background: var(--atlas-teal); border-radius: 5px; box-shadow: 0 2px 6px color-mix(in srgb, var(--atlas-ink) 24%, transparent); }
 .gis-app-shell .sidebar-personal-block-head { min-height: 48px; background: color-mix(in srgb, var(--atlas-surface) 92%, var(--atlas-teal)); border-bottom: 1px solid color-mix(in srgb, var(--atlas-line) 82%, transparent); }
 .gis-app-shell .sidebar-personal-block-toggle { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; color: var(--atlas-ink); text-align: left; cursor: grab; }
 .gis-app-shell .sidebar-personal-block-toggle:active { cursor: grabbing; transform: none; }
@@ -3913,7 +3920,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .gis-app-shell .sidebar-personal-block-label small { overflow: hidden; font-size: 10px; font-weight: 600; line-height: 1.2; color: var(--atlas-muted); text-overflow: ellipsis; white-space: nowrap; }
 .gis-app-shell .sidebar-personal-block-toggle > svg { flex: 0 0 auto; color: var(--atlas-teal); transition: transform 160ms var(--ease-out); }
 .gis-app-shell .sidebar-personal-block-toggle > svg.is-collapsed { transform: rotate(-90deg); }
-.gis-app-shell .sidebar-personal-block-content { padding: 11px; }
+.gis-app-shell .sidebar-personal-block-expand { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 220ms var(--ease-in-out), opacity 180ms var(--ease-out); }
+.gis-app-shell .sidebar-personal-block-expand.is-collapsed { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+.gis-app-shell .sidebar-personal-block-content { min-height: 0; overflow: hidden; padding: 11px; }
 .gis-app-shell .sidebar-personal-block-content.is-overview { padding: 10px; background: linear-gradient(135deg, color-mix(in srgb, var(--atlas-surface) 86%, var(--atlas-teal)), var(--atlas-surface)); }
 .gis-app-shell .sidebar-personal-block-content.is-catalog { padding: 0; }
 .gis-app-shell .sidebar-personal-block-content .layer-catalog-heading { margin: 0; padding: 12px 11px 8px; border: 0; background: transparent; }

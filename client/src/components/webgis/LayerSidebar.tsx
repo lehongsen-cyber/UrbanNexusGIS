@@ -30,6 +30,7 @@ import {
   Orbit,
   Plane,
   PenTool,
+  RotateCcw,
   Route,
   Satellite,
   TrainFront,
@@ -555,6 +556,7 @@ export default function LayerSidebar({
   const [isDragging, setIsDragging] = useState(false);
   const [sidebarLayout, setSidebarLayout] = useState<SidebarLayoutPreference>(loadSidebarLayoutPreference);
   const [draggedBlockId, setDraggedBlockId] = useState<SidebarBlockId | null>(null);
+  const [dragOverBlockId, setDragOverBlockId] = useState<SidebarBlockId | null>(null);
 
   useEffect(() => {
     try {
@@ -580,6 +582,13 @@ export default function LayerSidebar({
       return { ...current, order };
     });
     setDraggedBlockId(null);
+    setDragOverBlockId(null);
+  };
+
+  const resetSidebarLayout = () => {
+    setSidebarLayout({ version: 1, order: [...DEFAULT_SIDEBAR_BLOCK_ORDER], collapsed: {} });
+    setDraggedBlockId(null);
+    setDragOverBlockId(null);
   };
   const activeLayerCount = layers.filter((layer) => layer.visible).length;
   const uploadedLayerCount = layers.filter((layer) => layer.source === "uploaded").length;
@@ -785,18 +794,25 @@ export default function LayerSidebar({
         </div>
 
         <div className="sidebar-scroll">
+          <div className="sidebar-layout-actions">
+            <button type="button" className="sidebar-layout-reset" onClick={resetSidebarLayout} title="Đặt lại thứ tự và trạng thái các khối sidebar">
+              <RotateCcw size={14} /> <span>Khôi phục mặc định</span>
+            </button>
+          </div>
           {sidebarLayout.order.map((blockId) => {
             const block = SIDEBAR_BLOCK_TITLES[blockId];
             const isCollapsed = Boolean(sidebarLayout.collapsed[blockId]);
             return (
               <section
                 key={blockId}
-                className={`sidebar-personal-block ${isCollapsed ? "is-collapsed" : ""} ${draggedBlockId === blockId ? "is-dragging" : ""}`}
+                className={`sidebar-personal-block ${isCollapsed ? "is-collapsed" : ""} ${draggedBlockId === blockId ? "is-dragging" : ""} ${dragOverBlockId === blockId && draggedBlockId !== blockId ? "is-drag-over" : ""}`}
                 draggable
                 onDragStart={(event) => { setDraggedBlockId(blockId); event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", blockId); }}
-                onDragOver={(event) => event.preventDefault()}
+                onDragEnter={(event) => { event.preventDefault(); if (draggedBlockId !== blockId) setDragOverBlockId(blockId); }}
+                onDragOver={(event) => { event.preventDefault(); if (draggedBlockId !== blockId) setDragOverBlockId(blockId); }}
+                onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragOverBlockId(null); }}
                 onDrop={(event) => { event.preventDefault(); moveSidebarBlock(blockId); }}
-                onDragEnd={() => setDraggedBlockId(null)}
+                onDragEnd={() => { setDraggedBlockId(null); setDragOverBlockId(null); }}
               >
                 <div className="sidebar-personal-block-head">
                   <button type="button" className="sidebar-personal-block-toggle" onClick={() => toggleSidebarBlock(blockId)} aria-expanded={!isCollapsed} aria-controls={`sidebar-personal-${blockId}`}>
@@ -804,7 +820,9 @@ export default function LayerSidebar({
                     <ChevronDown className={isCollapsed ? "is-collapsed" : ""} size={17} />
                   </button>
                 </div>
-                {!isCollapsed && <div id={`sidebar-personal-${blockId}`} className={`sidebar-personal-block-content is-${blockId}`}>{renderSidebarBlockContent(blockId)}</div>}
+                <div className={`sidebar-personal-block-expand ${isCollapsed ? "is-collapsed" : ""}`} aria-hidden={isCollapsed}>
+                  <div id={`sidebar-personal-${blockId}`} className={`sidebar-personal-block-content is-${blockId}`}>{renderSidebarBlockContent(blockId)}</div>
+                </div>
               </section>
             );
           })}
