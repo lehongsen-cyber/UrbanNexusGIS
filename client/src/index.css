@@ -3930,6 +3930,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .gis-app-shell .sidebar-personal-block-content .favorites-empty { margin-bottom: 0; }
 .dark .gis-app-shell .sidebar-personal-block { background: #162a31; }
 .dark .gis-app-shell .sidebar-personal-block-head { background: color-mix(in srgb, #162a31 90%, var(--atlas-teal)); }
+/* Trong chế độ vẽ, click phải đi thẳng vào canvas thay vì bị layer dữ liệu bắt sự kiện. */
+.gis-app-shell #map.is-drawing .leaflet-interactive { pointer-events: none; }
+.gis-app-shell #map.is-drawing { cursor: crosshair; }
+.gis-app-shell #map.is-drawing .leaflet-container { cursor: crosshair; }
 @media (max-width: 720px) {
   .gis-app-shell .sidebar-personal-block { margin-inline: 8px; }
 }

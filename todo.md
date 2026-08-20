@@ -257,6 +257,13 @@
 - [x] Thêm chuyển động mượt cho thu gọn/mở rộng và trạng thái khối đang kéo/thả.
 - [x] Kiểm thử reset, kéo-thả, Light/Dark, production build và phát hành checkpoint.
 
+## Công cụ vẽ Shape kiểu Google Earth Pro
+
+- [x] Chẩn đoán lỗi vẽ đa giác, hình chữ nhật và hình tròn hiện tại.
+- [x] Hoàn thiện thao tác bắt đầu, đặt đỉnh/kéo thả, kết thúc và hủy thao tác vẽ.
+- [x] Bổ sung chỉnh sửa shape trực quan và phản hồi hướng dẫn trên bản đồ.
+- [x] Kiểm thử vẽ, chỉnh sửa, lưu cục bộ, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

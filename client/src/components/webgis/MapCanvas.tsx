@@ -129,6 +129,7 @@ interface MapCanvasProps {
   onCoordinatesChange: (coordinates: { lat: number; lng: number }) => void;
   onMeasurementChange: (summary: MeasurementSummary | null) => void;
   onDrawingComplete: (drawing: DrawingCompletion) => void;
+  onDrawingCancel: () => void;
   onAdministrativeFeatureSelect: (code: string) => void;
 }
 
@@ -532,6 +533,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   onCoordinatesChange,
   onMeasurementChange,
   onDrawingComplete,
+  onDrawingCancel,
   onAdministrativeFeatureSelect,
 }: MapCanvasProps, forwardedRef) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -547,11 +549,15 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   const measurementChangeRef = useRef(onMeasurementChange);
   const drawingModeRef = useRef<DrawingMode>(drawingMode);
   const drawingCompleteRef = useRef(onDrawingComplete);
+  const drawingCancelRef = useRef(onDrawingCancel);
   const administrativeFeatureSelectRef = useRef(onAdministrativeFeatureSelect);
   const measurementGroupRef = useRef<L.FeatureGroup | null>(null);
   const drawingGroupRef = useRef<L.FeatureGroup | null>(null);
   const measurementPointsRef = useRef<L.LatLng[]>([]);
   const drawingPointsRef = useRef<L.LatLng[]>([]);
+  const drawingPreviewPointRef = useRef<L.LatLng | null>(null);
+  const drawingPointerStartRef = useRef<L.LatLng | null>(null);
+  const suppressDrawingClickRef = useRef(false);
   const previousMeasurementModeRef = useRef<MeasurementMode>(null);
   const previousDrawingModeRef = useRef<DrawingMode>(null);
   const appendMeasurementPointRef = useRef<(latlng: L.LatLng) => void>(() => undefined);
@@ -565,6 +571,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   measurementChangeRef.current = onMeasurementChange;
   drawingModeRef.current = drawingMode;
   drawingCompleteRef.current = onDrawingComplete;
+  drawingCancelRef.current = onDrawingCancel;
   administrativeFeatureSelectRef.current = onAdministrativeFeatureSelect;
 
   const redrawMeasurement = () => {
@@ -637,6 +644,12 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     const mode = drawingModeRef.current;
     if (!group || !mode) return;
     const points = drawingPointsRef.current;
+    const previewPoint = drawingPreviewPointRef.current;
+    const pointerStart = drawingPointerStartRef.current;
+    const basePoints = ["rectangle", "square", "circle"].includes(mode) && pointerStart && !points.length
+      ? [pointerStart]
+      : points;
+    const renderPoints = previewPoint && !["point", "label"].includes(mode) ? [...basePoints, previewPoint] : basePoints;
     group.clearLayers();
     const options: L.PathOptions = {
       pane: "drawingPane",
@@ -654,13 +667,13 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
         .addTo(group);
     });
     if (mode === "point" && points.length >= 1) L.circleMarker(points[0], { ...options, radius: 7, fillOpacity: 0.92 }).addTo(group);
-    if (mode === "polyline" && points.length >= 2) L.polyline(points, options).addTo(group);
+    if (mode === "polyline" && renderPoints.length >= 2) L.polyline(renderPoints, options).addTo(group);
     if (mode === "polygon") {
-      if (points.length >= 3) L.polygon(points, options).addTo(group);
-      else if (points.length >= 2) L.polyline(points, options).addTo(group);
+      if (renderPoints.length >= 3) L.polygon(renderPoints, options).addTo(group);
+      else if (renderPoints.length >= 2) L.polyline(renderPoints, options).addTo(group);
     }
-    if (["rectangle", "square", "circle"].includes(mode) && points.length >= 2) {
-      const preview = drawingCompletion(mode, points);
+    if (["rectangle", "square", "circle"].includes(mode) && renderPoints.length >= 2) {
+      const preview = drawingCompletion(mode, renderPoints);
       if (preview) L.geoJSON(preview.geometry as GeoJsonObject, { pane: "drawingPane", style: options }).addTo(group);
     }
   };
@@ -671,6 +684,8 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     const completed = drawingCompletion(mode, drawingPointsRef.current);
     if (!completed) return;
     drawingPointsRef.current = [];
+    drawingPreviewPointRef.current = null;
+    drawingPointerStartRef.current = null;
     drawingGroupRef.current?.clearLayers();
     drawingCompleteRef.current(completed);
   };
@@ -683,6 +698,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       ? [current[0], latlng]
       : [...current, latlng];
     drawingPointsRef.current = next;
+    drawingPreviewPointRef.current = null;
     redrawDrawing();
     if (["point", "label"].includes(mode) || (["rectangle", "square", "circle"].includes(mode) && next.length === 2)) finalizeDrawing();
   };
@@ -771,6 +787,10 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     });
     map.on("click", (event) => {
       if (drawingModeRef.current) {
+        if (suppressDrawingClickRef.current) {
+          suppressDrawingClickRef.current = false;
+          return;
+        }
         appendDrawingPointRef.current(event.latlng);
         return;
       }
@@ -781,11 +801,69 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       selectLayerRef.current(null);
     });
 
+    // Kéo trực tiếp trên canvas cho hình tròn, vuông, chữ nhật; còn đa giác/đường
+    // giữ mô hình đặt đỉnh. Tắt pointer của lớp dữ liệu khi đang vẽ giúp click luôn
+    // đi vào canvas thay vì bị popup/layer chặn, tương tự trải nghiệm Google Earth Pro.
+    map.on("mousedown", (event) => {
+      const mode = drawingModeRef.current;
+      if (!mode || !["rectangle", "square", "circle"].includes(mode)) return;
+      drawingPointerStartRef.current = drawingPointsRef.current[0] ?? event.latlng;
+      drawingPreviewPointRef.current = event.latlng;
+      redrawDrawing();
+    });
+    map.on("mousemove", (event) => {
+      if (!drawingModeRef.current || !drawingPointsRef.current.length && !drawingPointerStartRef.current) return;
+      const mode = drawingModeRef.current;
+      if (["rectangle", "square", "circle"].includes(mode) && drawingPointerStartRef.current) {
+        drawingPreviewPointRef.current = event.latlng;
+        redrawDrawing();
+      } else if (["polyline", "polygon"].includes(mode) && drawingPointsRef.current.length) {
+        drawingPreviewPointRef.current = event.latlng;
+        redrawDrawing();
+      }
+    });
+    map.on("mouseup", (event) => {
+      const mode = drawingModeRef.current;
+      const start = drawingPointerStartRef.current;
+      if (!mode || !start || !["rectangle", "square", "circle"].includes(mode)) return;
+      const movedPixels = map.latLngToContainerPoint(start).distanceTo(map.latLngToContainerPoint(event.latlng));
+      drawingPointerStartRef.current = null;
+      if (movedPixels < 5) {
+        drawingPreviewPointRef.current = null;
+        redrawDrawing();
+        return;
+      }
+      drawingPointsRef.current = [start, event.latlng];
+      drawingPreviewPointRef.current = null;
+      suppressDrawingClickRef.current = true;
+      redrawDrawing();
+      finalizeDrawing();
+    });
+    map.on("dblclick", (event) => {
+      const mode = drawingModeRef.current;
+      if (!mode || !["polyline", "polygon"].includes(mode)) return;
+      L.DomEvent.stopPropagation(event.originalEvent);
+      const points = drawingPointsRef.current;
+      if (points.length >= 2 && points[points.length - 1].distanceTo(points[points.length - 2]) < 1) points.pop();
+      drawingPreviewPointRef.current = null;
+      finalizeDrawing();
+    });
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !drawingModeRef.current) return;
+      drawingPointsRef.current = [];
+      drawingPreviewPointRef.current = null;
+      drawingPointerStartRef.current = null;
+      drawingGroupRef.current?.clearLayers();
+      drawingCancelRef.current();
+    };
+    window.addEventListener("keydown", onKeyDown);
+
     const fallbackTimer = window.setTimeout(() => setReady(true), 1100);
     window.setTimeout(() => map.invalidateSize(), 80);
 
     return () => {
       window.clearTimeout(fallbackTimer);
+      window.removeEventListener("keydown", onKeyDown);
       map.remove();
       mapRef.current = null;
       layerRefs.current.clear();
@@ -967,6 +1045,8 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       map.doubleClickZoom.disable();
       if (drawingMode !== previousDrawingModeRef.current) {
         drawingPointsRef.current = [];
+        drawingPreviewPointRef.current = null;
+        drawingPointerStartRef.current = null;
         drawingGroupRef.current?.clearLayers();
       }
       previousDrawingModeRef.current = drawingMode;
@@ -977,6 +1057,8 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
 
   useEffect(() => {
     drawingPointsRef.current = [];
+    drawingPreviewPointRef.current = null;
+    drawingPointerStartRef.current = null;
     drawingGroupRef.current?.clearLayers();
   }, [clearDrawingToken]);
 

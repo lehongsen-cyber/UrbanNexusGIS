@@ -1306,6 +1306,7 @@ export default function Home() {
             onCoordinatesChange={setCoordinates}
             onMeasurementChange={setMeasurement}
             onDrawingComplete={completeDrawing}
+            onDrawingCancel={() => setDrawingMode(null)}
             onAdministrativeFeatureSelect={handleAdministrativeFeatureSelect}
           />
 

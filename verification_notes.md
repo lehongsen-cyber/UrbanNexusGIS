@@ -49,3 +49,11 @@ Sau kiểm thử, bộ nhớ trình duyệt được đặt lại về thứ t�
 Nút **Khôi phục mặc định** xuất hiện ở đầu sidebar với mô tả truy cập rõ ràng. Các header khối có phản hồi kéo-thả và vùng nội dung chuyển qua wrapper grid để tạo chuyển động mượt khi thu gọn/mở rộng, đồng thời tôn trọng nguyên tắc chỉ animate opacity/transform và thuộc tính layout cần thiết cho accordion.
 
 Kiểm thử thao tác: thu gọn khối **Loại hạ tầng** làm lưới hạ tầng co lại theo chuyển động accordion; bấm **Khôi phục mặc định** mở lại đầy đủ lưới và đặt lại thứ tự/trạng thái về mặc định như kỳ vọng.
+
+Sau cập nhật công cụ vẽ, ứng dụng tải lại ổn định với toàn bộ lớp dữ liệu đầy đủ. Chế độ vẽ được chuyển sang bắt sự kiện trực tiếp trên canvas thay vì layer dữ liệu, chuẩn bị kiểm thử tạo shape bằng thao tác bản đồ.
+
+Đã xác nhận nút **Vẽ** trên ToolDock mở được panel shape. Điều khiển tọa độ trên rail không ổn định trong trình duyệt kiểm thử, nên panel được mở bằng thao tác DOM tương đương để tiếp tục xác minh hành vi canvas.
+
+Đã xác nhận panel hiển thị sáu chế độ vẽ. Sự kiện chuột tổng hợp từ DOM không đi qua nội bộ Leaflet trong môi trường kiểm thử, vì vậy kiểm thử tạo shape được chuyển sang thao tác chuột thực trên canvas để phản ánh đúng cách người dùng thao tác.
+
+Kiểm thử chuột thực xác nhận hình tròn được tạo và lưu thành công sau hai điểm trên canvas: ứng dụng hiện thông báo “Đã tạo hình tròn”, tăng tổng lớp từ 2579 lên 2580 và xuất hiện nhóm **Shape vẽ tay 1/1**. Điều này xác nhận luồng canvas → GeoJSON → LocalStorage hoạt động sau khi sửa.

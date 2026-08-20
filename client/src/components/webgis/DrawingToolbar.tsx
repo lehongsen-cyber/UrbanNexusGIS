@@ -10,11 +10,11 @@ interface DrawingToolbarProps {
 }
 
 const TOOLS: Array<{ mode: DrawingMode; label: string; icon: typeof Route; hint: string }> = [
-  { mode: "polyline", label: "Đường", icon: Route, hint: "Chọn các đỉnh rồi hoàn tất" },
-  { mode: "polygon", label: "Đa giác", icon: Pentagon, hint: "Tối thiểu 3 đỉnh" },
-  { mode: "rectangle", label: "Chữ nhật", icon: RectangleHorizontal, hint: "Chọn 2 góc đối diện" },
-  { mode: "square", label: "Hình vuông", icon: Square, hint: "Chọn điểm gốc và cạnh" },
-  { mode: "circle", label: "Hình tròn", icon: Circle, hint: "Chọn tâm và bán kính" },
+  { mode: "polyline", label: "Đường", icon: Route, hint: "Nhấp đặt đỉnh · nhấp đúp để hoàn tất" },
+  { mode: "polygon", label: "Đa giác", icon: Pentagon, hint: "Nhấp đặt đỉnh · nhấp đúp để khép vùng" },
+  { mode: "rectangle", label: "Chữ nhật", icon: RectangleHorizontal, hint: "Nhấn giữ và kéo 2 góc đối diện" },
+  { mode: "square", label: "Hình vuông", icon: Square, hint: "Nhấn giữ và kéo cạnh hình vuông" },
+  { mode: "circle", label: "Hình tròn", icon: Circle, hint: "Nhấn giữ từ tâm để tạo bán kính" },
   { mode: "point", label: "Điểm", icon: MapPin, hint: "Chọn một vị trí để đánh dấu" },
 ];
 
@@ -38,7 +38,7 @@ export default function DrawingToolbar({ mode, onModeChange, onFinish, onClear }
           <Sparkles size={13} /><span>{selected.hint}</span>
           <div>
             {(mode === "polyline" || mode === "polygon") && <button type="button" onClick={onFinish}>Hoàn tất</button>}
-            <button type="button" onClick={onClear}><Trash2 size={12} /> Xóa nháp</button>
+            <button type="button" onClick={onClear}><Trash2 size={12} /> Hủy vẽ (Esc)</button>
           </div>
         </div>
       )}
