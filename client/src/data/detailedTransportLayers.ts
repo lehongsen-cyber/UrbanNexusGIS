@@ -150,7 +150,7 @@ export function buildNorthSouthRailLayers(source: FeatureCollection): MapLayerDe
 export function buildVietnamPortLayers(source: FeatureCollection): MapLayerDefinition[] {
   const namedFeatures = (source.features as TransportFeature[]).filter((feature) => {
     const name = normalizeName(feature.properties?.name);
-    return Boolean(name) && keyFor(name) !== "cang viet nam" && !isPeripheralWaterTransport(name);
+    return Boolean(name) && keyFor(name) !== "cang viet nam" && !isPeripheralWaterTransport(name) && portCategoryFor(name) !== "airport";
   });
 
   return groupByName(namedFeatures).map(({ name, features }) => {

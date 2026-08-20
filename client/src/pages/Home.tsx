@@ -34,6 +34,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { DEFAULT_LAYERS } from "@/data/mockLayers";
 import { buildNorthSouthRailLayers, buildVietnamPortLayers } from "@/data/detailedTransportLayers";
 import { buildIndustrialLayers } from "@/data/industrialLayers";
+import { buildAirportLayers } from "@/data/airportLayers";
 import {
   clearWorkspace,
   createDefaultLayers,
@@ -69,6 +70,7 @@ import { ADMIN_STAT_SOURCE, PROVINCE_ADMIN_SOURCES, type ProvinceAdminSource } f
 const UPLOAD_COLORS = ["#4F46A5", "#C24172", "#0F766E", "#B45309", "#2563A8"];
 const VIETNAM_PROVINCES_GEOJSON_URL = "/manus-storage/vietnam_provinces_784b7ca6.geojson";
 const VIETNAM_PORTS_GEOJSON_URL = "/manus-storage/vietnam-ports-clean_57de2d5b.geojson";
+const VIETNAM_AIRPORTS_GEOJSON_URL = "/manus-storage/vietnam-airports_89829533.geojson";
 const NORTH_SOUTH_RAILWAY_GEOJSON_URL = "/manus-storage/north-south-railway_ea0e2adb.geojson";
 const VIETNAM_INDUSTRIAL_GEOJSON_URL = "/manus-storage/vietnam-industrial-zones_df5dd361.geojson";
 const VIETNAM_EXPRESSWAYS_GEOJSON_URL = "/manus-storage/vietnam-expressways-by-name_945d1a73.geojson";
@@ -354,6 +356,15 @@ export default function Home() {
           layerId: layer.id,
         }];
       }
+      if (layer.group === "airports") {
+        return [{
+          id: `airport-${layer.id}`,
+          name: layer.name,
+          secondary: "Cảng hàng không",
+          kind: "route" as const,
+          layerId: layer.id,
+        }];
+      }
       if (layer.group === "industrial") {
         return [{
           id: `industrial-${layer.id}`,
@@ -504,6 +515,12 @@ export default function Home() {
         label: "Cảng Việt Nam",
         groups: ["ports"] as const,
         build: buildVietnamPortLayers,
+      },
+      {
+        url: VIETNAM_AIRPORTS_GEOJSON_URL,
+        label: "Cảng hàng không",
+        groups: ["airports"] as const,
+        build: buildAirportLayers,
       },
       {
         url: NORTH_SOUTH_RAILWAY_GEOJSON_URL,

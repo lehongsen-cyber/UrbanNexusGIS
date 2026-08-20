@@ -26,6 +26,7 @@ import {
   MapPin,
   Moon,
   Orbit,
+  Plane,
   PenTool,
   Route,
   Satellite,
@@ -116,9 +117,16 @@ const GROUPS: GroupMeta[] = [
   {
     id: "ports",
     title: "Cảng Việt Nam",
-    subtitle: "Cảng, bến và đầu mối hàng hải",
+    subtitle: "Cảng biển, sông & cảng cạn",
     color: "#0C7C75",
     icon: Anchor,
+  },
+  {
+    id: "airports",
+    title: "Cảng hàng không",
+    subtitle: "Danh sách từng cảng, sân bay",
+    color: "#6D4CB8",
+    icon: Plane,
   },
   {
     id: "industrial",
@@ -228,7 +236,8 @@ const NATIONAL_CATEGORIES: Array<{
   { title: "Metro đô thị", detail: "Hà Nội & TP.HCM", color: "#22C6D6", groups: ["hanoiMetro", "hanoiStations", "metro", "stations"], icon: TrainFront },
   { title: "Đường cao tốc", detail: "Trục quốc gia & liên vùng", color: "#F5C542", groups: ["expressways"], icon: Route },
   { title: "Quốc lộ & vành đai", detail: "Quốc lộ, Hà Nội & TP.HCM", color: "#FB923C", groups: ["nationalRoads", "ringRoads", "hanoiRingRoads"], icon: Orbit },
-  { title: "Cảng & đầu mối", detail: "Cảng biển, sông, cạn, hàng không", color: "#0C7C75", groups: ["ports"], icon: Anchor },
+  { title: "Cảng & đầu mối", detail: "Cảng biển, sông & cảng cạn", color: "#0C7C75", groups: ["ports"], icon: Anchor },
+  { title: "Cảng hàng không", detail: "Danh sách từng cảng, sân bay", color: "#6D4CB8", groups: ["airports"], icon: Plane },
   { title: "Khu công nghiệp", detail: "KCN, CCN & khu chế xuất", color: "#B26132", groups: ["industrial"], icon: Factory },
   { title: "Hành chính & TOD", detail: "34 tỉnh/thành & vùng quanh ga", color: "#356C83", groups: ["administrative", "tod"], icon: MapIcon },
 ];
@@ -588,7 +597,6 @@ export default function LayerSidebar({
       { category: "seaport", label: "Cảng biển" },
       { category: "riverport", label: "Cảng sông" },
       { category: "dryport", label: "Cảng cạn" },
-      { category: "airport", label: "Cảng hàng không" },
     ];
     return definitions.map((definition) => {
       const categoryLayers = layers.filter((layer) => layer.group === "ports" && layer.portCategory === definition.category);

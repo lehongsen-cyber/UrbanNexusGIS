@@ -36,6 +36,7 @@ export type LayerGroupId =
   | "northSouthRail"
   | "northSouthRailStations"
   | "ports"
+  | "airports"
   | "industrial"
   | "metro"
   | "stations"

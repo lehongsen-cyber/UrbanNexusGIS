@@ -359,6 +359,20 @@ const portLayers: MapLayerDefinition[] = [
   }),
 ];
 
+/** Placeholder được thay bằng từng cảng hàng không từ GeoJSON chuyên đề. */
+const airportLayers: MapLayerDefinition[] = [
+  createLayer({
+    id: "vietnam-airports",
+    name: "Cảng hàng không Việt Nam",
+    group: "airports",
+    kind: "polygon",
+    tag: "CẢNG HÀNG KHÔNG",
+    description: "Danh sách cảng hàng không có tên trên toàn quốc.",
+    geojson: featureCollection([]),
+    style: { strokeColor: "#6D4CB8", fillColor: "#8B6DD1", weight: 1.8, opacity: 0.96, fillOpacity: 0.24, radius: 4.6 },
+  }),
+];
+
 /** Placeholder được thay bằng từng khu/cụm/khu chế xuất sau khi GeoJSON công nghiệp nạp xong. */
 const industrialLayers: MapLayerDefinition[] = [
   createLayer({
@@ -563,6 +577,7 @@ export const DEFAULT_LAYERS: MapLayerDefinition[] = [
   ...highSpeedRailLayers,
   ...northSouthRailLayers,
   ...portLayers,
+  ...airportLayers,
   ...industrialLayers,
   ...hanoiMetroLayers,
   ...hcmcMetroLayers,

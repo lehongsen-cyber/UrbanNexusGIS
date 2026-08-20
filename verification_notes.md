@@ -37,3 +37,5 @@ Giao diện sáng đã kiểm tra sau pass accessibility: tiêu đề nhóm, s�
 Đã chuyển qua lại cả hai chế độ Light/Dark. Sidebar, ToolDock và trạng thái chọn ở Dark dùng surface petroleum cùng chữ sáng rõ; Light dùng nền sáng và chữ navy/teal có độ tương phản cao. Nút theme phản ánh đúng hành động chuyển đổi giữa hai chế độ.
 
 Bảng Loại hạ tầng đã hiển thị đủ tám nhóm: ĐS tốc độ cao 24/24, Đường sắt quốc gia 302/302, Metro đô thị 79/79, Đường cao tốc 1248/1248, Quốc lộ & vành đai 126/126, Cảng & đầu mối 268/268, Khu công nghiệp 462/462 và Hành chính & TOD 38/38. Kiểm tra bố cục hai cột giữ các nhãn và số liệu rõ ràng.
+
+Lớp **Cảng hàng không** đã nạp từ KML thành 39/39 layer có tên. Danh mục mở rộng hiển thị từng cảng theo thứ tự chữ cái, mỗi hàng có thao tác chọn style, phóng đến và ẩn/hiện. Hai geometry trùng của Long Thành được gộp dưới một nhãn ưu tiên “Sân bay quốc tế Long Thành”; các cảng hàng không được tách khỏi nhóm cảng chung để tránh lặp.

@@ -232,6 +232,13 @@
 - [x] Mở rộng thẻ Loại hạ tầng cho hành chính, cảng, công nghiệp, đường sắt thường và TOD.
 - [x] Kiểm thử số liệu, Light/Dark, production build và phát hành checkpoint.
 
+## Cảng hàng không
+
+- [x] Kiểm kê Placemark, geometry, tên và thuộc tính trong Canghangkhong.kml.
+- [x] Chuẩn hóa KML thành GeoJSON cảng hàng không có tên đầy đủ.
+- [x] Thêm nhóm Cảng hàng không và danh sách từng cảng vào sidebar.
+- [x] Kiểm thử, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
