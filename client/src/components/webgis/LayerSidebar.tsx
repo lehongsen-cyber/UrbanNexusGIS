@@ -224,9 +224,13 @@ const NATIONAL_CATEGORIES: Array<{
   icon: LucideIcon;
 }> = [
   { title: "ĐS tốc độ cao", detail: "Hành lang & ga Bắc–Nam", color: "#EF4444", groups: ["highSpeedRail", "highSpeedStations"], icon: Route },
+  { title: "Đường sắt quốc gia", detail: "Tuyến chính, nhánh & ga", color: "#365D73", groups: ["northSouthRail", "northSouthRailStations"], icon: TrainFront },
   { title: "Metro đô thị", detail: "Hà Nội & TP.HCM", color: "#22C6D6", groups: ["hanoiMetro", "hanoiStations", "metro", "stations"], icon: TrainFront },
   { title: "Đường cao tốc", detail: "Trục quốc gia & liên vùng", color: "#F5C542", groups: ["expressways"], icon: Route },
   { title: "Quốc lộ & vành đai", detail: "Quốc lộ, Hà Nội & TP.HCM", color: "#FB923C", groups: ["nationalRoads", "ringRoads", "hanoiRingRoads"], icon: Orbit },
+  { title: "Cảng & đầu mối", detail: "Cảng biển, sông, cạn, hàng không", color: "#0C7C75", groups: ["ports"], icon: Anchor },
+  { title: "Khu công nghiệp", detail: "KCN, CCN & khu chế xuất", color: "#B26132", groups: ["industrial"], icon: Factory },
+  { title: "Hành chính & TOD", detail: "34 tỉnh/thành & vùng quanh ga", color: "#356C83", groups: ["administrative", "tod"], icon: MapIcon },
 ];
 
 function metroStatus(layer: MapLayerDefinition): string {

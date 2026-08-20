@@ -226,6 +226,12 @@
 - [x] Chuẩn hóa màu shape/layer và trạng thái chọn để không bị mờ hoặc khó phân biệt.
 - [x] Kiểm thử hai chế độ giao diện, production build và phát hành checkpoint.
 
+## Mở rộng bảng Loại hạ tầng
+
+- [x] Kiểm kê các nhóm dữ liệu hiện có và thống nhất nhóm hiển thị tổng quan.
+- [x] Mở rộng thẻ Loại hạ tầng cho hành chính, cảng, công nghiệp, đường sắt thường và TOD.
+- [x] Kiểm thử số liệu, Light/Dark, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

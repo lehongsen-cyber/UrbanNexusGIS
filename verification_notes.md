@@ -35,3 +35,5 @@ Kiểm kê dữ liệu ĐSTĐC xác nhận có 23 điểm ga; bản ghi tọa đ
 Giao diện sáng đã kiểm tra sau pass accessibility: tiêu đề nhóm, số lượng, hàng layer, công cụ, ô tìm kiếm và chú giải đều được tăng cỡ chữ/độ đậm và chuyển sang token tương phản cao.
 
 Đã chuyển qua lại cả hai chế độ Light/Dark. Sidebar, ToolDock và trạng thái chọn ở Dark dùng surface petroleum cùng chữ sáng rõ; Light dùng nền sáng và chữ navy/teal có độ tương phản cao. Nút theme phản ánh đúng hành động chuyển đổi giữa hai chế độ.
+
+Bảng Loại hạ tầng đã hiển thị đủ tám nhóm: ĐS tốc độ cao 24/24, Đường sắt quốc gia 302/302, Metro đô thị 79/79, Đường cao tốc 1248/1248, Quốc lộ & vành đai 126/126, Cảng & đầu mối 268/268, Khu công nghiệp 462/462 và Hành chính & TOD 38/38. Kiểm tra bố cục hai cột giữ các nhãn và số liệu rõ ràng.

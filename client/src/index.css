@@ -3901,6 +3901,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .gis-app-shell .map-legend small { font-size: 10px; font-weight: 600; color: var(--atlas-muted); }
 .gis-app-shell .status-bar { min-height: 34px; font-size: 10px; font-weight: 600; color: var(--atlas-muted); background: var(--atlas-surface); border-top-color: var(--atlas-line); }
 
+/* Tổng quan hạ tầng: tám nhóm giúp phản ánh toàn bộ dữ liệu mà vẫn giữ nhịp hai cột. */
+.gis-app-shell .infrastructure-category-grid { gap: 8px; }
+.gis-app-shell .infrastructure-category-card { min-height: 86px; padding: 11px; background: color-mix(in srgb, var(--atlas-surface) 93%, var(--category-color)); border-color: var(--atlas-line); }
+.gis-app-shell .infrastructure-category-card strong { font-family: "Space Grotesk", "IBM Plex Sans", sans-serif; font-size: 12px; font-weight: 800; line-height: 1.2; color: var(--atlas-ink); letter-spacing: .01em; }
+.gis-app-shell .infrastructure-category-card span { margin-top: 4px; font-size: 11px; font-weight: 750; color: var(--atlas-ink); }
+.gis-app-shell .infrastructure-category-card > small { font-size: 9.5px; font-weight: 600; line-height: 1.3; color: var(--atlas-muted); }
+.dark .gis-app-shell .infrastructure-category-card { background: color-mix(in srgb, var(--atlas-surface) 88%, var(--category-color)); }
+
 /* Điều khiển sidebar nằm trên mép canvas, không can thiệp cụm thương hiệu. */
 .sidebar-edge-toggle { position: absolute; z-index: 660; top: 13px; left: 12px; display: grid; width: 32px; height: 32px; place-items: center; color: #e5f0f4; background: #173e55; border: 1px solid rgba(164, 201, 217, .5); border-radius: 7px; box-shadow: 0 5px 13px rgba(0,0,0,.24); transition: transform 160ms var(--ease-out), background 160ms var(--ease-out); }
 .sidebar-edge-toggle:hover { background: #24556e; }
