@@ -11,7 +11,7 @@ import {
 } from "react";
 import L, { type PathOptions } from "leaflet";
 import { toJpeg, toPng } from "html-to-image";
-import type { FeatureCollection, GeoJsonObject } from "geojson";
+import type { FeatureCollection, GeoJsonObject, Geometry } from "geojson";
 import type {
   BasemapId,
   DrawingCompletion,
@@ -95,6 +95,43 @@ function safeFeatureCollection(source: FeatureCollection): FeatureCollection {
   };
 }
 
+/** Trả về các đỉnh có thể kéo của Point, LineString và vòng ngoài Polygon. */
+function editableVertices(geometry: Geometry): L.LatLng[] {
+  if (geometry.type === "Point") return [L.latLng(geometry.coordinates[1], geometry.coordinates[0])];
+  if (geometry.type === "LineString") return geometry.coordinates.map(([lng, lat]) => L.latLng(lat, lng));
+  if (geometry.type === "Polygon") {
+    const ring = geometry.coordinates[0] ?? [];
+    const openRing = ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]
+      ? ring.slice(0, -1)
+      : ring;
+    return openRing.map(([lng, lat]) => L.latLng(lat, lng));
+  }
+  return [];
+}
+
+/** Thay một đỉnh, giữ nguyên các phần geometry khác như lỗ polygon. */
+function replaceGeometryVertex(geometry: Geometry, vertexIndex: number, point: L.LatLng): Geometry | null {
+  const coordinate: [number, number] = [point.lng, point.lat];
+  if (geometry.type === "Point") return { type: "Point", coordinates: coordinate };
+  if (geometry.type === "LineString") {
+    const coordinates = geometry.coordinates.map((item) => [...item] as [number, number]);
+    if (!coordinates[vertexIndex]) return null;
+    coordinates[vertexIndex] = coordinate;
+    return { type: "LineString", coordinates };
+  }
+  if (geometry.type === "Polygon") {
+    const rings = geometry.coordinates.map((ring) => ring.map((item) => [...item] as [number, number]));
+    const exterior = rings[0] ?? [];
+    const wasClosed = exterior.length > 1 && exterior[0][0] === exterior[exterior.length - 1][0] && exterior[0][1] === exterior[exterior.length - 1][1];
+    const body = wasClosed ? exterior.slice(0, -1) : exterior;
+    if (!body[vertexIndex]) return null;
+    body[vertexIndex] = coordinate;
+    rings[0] = wasClosed ? [...body, [...body[0]] as [number, number]] : body;
+    return { type: "Polygon", coordinates: rings };
+  }
+  return null;
+}
+
 /**
  * Leaflet có thể tạo NaN khi flyTo/fitBounds chạy lúc canvas đang có kích thước 0
  * (đặc biệt sau ErrorBoundary, HMR hoặc khi sidebar thay đổi layout). Chờ viewport
@@ -130,6 +167,8 @@ interface MapCanvasProps {
   onMeasurementChange: (summary: MeasurementSummary | null) => void;
   onDrawingComplete: (drawing: DrawingCompletion) => void;
   onDrawingCancel: () => void;
+  editingGeometryLayerId: string | null;
+  onGeometryChange: (layerId: string, geometry: Geometry | null) => void;
   onAdministrativeFeatureSelect: (code: string) => void;
 }
 
@@ -534,6 +573,8 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   onMeasurementChange,
   onDrawingComplete,
   onDrawingCancel,
+  editingGeometryLayerId,
+  onGeometryChange,
   onAdministrativeFeatureSelect,
 }: MapCanvasProps, forwardedRef) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -550,9 +591,11 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   const drawingModeRef = useRef<DrawingMode>(drawingMode);
   const drawingCompleteRef = useRef(onDrawingComplete);
   const drawingCancelRef = useRef(onDrawingCancel);
+  const geometryChangeRef = useRef(onGeometryChange);
   const administrativeFeatureSelectRef = useRef(onAdministrativeFeatureSelect);
   const measurementGroupRef = useRef<L.FeatureGroup | null>(null);
   const drawingGroupRef = useRef<L.FeatureGroup | null>(null);
+  const geometryEditGroupRef = useRef<L.FeatureGroup | null>(null);
   const measurementPointsRef = useRef<L.LatLng[]>([]);
   const drawingPointsRef = useRef<L.LatLng[]>([]);
   const drawingPreviewPointRef = useRef<L.LatLng | null>(null);
@@ -572,6 +615,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   drawingModeRef.current = drawingMode;
   drawingCompleteRef.current = onDrawingComplete;
   drawingCancelRef.current = onDrawingCancel;
+  geometryChangeRef.current = onGeometryChange;
   administrativeFeatureSelectRef.current = onAdministrativeFeatureSelect;
 
   const redrawMeasurement = () => {
@@ -760,9 +804,11 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     map.createPane("stationPane").style.zIndex = "450";
     map.createPane("measurementPane").style.zIndex = "480";
     map.createPane("drawingPane").style.zIndex = "490";
+    map.createPane("geometryEditPane").style.zIndex = "520";
 
     measurementGroupRef.current = L.featureGroup().addTo(map);
     drawingGroupRef.current = L.featureGroup().addTo(map);
+    geometryEditGroupRef.current = L.featureGroup().addTo(map);
 
     L.control.zoom({ position: "bottomright" }).addTo(map);
     L.control.scale({
@@ -869,6 +915,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       layerRefs.current.clear();
       measurementGroupRef.current = null;
       drawingGroupRef.current = null;
+      geometryEditGroupRef.current = null;
     };
   }, []);
 
@@ -1012,6 +1059,38 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       }
     });
   }, [layers, selectedLayerId]);
+
+  // Chế độ chỉnh đỉnh chỉ dành cho một shape người dùng tại một thời điểm. Các
+  // marker amber nằm ở pane cao hơn dữ liệu, kéo xong sẽ ghi lại GeoJSON cục bộ.
+  useEffect(() => {
+    const map = mapRef.current;
+    const group = geometryEditGroupRef.current;
+    if (!map || !group) return;
+    group.clearLayers();
+    if (!editingGeometryLayerId) return;
+
+    const definition = layers.find((layer) => layer.id === editingGeometryLayerId && layer.source === "drawn");
+    const geometry = definition?.geojson.features[0]?.geometry as Geometry | null | undefined;
+    if (!definition || !geometry || !["Point", "LineString", "Polygon"].includes(geometry.type)) return;
+
+    editableVertices(geometry).forEach((vertex, index) => {
+      const handle = L.marker(vertex, {
+        pane: "geometryEditPane",
+        draggable: true,
+        keyboard: true,
+        title: `Kéo để chỉnh đỉnh ${index + 1}`,
+        icon: L.divIcon({ className: "geometry-edit-handle", html: `<span>${index + 1}</span>`, iconSize: [24, 24], iconAnchor: [12, 12] }),
+      }).addTo(group);
+      handle.on("dragstart", () => map.dragging.disable());
+      handle.on("dragend", () => {
+        map.dragging.enable();
+        const updated = replaceGeometryVertex(geometry, index, handle.getLatLng());
+        if (updated) geometryChangeRef.current(definition.id, updated);
+      });
+    });
+
+    return () => { map.dragging.enable(); };
+  }, [editingGeometryLayerId, layers]);
 
   useEffect(() => {
     const map = mapRef.current;

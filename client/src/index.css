@@ -3934,6 +3934,39 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .gis-app-shell #map.is-drawing .leaflet-interactive { pointer-events: none; }
 .gis-app-shell #map.is-drawing { cursor: crosshair; }
 .gis-app-shell #map.is-drawing .leaflet-container { cursor: crosshair; }
+
+/* Trình quản lý dữ liệu: cùng vật liệu Atlas nhưng ưu tiên thao tác quản trị ngắn gọn. */
+.gis-app-shell .user-data-manager { padding: 11px; color: var(--atlas-ink); background: color-mix(in srgb, var(--atlas-surface) 92%, var(--atlas-teal)); border: 1px solid var(--atlas-line); border-radius: 9px; }
+.gis-app-shell .user-data-manager-head { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+.gis-app-shell .user-data-manager-head > div { display: inline-flex; align-items: center; gap: 7px; font-family: "Space Grotesk", "IBM Plex Sans", sans-serif; font-size: 13px; font-weight: 800; }
+.gis-app-shell .user-data-manager-head svg { color: var(--atlas-teal); }
+.gis-app-shell .user-data-manager-head strong { display: grid; min-width: 24px; height: 22px; place-items: center; font-size: 11px; color: #102a43; background: var(--atlas-amber); border-radius: 5px; }
+.gis-app-shell .user-data-manager > p { margin: 6px 0 9px; font-size: 10px; font-weight: 600; line-height: 1.38; color: var(--atlas-muted); }
+.gis-app-shell .user-data-empty { padding: 11px; font-size: 11px; font-weight: 600; line-height: 1.45; color: var(--atlas-muted); background: var(--atlas-surface); border: 1px dashed var(--atlas-line); border-radius: 7px; }
+.gis-app-shell .user-data-list { display: grid; gap: 7px; max-height: 300px; overflow-y: auto; padding-right: 2px; }
+.gis-app-shell .user-data-item { padding: 8px; background: var(--atlas-surface); border: 1px solid var(--atlas-line); border-radius: 7px; transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), transform 160ms var(--ease-out); }
+.gis-app-shell .user-data-item.is-selected { border-color: var(--atlas-teal); box-shadow: 0 0 0 1px color-mix(in srgb, var(--atlas-teal) 48%, transparent); }
+.gis-app-shell .user-data-item.is-editing { border-color: var(--atlas-amber); box-shadow: 0 0 0 1px color-mix(in srgb, var(--atlas-amber) 52%, transparent); }
+.gis-app-shell .user-data-item-main { display: flex; align-items: flex-start; gap: 6px; }
+.gis-app-shell .user-data-select { display: flex; flex: 1; min-width: 0; align-items: flex-start; gap: 8px; color: var(--atlas-ink); text-align: left; }
+.gis-app-shell .user-data-swatch { display: block; flex: 0 0 auto; width: 11px; height: 11px; margin-top: 3px; border: 2px solid var(--layer-color); background: color-mix(in srgb, var(--layer-color) 24%, transparent); border-radius: 2px; }
+.gis-app-shell .user-data-swatch.is-line { width: 14px; height: 3px; margin-top: 7px; background: var(--layer-color); border: 0; border-radius: 99px; }
+.gis-app-shell .user-data-swatch.is-point { border-radius: 50%; }
+.gis-app-shell .user-data-select > span:last-child { display: grid; min-width: 0; gap: 3px; }
+.gis-app-shell .user-data-editor { display: flex; flex: 1; min-width: 0; align-items: flex-start; gap: 8px; }
+.gis-app-shell .user-data-editor > span:last-child { display: grid; flex: 1; min-width: 0; gap: 3px; }
+.gis-app-shell .user-data-select strong { overflow: hidden; font-size: 12px; font-weight: 800; line-height: 1.2; color: var(--atlas-ink); text-overflow: ellipsis; white-space: nowrap; }
+.gis-app-shell .user-data-select small { overflow: hidden; font-size: 9px; font-weight: 650; color: var(--atlas-muted); text-overflow: ellipsis; white-space: nowrap; }
+.gis-app-shell .user-data-select input { width: 100%; height: 25px; padding: 3px 6px; font: 700 11px/1 "IBM Plex Sans", sans-serif; color: var(--atlas-ink); background: var(--atlas-surface); border: 1px solid var(--atlas-teal); border-radius: 4px; outline: 0; }
+.gis-app-shell .user-data-visibility { display: grid; flex: 0 0 auto; width: 28px; height: 27px; place-items: center; color: var(--atlas-teal); background: color-mix(in srgb, var(--atlas-teal) 10%, var(--atlas-surface)); border: 1px solid var(--atlas-line); border-radius: 5px; }
+.gis-app-shell .user-data-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.gis-app-shell .user-data-actions button { display: inline-flex; align-items: center; gap: 4px; min-height: 25px; padding: 4px 6px; font-size: 9px; font-weight: 800; color: var(--atlas-ink); background: color-mix(in srgb, var(--atlas-surface) 92%, var(--atlas-teal)); border: 1px solid var(--atlas-line); border-radius: 4px; }
+.gis-app-shell .user-data-actions button:hover, .gis-app-shell .user-data-actions button.is-active { color: #102a43; background: var(--atlas-amber); border-color: var(--atlas-amber); }
+.gis-app-shell .user-data-actions button.is-danger:hover { color: #fff; background: #c7372f; border-color: #c7372f; }
+.gis-app-shell .user-data-edit-note { display: block; margin-top: 7px; padding: 6px 7px; font-size: 9px; font-weight: 700; line-height: 1.35; color: #694300; background: color-mix(in srgb, var(--atlas-amber) 23%, var(--atlas-surface)); border-radius: 4px; }
+.geometry-edit-handle { display: grid; width: 24px; height: 24px; place-items: center; color: #102a43; background: transparent; }
+.geometry-edit-handle span { display: grid; width: 20px; height: 20px; place-items: center; font: 800 10px/1 "IBM Plex Sans", sans-serif; color: #102a43; background: #ffc24d; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 2px 7px rgba(4, 20, 29, .45); cursor: move; }
+.dark .gis-app-shell .user-data-manager { background: color-mix(in srgb, #162a31 92%, var(--atlas-teal)); }
 @media (max-width: 720px) {
   .gis-app-shell .sidebar-personal-block { margin-inline: 8px; }
 }

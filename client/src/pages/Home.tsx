@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { kml as kmlToGeoJson } from "@tmcw/togeojson";
-import type { Feature, FeatureCollection, Geometry } from "geojson";
+import type { Feature, FeatureCollection, GeoJsonObject, Geometry } from "geojson";
 import {
   Database,
   HardDriveDownload,
@@ -28,6 +28,7 @@ import DrawingToolbar from "@/components/webgis/DrawingToolbar";
 import MeasureToolbar from "@/components/webgis/MeasureToolbar";
 import StylePanel from "@/components/webgis/StylePanel";
 import ShapeExchangePanel from "@/components/webgis/ShapeExchangePanel";
+import UserDataManager from "@/components/webgis/UserDataManager";
 import AdminDataPanel from "@/components/webgis/AdminDataPanel";
 import ToolDock, { type ToolId } from "@/components/webgis/ToolDock";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -251,6 +252,7 @@ export default function Home() {
   const [layers, setLayers] = useState<MapLayerDefinition[]>(initialWorkspace.layers);
   const [basemap, setBasemap] = useState<BasemapId>(initialWorkspace.basemap);
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
+  const [editingGeometryLayerId, setEditingGeometryLayerId] = useState<string | null>(null);
   const [activeTool, setActiveTool] = useState<ToolId | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
     () => typeof window === "undefined" || window.innerWidth > 860,
@@ -803,13 +805,30 @@ export default function Home() {
     };
   }, []);
 
-  const renameDrawnLayer = useCallback((layerId: string, rawName: string) => {
+  const renameUserLayer = useCallback((layerId: string, rawName: string) => {
     const name = rawName.replace(/\s+/g, " ").slice(0, 80);
     setLayers((current) => current.map((layer) =>
-      layer.id === layerId && layer.source === "drawn"
+      layer.id === layerId && (layer.source === "drawn" || layer.source === "uploaded")
         ? { ...layer, name: name || "Shape chưa đặt tên" }
         : layer,
     ));
+  }, []);
+
+  // Geometry được cập nhật từ các đỉnh kéo-thả trên Leaflet. Tăng dataRevision
+  // buộc MapCanvas tái dựng đúng GeoJSON thay vì giữ lại SVG path cũ.
+  const updateDrawnGeometry = useCallback((layerId: string, geometry: Geometry | null) => {
+    if (!geometry) return;
+    setLayers((current) => current.map((layer) => {
+      if (layer.id !== layerId || layer.source !== "drawn") return layer;
+      return {
+        ...layer,
+        geojson: {
+          ...layer.geojson,
+          features: layer.geojson.features.map((feature, index) => index === 0 ? { ...feature, geometry } : feature),
+        },
+        dataRevision: (layer.dataRevision ?? 0) + 1,
+      };
+    }));
   }, []);
 
   const parseGeoJsonText = useCallback((text: string): FeatureCollection => {
@@ -1150,13 +1169,19 @@ export default function Home() {
     toast.success("Đã khôi phục kiểu hiển thị ban đầu");
   };
 
-  const deleteSelectedLayer = () => {
-    if (!selectedLayer || (selectedLayer.source !== "uploaded" && selectedLayer.source !== "drawn")) return;
+  const deleteUserLayer = useCallback((layerId: string) => {
+    const target = layers.find((layer) => layer.id === layerId);
+    if (!target || (target.source !== "uploaded" && target.source !== "drawn")) return;
     setLayers((current) =>
-      current.filter((layer) => layer.id !== selectedLayer.id),
+      current.filter((layer) => layer.id !== layerId),
     );
-    setSelectedLayerId(null);
-    toast.success("Đã xóa lớp tải lên khỏi phiên làm việc");
+    if (selectedLayerId === layerId) setSelectedLayerId(null);
+    if (editingGeometryLayerId === layerId) setEditingGeometryLayerId(null);
+    toast.success(`Đã xóa ${target.source === "drawn" ? "shape" : "dữ liệu tải lên"}`);
+  }, [editingGeometryLayerId, layers, selectedLayerId]);
+
+  const deleteSelectedLayer = () => {
+    if (selectedLayer) deleteUserLayer(selectedLayer.id);
   };
 
   const resetWorkspace = () => {
@@ -1307,6 +1332,8 @@ export default function Home() {
             onMeasurementChange={setMeasurement}
             onDrawingComplete={completeDrawing}
             onDrawingCancel={() => setDrawingMode(null)}
+            editingGeometryLayerId={editingGeometryLayerId}
+            onGeometryChange={updateDrawnGeometry}
             onAdministrativeFeatureSelect={handleAdministrativeFeatureSelect}
           />
 
@@ -1369,7 +1396,7 @@ export default function Home() {
                 onReset={resetSelectedStyle}
                 onFit={() => selectedLayer && fitIds([selectedLayer.id])}
                 onDelete={deleteSelectedLayer}
-                onRename={(name) => selectedLayer && renameDrawnLayer(selectedLayer.id, name)}
+                onRename={(name) => selectedLayer && renameUserLayer(selectedLayer.id, name)}
               />
             ),
             effects: (
@@ -1380,7 +1407,7 @@ export default function Home() {
                 onReset={resetSelectedStyle}
                 onFit={() => selectedLayer && fitIds([selectedLayer.id])}
                 onDelete={deleteSelectedLayer}
-                onRename={(name) => selectedLayer && renameDrawnLayer(selectedLayer.id, name)}
+                onRename={(name) => selectedLayer && renameUserLayer(selectedLayer.id, name)}
               />
             ),
             measure: (
@@ -1401,6 +1428,25 @@ export default function Home() {
             label: <button type="button" className="tool-dock-label-action" onClick={() => { setDrawingMode("label"); setMeasurementMode(null); setSelectedLayerId(null); }}>Đặt nhãn trên bản đồ</button>,
             export: (
               <div className="tool-dock-export-stack">
+                <UserDataManager
+                  layers={layers.filter((layer) => layer.source === "uploaded" || layer.source === "drawn")}
+                  selectedLayerId={selectedLayerId}
+                  editingLayerId={editingGeometryLayerId}
+                  onSelect={(id) => { setSelectedLayerId(id); setEditingGeometryLayerId(null); }}
+                  onFit={(id) => fitIds([id])}
+                  onToggle={toggleLayer}
+                  onRename={renameUserLayer}
+                  onDelete={deleteUserLayer}
+                  onEditGeometry={(id) => {
+                    setDrawingMode(null);
+                    setMeasurementMode(null);
+                    setEditingGeometryLayerId(id);
+                    if (id) {
+                      setSelectedLayerId(id);
+                      toast.message("Kéo các đỉnh amber trên bản đồ để chỉnh shape");
+                    }
+                  }}
+                />
                 <ShapeExchangePanel
                   shapeCount={layers.filter((layer) => layer.source === "drawn").length}
                   isImporting={isImportingShapes}

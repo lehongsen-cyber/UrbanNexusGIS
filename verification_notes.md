@@ -57,3 +57,17 @@ Sau cập nhật công cụ vẽ, ứng dụng tải lại ổn định với to
 Đã xác nhận panel hiển thị sáu chế độ vẽ. Sự kiện chuột tổng hợp từ DOM không đi qua nội bộ Leaflet trong môi trường kiểm thử, vì vậy kiểm thử tạo shape được chuyển sang thao tác chuột thực trên canvas để phản ánh đúng cách người dùng thao tác.
 
 Kiểm thử chuột thực xác nhận hình tròn được tạo và lưu thành công sau hai điểm trên canvas: ứng dụng hiện thông báo “Đã tạo hình tròn”, tăng tổng lớp từ 2579 lên 2580 và xuất hiện nhóm **Shape vẽ tay 1/1**. Điều này xác nhận luồng canvas → GeoJSON → LocalStorage hoạt động sau khi sửa.
+
+Sau khi nạp lại, shape thử nghiệm vẫn còn trong nhóm **Shape vẽ tay 1/1**, xác nhận persistence đang có dữ liệu phù hợp để kiểm tra Trình quản lý dữ liệu và chỉnh sửa geometry.
+
+Đã xác nhận ToolDock **Shape & Xuất** hiển thị Trình quản lý dữ liệu người dùng với một shape đã lưu, gồm các hành động **Xem, Tên, Chỉnh đỉnh, Xóa**, nút ẩn/hiện và khu nhập/xuất shape hiện có.
+
+Nút **Tên** mở trường nhập trực tiếp ngay trên item shape; trường được focus tự động và lưu tên mới khi nhấn Enter hoặc rời focus.
+
+Kiểm thử đầu tiên phát hiện trường tên nằm trong nút chọn lớp khiến thao tác nhập có thể chuyển sang bảng style. Cấu trúc đã được tách thành editor độc lập, sau đó mở lại Shape & Xuất để xác nhận tương tác đổi tên không còn cạnh tranh với thao tác chọn lớp.
+
+Sau khi tách editor, trường **Tên dữ liệu** xuất hiện và nhận focus đúng sau hai khung hình render; ToolDock vẫn giữ ở **Shape & Xuất**, xác nhận thao tác đổi tên không còn chuyển sang panel Tô màu.
+
+Đã xác nhận lưu đổi tên thành **“Vùng khảo sát thử nghiệm”**; sau khi rời editor, tên mới hiển thị trong danh sách và ToolDock vẫn ở Shape & Xuất.
+
+Chế độ **Chỉnh đỉnh** tạo đúng 48 tay nắm amber cho shape hình tròn thử nghiệm và hiển thị hướng dẫn lưu tự động. Sau khi tải lại ứng dụng, shape vẫn tồn tại trong danh mục Shape vẽ tay, xác nhận dữ liệu người dùng tiếp tục được lưu cục bộ.

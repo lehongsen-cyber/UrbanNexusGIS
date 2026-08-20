@@ -264,6 +264,13 @@
 - [x] Bổ sung chỉnh sửa shape trực quan và phản hồi hướng dẫn trên bản đồ.
 - [x] Kiểm thử vẽ, chỉnh sửa, lưu cục bộ, production build và phát hành checkpoint.
 
+## Trình quản lý dữ liệu người dùng
+
+- [x] Kiểm kê luồng KML/KMZ và shape đã vẽ, cùng các thao tác style/xóa hiện có.
+- [x] Thêm panel quản lý dữ liệu người dùng: danh sách, đổi tên, chọn, phóng đến, ẩn/hiện và xóa.
+- [x] Thêm chế độ chỉnh sửa geometry shape trực tiếp với đỉnh kéo-thả và lưu cập nhật.
+- [x] Kiểm thử chỉnh sửa, LocalStorage, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
