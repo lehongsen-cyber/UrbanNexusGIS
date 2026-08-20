@@ -39,3 +39,9 @@ Giao diện sáng đã kiểm tra sau pass accessibility: tiêu đề nhóm, s�
 Bảng Loại hạ tầng đã hiển thị đủ tám nhóm: ĐS tốc độ cao 24/24, Đường sắt quốc gia 302/302, Metro đô thị 79/79, Đường cao tốc 1248/1248, Quốc lộ & vành đai 126/126, Cảng & đầu mối 268/268, Khu công nghiệp 462/462 và Hành chính & TOD 38/38. Kiểm tra bố cục hai cột giữ các nhãn và số liệu rõ ràng.
 
 Lớp **Cảng hàng không** đã nạp từ KML thành 39/39 layer có tên. Danh mục mở rộng hiển thị từng cảng theo thứ tự chữ cái, mỗi hàng có thao tác chọn style, phóng đến và ẩn/hiện. Hai geometry trùng của Long Thành được gộp dưới một nhãn ưu tiên “Sân bay quốc tế Long Thành”; các cảng hàng không được tách khỏi nhóm cảng chung để tránh lặp.
+
+Sidebar đã có header riêng, tay nắm kéo-thả và nút thu gọn cho bảy khối: Tổng quan, Nền bản đồ, Yêu thích, Nhập dữ liệu, Loại hạ tầng, Điều khiển Metro và Danh mục chuyên đề. Kiểm tra đã xác nhận thu gọn **Loại hạ tầng** ẩn hoàn toàn phần lưới hạ tầng mà vẫn giữ header thao tác.
+
+Sau khi tải lại ứng dụng, **Loại hạ tầng** vẫn giữ trạng thái thu gọn từ LocalStorage. Kiểm tra kéo-thả đã chuyển thành công **Điều khiển Metro** lên trước **Loại hạ tầng**; thứ tự mới và trạng thái thu gọn được ghi đúng vào khóa `sidebar-layout:v1`.
+
+Sau kiểm thử, bộ nhớ trình duyệt được đặt lại về thứ tự mặc định bảy khối và không có khối nào bị thu gọn. Tải lại xác nhận bố cục đề xuất đã được phục hồi đúng, đồng thời xác nhận cơ chế đọc LocalStorage hoạt động ổn định.

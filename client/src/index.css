@@ -3888,6 +3888,42 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .gis-app-shell .color-control code { font-size: 11px; font-weight: 700; color: var(--atlas-ink); }
 .gis-app-shell .range-control > div > strong { font-size: 12px; color: var(--atlas-ink); }
 .gis-app-shell .range-control input[type="range"] { height: 6px; background: linear-gradient(90deg, var(--atlas-amber), color-mix(in srgb, var(--atlas-line) 75%, transparent)); }
+
+/* Sidebar cá nhân hóa: mỗi khối có header rõ ràng, thu gọn an toàn và kéo-thả bằng tay nắm. */
+.gis-app-shell .sidebar-personal-block {
+  margin: 0 12px 12px;
+  overflow: hidden;
+  color: var(--atlas-ink);
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-line);
+  border-radius: 10px;
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--atlas-ink) 8%, transparent);
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+.gis-app-shell .sidebar-personal-block.is-dragging { opacity: .52; transform: scale(.985); border-color: var(--atlas-teal); }
+.gis-app-shell .sidebar-personal-block-head { min-height: 48px; background: color-mix(in srgb, var(--atlas-surface) 92%, var(--atlas-teal)); border-bottom: 1px solid color-mix(in srgb, var(--atlas-line) 82%, transparent); }
+.gis-app-shell .sidebar-personal-block-toggle { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; color: var(--atlas-ink); text-align: left; cursor: grab; }
+.gis-app-shell .sidebar-personal-block-toggle:active { cursor: grabbing; transform: none; }
+.gis-app-shell .sidebar-personal-block-toggle:hover { background: color-mix(in srgb, var(--atlas-teal) 11%, var(--atlas-surface)); }
+.gis-app-shell .sidebar-personal-block-toggle:focus-visible { outline: 2px solid var(--atlas-amber); outline-offset: -3px; }
+.gis-app-shell .sidebar-personal-block-label { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.gis-app-shell .sidebar-personal-block-label > svg { flex: 0 0 auto; color: var(--atlas-muted); }
+.gis-app-shell .sidebar-personal-block-label > span { min-width: 0; display: grid; gap: 2px; }
+.gis-app-shell .sidebar-personal-block-label strong { font-family: "Space Grotesk", "IBM Plex Sans", sans-serif; font-size: 13px; font-weight: 800; line-height: 1.16; color: var(--atlas-ink); letter-spacing: .015em; }
+.gis-app-shell .sidebar-personal-block-label small { overflow: hidden; font-size: 10px; font-weight: 600; line-height: 1.2; color: var(--atlas-muted); text-overflow: ellipsis; white-space: nowrap; }
+.gis-app-shell .sidebar-personal-block-toggle > svg { flex: 0 0 auto; color: var(--atlas-teal); transition: transform 160ms var(--ease-out); }
+.gis-app-shell .sidebar-personal-block-toggle > svg.is-collapsed { transform: rotate(-90deg); }
+.gis-app-shell .sidebar-personal-block-content { padding: 11px; }
+.gis-app-shell .sidebar-personal-block-content.is-overview { padding: 10px; background: linear-gradient(135deg, color-mix(in srgb, var(--atlas-surface) 86%, var(--atlas-teal)), var(--atlas-surface)); }
+.gis-app-shell .sidebar-personal-block-content.is-catalog { padding: 0; }
+.gis-app-shell .sidebar-personal-block-content .layer-catalog-heading { margin: 0; padding: 12px 11px 8px; border: 0; background: transparent; }
+.gis-app-shell .sidebar-personal-block-content .layer-groups { padding: 0 8px 9px; }
+.gis-app-shell .sidebar-personal-block-content .favorites-empty { margin-bottom: 0; }
+.dark .gis-app-shell .sidebar-personal-block { background: #162a31; }
+.dark .gis-app-shell .sidebar-personal-block-head { background: color-mix(in srgb, #162a31 90%, var(--atlas-teal)); }
+@media (max-width: 720px) {
+  .gis-app-shell .sidebar-personal-block { margin-inline: 8px; }
+}
 .gis-app-shell .range-control input[type="range"]::-webkit-slider-thumb { width: 16px; height: 16px; background: var(--atlas-teal); border-color: var(--atlas-surface); box-shadow: 0 0 0 2px var(--atlas-teal); }
 .gis-app-shell .line-style-options button,
 .gis-app-shell .effect-toggle,

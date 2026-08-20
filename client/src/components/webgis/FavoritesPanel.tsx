@@ -21,6 +21,25 @@ export default function FavoritesPanel({
         <span><Bookmark size={13} /> Yêu thích</span>
         <small>{favorites.length} vị trí đã lưu</small>
       </div>
+      <FavoritesContent
+        favorites={favorites}
+        onFit={onFit}
+        onRemove={onRemove}
+        onSaveCurrentLocation={onSaveCurrentLocation}
+      />
+    </section>
+  );
+}
+
+/** Nội dung dùng lại để LayerSidebar đặt vào khối có thể thu gọn. */
+export function FavoritesContent({
+  favorites,
+  onFit,
+  onRemove,
+  onSaveCurrentLocation,
+}: FavoritesPanelProps) {
+  return (
+    <>
       <button type="button" className="save-location-button" onClick={onSaveCurrentLocation}>
         <Star size={13} /> Lưu vị trí con trỏ
       </button>
@@ -44,6 +63,6 @@ export default function FavoritesPanel({
       ) : (
         <p className="favorites-empty">Đánh dấu ga, tuyến hoặc vị trí đang khảo sát để truy cập lại nhanh.</p>
       )}
-    </section>
+    </>
   );
 }

@@ -244,6 +244,13 @@
 - [x] Đưa các khối sidebar về thứ tự Tổng quan, Nền bản đồ, Yêu thích, Nhập dữ liệu, Loại hạ tầng, Điều khiển Metro.
 - [x] Kiểm thử bố cục, production build và phát hành checkpoint.
 
+## Sidebar có thể cá nhân hóa
+
+- [x] Thêm thu gọn/mở rộng độc lập cho từng khối nội dung sidebar.
+- [x] Thêm kéo-thả để đổi thứ tự các khối thao tác.
+- [x] Lưu thứ tự và trạng thái mở/đóng vào trình duyệt, có phương án phục hồi an toàn.
+- [x] Kiểm thử kéo-thả, khôi phục trạng thái, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

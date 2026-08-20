@@ -3,6 +3,7 @@
  * → danh mục chi tiết, giữ nguyên thao tác layer một đến hai lần nhấp.
  */
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -10,7 +11,7 @@ import {
   type DragEvent,
 } from "react";
 import type { LucideIcon } from "lucide-react";
-import FavoritesPanel from "@/components/webgis/FavoritesPanel";
+import { FavoritesContent } from "@/components/webgis/FavoritesPanel";
 import {
   ChevronDown,
   Anchor,
@@ -21,6 +22,7 @@ import {
   FileArchive,
   Focus,
   Gauge,
+  GripVertical,
   Layers3,
   Map as MapIcon,
   MapPin,
@@ -76,6 +78,40 @@ interface GroupMeta {
   subtitle: string;
   color: string;
   icon: LucideIcon;
+}
+
+type SidebarBlockId = "overview" | "basemap" | "favorites" | "upload" | "infrastructure" | "metro" | "catalog";
+
+interface SidebarLayoutPreference {
+  version: 1;
+  order: SidebarBlockId[];
+  collapsed: Partial<Record<SidebarBlockId, boolean>>;
+}
+
+const SIDEBAR_LAYOUT_STORAGE_KEY = "hcmc-infrastructure-map:sidebar-layout:v1";
+const DEFAULT_SIDEBAR_BLOCK_ORDER: SidebarBlockId[] = ["overview", "basemap", "favorites", "upload", "infrastructure", "metro", "catalog"];
+const SIDEBAR_BLOCK_TITLES: Record<SidebarBlockId, { title: string; subtitle: string }> = {
+  overview: { title: "Tổng quan quốc gia", subtitle: "Tình trạng không gian dữ liệu" },
+  basemap: { title: "Nền bản đồ", subtitle: "Chọn ngữ cảnh hiển thị" },
+  favorites: { title: "Yêu thích", subtitle: "Vị trí và lớp đã lưu" },
+  upload: { title: "Nhập dữ liệu", subtitle: "KML/KMZ trên trình duyệt" },
+  infrastructure: { title: "Loại hạ tầng", subtitle: "Danh mục dữ liệu đang hoạt động" },
+  metro: { title: "Điều khiển Metro", subtitle: "Bật/tắt nhanh" },
+  catalog: { title: "Danh mục chuyên đề", subtitle: "Từng lớp bản đồ" },
+};
+
+function loadSidebarLayoutPreference(): SidebarLayoutPreference {
+  const fallback: SidebarLayoutPreference = { version: 1, order: [...DEFAULT_SIDEBAR_BLOCK_ORDER], collapsed: {} };
+  if (typeof window === "undefined") return fallback;
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(SIDEBAR_LAYOUT_STORAGE_KEY) ?? "") as Partial<SidebarLayoutPreference>;
+    if (saved.version !== 1 || !Array.isArray(saved.order)) return fallback;
+    const validOrder = saved.order.filter((id): id is SidebarBlockId => DEFAULT_SIDEBAR_BLOCK_ORDER.includes(id as SidebarBlockId));
+    const order = [...validOrder, ...DEFAULT_SIDEBAR_BLOCK_ORDER.filter((id) => !validOrder.includes(id))];
+    return { version: 1, order, collapsed: saved.collapsed ?? {} };
+  } catch {
+    return fallback;
+  }
 }
 
 const GROUPS: GroupMeta[] = [
@@ -517,6 +553,34 @@ export default function LayerSidebar({
 }: LayerSidebarProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [sidebarLayout, setSidebarLayout] = useState<SidebarLayoutPreference>(loadSidebarLayoutPreference);
+  const [draggedBlockId, setDraggedBlockId] = useState<SidebarBlockId | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_LAYOUT_STORAGE_KEY, JSON.stringify(sidebarLayout));
+    } catch {
+      // Không làm gián đoạn thao tác sidebar nếu trình duyệt chặn LocalStorage.
+    }
+  }, [sidebarLayout]);
+
+  const toggleSidebarBlock = (blockId: SidebarBlockId) => {
+    setSidebarLayout((current) => ({
+      ...current,
+      collapsed: { ...current.collapsed, [blockId]: !current.collapsed[blockId] },
+    }));
+  };
+
+  const moveSidebarBlock = (targetId: SidebarBlockId) => {
+    if (!draggedBlockId || draggedBlockId === targetId) return;
+    setSidebarLayout((current) => {
+      const order = current.order.filter((id) => id !== draggedBlockId);
+      const targetIndex = order.indexOf(targetId);
+      order.splice(targetIndex < 0 ? order.length : targetIndex, 0, draggedBlockId);
+      return { ...current, order };
+    });
+    setDraggedBlockId(null);
+  };
   const activeLayerCount = layers.filter((layer) => layer.visible).length;
   const uploadedLayerCount = layers.filter((layer) => layer.source === "uploaded").length;
   const groupedLayers = useMemo(
@@ -636,6 +700,73 @@ export default function LayerSidebar({
     acceptFiles(event.dataTransfer.files);
   };
 
+  const renderSidebarBlockContent = (blockId: SidebarBlockId) => {
+    switch (blockId) {
+      case "overview":
+        return (
+          <div className="overview-stats">
+            <div><strong>{activeLayerCount}</strong><span>Lớp đang hiển thị</span></div>
+            <div><strong>{uploadedLayerCount}</strong><span>Lớp người dùng</span></div>
+            <div><strong>WGS84</strong><span>Hệ tọa độ</span></div>
+          </div>
+        );
+      case "basemap":
+        return (
+          <div className="basemap-switcher">
+            {BASEMAP_OPTIONS.map((option) => {
+              const Icon = option.icon;
+              return (
+                <button key={option.id} type="button" className={basemap === option.id ? "is-active" : ""} onClick={() => onBasemapChange(option.id)} title={`Chuyển nền bản đồ sang ${option.label}`} aria-label={`Chuyển nền bản đồ sang ${option.label}`} aria-pressed={basemap === option.id}>
+                  <Icon size={14} /><span>{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        );
+      case "favorites":
+        return <FavoritesContent favorites={favorites} onFit={onFitFavorite} onRemove={onRemoveFavorite} onSaveCurrentLocation={onSaveCurrentLocation} />;
+      case "upload":
+        return (
+          <>
+            <input ref={inputRef} type="file" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" multiple hidden onChange={(event) => { if (event.target.files) acceptFiles(event.target.files); event.target.value = ""; }} />
+            <div className={`upload-dropzone ${isDragging ? "is-dragging" : ""}`} onDragEnter={(event) => { event.preventDefault(); setIsDragging(true); }} onDragOver={(event) => event.preventDefault()} onDragLeave={() => setIsDragging(false)} onDrop={handleDrop}>
+              <div className="upload-visual" aria-hidden="true"><img src="/manus-storage/kml-upload-illustration_1666f3e8.png" alt="" /></div>
+              <div className="upload-copy"><strong>{isUploading ? "Đang phân tích dữ liệu…" : "Nhập tệp KML/KMZ"}</strong><span>Kéo thả tệp hoặc chọn từ máy tính</span></div>
+              <button type="button" className="upload-button" disabled={isUploading} onClick={() => inputRef.current?.click()}><UploadCloud size={15} />{isUploading ? "Đang xử lý" : "Chọn tệp"}</button>
+            </div>
+            <p className="upload-note">KML dùng WGS84; Leaflet tự chiếu tọa độ lên bản đồ Web Mercator.</p>
+          </>
+        );
+      case "infrastructure":
+        return (
+          <div className="infrastructure-category-grid">
+            {nationalCategories.map((category) => {
+              const Icon = category.icon;
+              return <article className="infrastructure-category-card" key={category.title} title={`${category.title}: ${category.detail}. ${category.visible} trên ${category.total} lớp đang hiển thị.`} style={{ "--category-color": category.color } as CSSProperties}><Icon size={15} /><div><strong>{category.title}</strong><span>{category.visible}/{category.total} lớp</span></div><small>{category.detail}</small></article>;
+            })}
+          </div>
+        );
+      case "metro":
+        return (
+          <div className="metro-quick-grid">
+            {metroQuickControls.map((item) => {
+              const allVisible = item.total > 0 && item.visible === item.total;
+              return <button key={item.group} type="button" className={allVisible ? "is-active" : ""} onClick={() => onToggleGroup(item.group, !allVisible)} aria-pressed={allVisible}><span>{item.label}</span><strong>{item.visible}/{item.total}</strong><small>{item.detail}</small></button>;
+            })}
+          </div>
+        );
+      case "catalog":
+        return (
+          <>
+            <div className="layer-catalog-heading"><div><Gauge size={14} /><span>Danh mục chuyên đề</span></div><small>{layers.length} lớp</small></div>
+            <div className="layer-groups">
+              {GROUPS.map((group) => <LayerGroup key={group.id} meta={group} layers={groupedLayers[group.id]} selectedLayerId={selectedLayerId} onSelectLayer={onSelectLayer} onToggleLayer={onToggleLayer} onToggleGroup={onToggleGroup} onFitLayer={onFitLayer} metroStatusFilters={metroStatusFilters} todGroupFilters={todGroupFilters} todSizeFilters={todSizeFilters} expresswayRegionFilters={expresswayRegionFilters} portCategoryFilters={portCategoryFilters} industrialCategoryFilters={industrialCategoryFilters} onMetroStatusVisibility={onMetroStatusVisibility} onTodGroupVisibility={onTodGroupVisibility} onTodSizeVisibility={onTodSizeVisibility} onExpresswayRegionVisibility={onExpresswayRegionVisibility} onPortCategoryVisibility={onPortCategoryVisibility} onIndustrialCategoryVisibility={onIndustrialCategoryVisibility} />)}
+            </div>
+          </>
+        );
+    }
+  };
+
   return (
     <>
       <button
@@ -654,6 +785,31 @@ export default function LayerSidebar({
         </div>
 
         <div className="sidebar-scroll">
+          {sidebarLayout.order.map((blockId) => {
+            const block = SIDEBAR_BLOCK_TITLES[blockId];
+            const isCollapsed = Boolean(sidebarLayout.collapsed[blockId]);
+            return (
+              <section
+                key={blockId}
+                className={`sidebar-personal-block ${isCollapsed ? "is-collapsed" : ""} ${draggedBlockId === blockId ? "is-dragging" : ""}`}
+                draggable
+                onDragStart={(event) => { setDraggedBlockId(blockId); event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", blockId); }}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => { event.preventDefault(); moveSidebarBlock(blockId); }}
+                onDragEnd={() => setDraggedBlockId(null)}
+              >
+                <div className="sidebar-personal-block-head">
+                  <button type="button" className="sidebar-personal-block-toggle" onClick={() => toggleSidebarBlock(blockId)} aria-expanded={!isCollapsed} aria-controls={`sidebar-personal-${blockId}`}>
+                    <span className="sidebar-personal-block-label"><GripVertical size={15} aria-hidden="true" /><span><strong>{block.title}</strong><small>{blockId === "favorites" ? `${favorites.length} vị trí đã lưu` : block.subtitle}</small></span></span>
+                    <ChevronDown className={isCollapsed ? "is-collapsed" : ""} size={17} />
+                  </button>
+                </div>
+                {!isCollapsed && <div id={`sidebar-personal-${blockId}`} className={`sidebar-personal-block-content is-${blockId}`}>{renderSidebarBlockContent(blockId)}</div>}
+              </section>
+            );
+          })}
+
+          {false && <>
           <section className="overview-card">
             <div className="overview-kicker"><Layers3 size={13} /> Tổng quan quốc gia</div>
             <div className="overview-stats">
@@ -698,7 +854,7 @@ export default function LayerSidebar({
             </div>
           </section>
 
-          <FavoritesPanel
+          <FavoritesContent
             favorites={favorites}
             onFit={onFitFavorite}
             onRemove={onRemoveFavorite}
@@ -836,6 +992,7 @@ export default function LayerSidebar({
               />
             ))}
           </div>
+          </>}
         </div>
       </aside>
     </>
