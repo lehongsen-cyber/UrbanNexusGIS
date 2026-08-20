@@ -83,3 +83,7 @@ Nút **Nhân bản** đã tạo thành công shape thứ hai với tên “Vùng
 Khi mở **Chỉnh đỉnh** trên shape bản sao, 48 tay nắm amber xuất hiện đúng và hai nút **Hoàn tác/Làm lại** hiển thị ở trạng thái vô hiệu trước khi có thay đổi geometry, như thiết kế.
 
 Kiểm tra trực quan sau khi phóng đến bản sao xác nhận hai shape được liệt kê, bộ lọc thư mục hoạt động, metadata thư mục/thẻ hiển thị trong item được phân loại và trạng thái chỉnh đỉnh được làm nổi bật trên canvas cùng panel quản lý.
+
+Sau khi bổ sung thư viện có thể kéo-thả và sao lưu, ứng dụng tải lại ổn định với hai shape thử nghiệm còn lưu cục bộ; lớp hạ tầng động tiếp tục nạp tuần tự sau khi giao diện khởi tạo.
+
+Trình quản lý hiển thị nút **Sao lưu/Khôi phục**, tay nắm kéo shape và chip thư mục làm vùng thả. Kiểm thử cho thấy shape “Vùng khảo sát thử nghiệm” đã được kéo-thả thành công từ “Chưa phân loại” sang **Dự án ven biển**, hai item hiện cùng thuộc thư mục đích.

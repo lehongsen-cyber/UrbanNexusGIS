@@ -2,7 +2,7 @@
  * UrbanNexus GIS: thư viện dữ liệu cục bộ gom KML/KMZ và shape người dùng tạo,
  * để các thao tác quản trị không lẫn trong danh mục hạ tầng mặc định.
  */
-import { Copy, Crosshair, Database, Eye, EyeOff, Folder, Pencil, Redo2, Tags, Trash2, Undo2 } from "lucide-react";
+import { Copy, Crosshair, Database, Download, Eye, EyeOff, Folder, GripVertical, Pencil, Redo2, Tags, Trash2, Undo2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { MapLayerDefinition } from "@/types/webgis";
 
@@ -16,11 +16,15 @@ interface UserDataManagerProps {
   onRename: (id: string, name: string) => void;
   onDuplicate: (id: string) => void;
   onMetadataChange: (id: string, patch: Pick<MapLayerDefinition, "folder" | "tags">) => void;
+  onMoveToFolder: (id: string, folder: string) => void;
   onDelete: (id: string) => void;
   onEditGeometry: (id: string | null) => void;
   onUndo: (id: string) => void;
   onRedo: (id: string) => void;
   geometryHistory: Record<string, { undo: unknown[]; redo: unknown[] }>;
+  onExportLibrary: () => void;
+  onImportLibrary: (file: File) => void;
+  isImportingLibrary: boolean;
 }
 
 function sourceLabel(layer: MapLayerDefinition): string {
@@ -42,16 +46,22 @@ export default function UserDataManager({
   onRename,
   onDuplicate,
   onMetadataChange,
+  onMoveToFolder,
   onDelete,
   onEditGeometry,
   onUndo,
   onRedo,
   geometryHistory,
+  onExportLibrary,
+  onImportLibrary,
+  isImportingLibrary,
 }: UserDataManagerProps) {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [metadataId, setMetadataId] = useState<string | null>(null);
   const [folderFilter, setFolderFilter] = useState<string>("all");
+  const [draggingId, setDraggingId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const libraryInputRef = useRef<HTMLInputElement | null>(null);
   const folders = Array.from(new Set(layers.map((layer) => layer.folder?.trim() || "Chưa phân loại"))).sort((a, b) => a.localeCompare(b, "vi"));
   const visibleLayers = folderFilter === "all" ? layers : layers.filter((layer) => (layer.folder?.trim() || "Chưa phân loại") === folderFilter);
 
@@ -66,10 +76,25 @@ export default function UserDataManager({
         <strong>{layers.length}</strong>
       </div>
       <p>Quản lý KML/KMZ và shape đã tạo ngay trên thiết bị này.</p>
-      {folders.length > 1 && (
-        <div className="user-data-folder-filter" aria-label="Lọc dữ liệu theo thư mục">
+      <div className="user-data-library-actions">
+        <button type="button" onClick={onExportLibrary} title="Xuất toàn bộ dữ liệu, thư mục và thẻ"><Download size={12} /> Sao lưu</button>
+        <button type="button" onClick={() => libraryInputRef.current?.click()} disabled={isImportingLibrary} title="Nhập bổ sung thư viện đã sao lưu"><Upload size={12} /> {isImportingLibrary ? "Đang nhập" : "Khôi phục"}</button>
+        <input ref={libraryInputRef} className="sr-only" type="file" accept="application/json,.json" onChange={(event) => { const file = event.target.files?.[0]; if (file) onImportLibrary(file); event.target.value = ""; }} />
+      </div>
+      {folders.length > 0 && (
+        <div className="user-data-folder-filter" aria-label="Lọc và nhận dữ liệu kéo-thả theo thư mục">
           <button type="button" className={folderFilter === "all" ? "is-active" : ""} onClick={() => setFolderFilter("all")}>Tất cả</button>
-          {folders.map((folder) => <button key={folder} type="button" className={folderFilter === folder ? "is-active" : ""} onClick={() => setFolderFilter(folder)}>{folder}</button>)}
+          {folders.map((folder) => (
+            <button
+              key={folder}
+              type="button"
+              className={`${folderFilter === folder ? "is-active" : ""} ${draggingId ? "is-drop-target" : ""}`}
+              onClick={() => setFolderFilter(folder)}
+              onDragOver={(event) => { if (draggingId) event.preventDefault(); }}
+              onDrop={(event) => { event.preventDefault(); if (draggingId) onMoveToFolder(draggingId, folder); setDraggingId(null); }}
+              title={draggingId ? `Thả để chuyển vào ${folder}` : `Lọc thư mục ${folder}`}
+            >{folder}</button>
+          ))}
         </div>
       )}
       {!layers.length ? (
@@ -82,7 +107,13 @@ export default function UserDataManager({
             const canEdit = supportsGeometryEdit(layer);
             const history = geometryHistory[layer.id] ?? { undo: [], redo: [] };
             return (
-              <article key={layer.id} className={`user-data-item ${selected ? "is-selected" : ""} ${editing ? "is-editing" : ""}`}>
+              <article
+                key={layer.id}
+                draggable
+                onDragStart={(event) => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", layer.id); setDraggingId(layer.id); }}
+                onDragEnd={() => setDraggingId(null)}
+                className={`user-data-item ${selected ? "is-selected" : ""} ${editing ? "is-editing" : ""} ${draggingId === layer.id ? "is-dragging" : ""}`}
+              >
                 <div className="user-data-item-main">
                   {renamingId === layer.id ? (
                     <div className="user-data-editor">
@@ -108,6 +139,7 @@ export default function UserDataManager({
                       <span><strong>{layer.name}</strong><small>{sourceLabel(layer)} · {layer.geojson.features.length} đối tượng</small></span>
                     </button>
                   )}
+                  <span className="user-data-drag-handle" aria-hidden="true" title="Kéo vào thư mục"><GripVertical size={15} /></span>
                   <button type="button" className="user-data-visibility" onClick={() => onToggle(layer.id)} title={layer.visible ? "Ẩn lớp" : "Hiện lớp"}>
                     {layer.visible ? <Eye size={14} /> : <EyeOff size={14} />}
                   </button>

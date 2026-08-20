@@ -278,6 +278,13 @@
 - [x] Thêm undo/redo khi chỉnh sửa geometry bằng các đỉnh kéo-thả.
 - [x] Kiểm thử persistence, thao tác lịch sử, production build và phát hành checkpoint.
 
+## Thư viện dữ liệu có thể chuyển thư mục và sao lưu
+
+- [x] Kiểm kê mô hình thư mục/thẻ, shape/KML-KMZ và luồng nhập/xuất đang có.
+- [x] Thêm kéo-thả shape giữa các thư mục trong Trình quản lý dữ liệu.
+- [x] Thêm xuất/nhập toàn bộ thư viện dữ liệu kèm folder, tag, style và geometry.
+- [x] Kiểm thử kéo-thả, sao lưu/khôi phục, persistence, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

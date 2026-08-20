@@ -3947,7 +3947,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .gis-app-shell .user-data-folder-filter { display: flex; gap: 5px; margin: 0 0 9px; overflow-x: auto; padding-bottom: 2px; }
 .gis-app-shell .user-data-folder-filter button { flex: 0 0 auto; min-height: 25px; padding: 4px 7px; font-size: 9px; font-weight: 800; color: var(--atlas-muted); background: var(--atlas-surface); border: 1px solid var(--atlas-line); border-radius: 99px; }
 .gis-app-shell .user-data-folder-filter button.is-active { color: #102a43; background: var(--atlas-amber); border-color: var(--atlas-amber); }
+.gis-app-shell .user-data-folder-filter button.is-drop-target { border-style: dashed; border-color: var(--atlas-teal); }
+.gis-app-shell .user-data-folder-filter button.is-drop-target:hover { color: #102a43; background: var(--atlas-teal); border-color: var(--atlas-teal); }
+.gis-app-shell .user-data-library-actions { display: flex; gap: 6px; margin: 0 0 9px; }
+.gis-app-shell .user-data-library-actions button { display: inline-flex; align-items: center; gap: 5px; min-height: 29px; padding: 5px 8px; font-size: 9.5px; font-weight: 800; color: var(--atlas-ink); background: color-mix(in srgb, var(--atlas-surface) 88%, var(--atlas-teal)); border: 1px solid var(--atlas-line); border-radius: 5px; }
+.gis-app-shell .user-data-library-actions button:hover { color: #102a43; background: var(--atlas-amber); border-color: var(--atlas-amber); }
+.gis-app-shell .user-data-library-actions button:disabled { cursor: wait; opacity: .55; }
 .gis-app-shell .user-data-item { padding: 8px; background: var(--atlas-surface); border: 1px solid var(--atlas-line); border-radius: 7px; transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), transform 160ms var(--ease-out); }
+.gis-app-shell .user-data-item[draggable="true"] { cursor: grab; }
+.gis-app-shell .user-data-item[draggable="true"]:active { cursor: grabbing; }
+.gis-app-shell .user-data-item.is-dragging { opacity: .5; transform: scale(.985); border-color: var(--atlas-amber); }
 .gis-app-shell .user-data-item.is-selected { border-color: var(--atlas-teal); box-shadow: 0 0 0 1px color-mix(in srgb, var(--atlas-teal) 48%, transparent); }
 .gis-app-shell .user-data-item.is-editing { border-color: var(--atlas-amber); box-shadow: 0 0 0 1px color-mix(in srgb, var(--atlas-amber) 52%, transparent); }
 .gis-app-shell .user-data-item-main { display: flex; align-items: flex-start; gap: 6px; }
@@ -3956,6 +3965,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .gis-app-shell .user-data-swatch.is-line { width: 14px; height: 3px; margin-top: 7px; background: var(--layer-color); border: 0; border-radius: 99px; }
 .gis-app-shell .user-data-swatch.is-point { border-radius: 50%; }
 .gis-app-shell .user-data-select > span:last-child { display: grid; min-width: 0; gap: 3px; }
+.gis-app-shell .user-data-drag-handle { display: grid; flex: 0 0 auto; width: 20px; height: 27px; place-items: center; color: var(--atlas-muted); cursor: grab; }
 .gis-app-shell .user-data-editor { display: flex; flex: 1; min-width: 0; align-items: flex-start; gap: 8px; }
 .gis-app-shell .user-data-editor > span:last-child { display: grid; flex: 1; min-width: 0; gap: 3px; }
 .gis-app-shell .user-data-select strong { overflow: hidden; font-size: 12px; font-weight: 800; line-height: 1.2; color: var(--atlas-ink); text-overflow: ellipsis; white-space: nowrap; }

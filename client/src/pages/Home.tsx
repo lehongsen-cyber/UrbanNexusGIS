@@ -253,8 +253,28 @@ interface GeometryHistoryEntry {
 
 const MAX_GEOMETRY_HISTORY = 30;
 
+interface UserLibraryBackup {
+  version: 1;
+  exportedAt: string;
+  application: "UrbanNexus GIS";
+  layers: MapLayerDefinition[];
+}
+
 function cloneGeometry(geometry: Geometry): Geometry {
   return JSON.parse(JSON.stringify(geometry)) as Geometry;
+}
+
+function isUserLibraryLayer(value: unknown): value is MapLayerDefinition {
+  if (!value || typeof value !== "object") return false;
+  const layer = value as Partial<MapLayerDefinition>;
+  return Boolean(
+    (layer.source === "uploaded" || layer.source === "drawn")
+      && typeof layer.id === "string"
+      && typeof layer.name === "string"
+      && layer.geojson?.type === "FeatureCollection"
+      && Array.isArray(layer.geojson.features)
+      && layer.style,
+  );
 }
 
 export default function Home() {
@@ -271,6 +291,7 @@ export default function Home() {
   );
   const [isUploading, setIsUploading] = useState(false);
   const [isImportingShapes, setIsImportingShapes] = useState(false);
+  const [isImportingLibrary, setIsImportingLibrary] = useState(false);
   const [coordinates, setCoordinates] = useState({ lat: 15.9031, lng: 105.8067 });
   const [measurementMode, setMeasurementMode] = useState<MeasurementMode>(null);
   const [measurement, setMeasurement] = useState<MeasurementSummary | null>(null);
@@ -844,6 +865,11 @@ export default function Home() {
     ));
   }, []);
 
+  const moveUserLayerToFolder = useCallback((layerId: string, targetFolder: string) => {
+    updateUserMetadata(layerId, { folder: targetFolder === "Chưa phân loại" ? "" : targetFolder });
+    toast.success(`Đã chuyển dữ liệu vào ${targetFolder}`);
+  }, [updateUserMetadata]);
+
   const duplicateUserLayer = useCallback((layerId: string) => {
     const original = layers.find((layer) => layer.id === layerId && (layer.source === "drawn" || layer.source === "uploaded"));
     if (!original) return;
@@ -921,6 +947,56 @@ export default function Home() {
     }));
     applyGeometrySnapshot(layerId, cloneGeometry(next));
   }, [applyGeometrySnapshot, geometryHistory, layers]);
+
+  const exportUserLibrary = useCallback(() => {
+    const userLayers = layers.filter((layer) => layer.source === "uploaded" || layer.source === "drawn");
+    if (!userLayers.length) {
+      toast.message("Chưa có dữ liệu người dùng để sao lưu");
+      return;
+    }
+    const backup: UserLibraryBackup = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      application: "UrbanNexus GIS",
+      layers: JSON.parse(JSON.stringify(userLayers)) as MapLayerDefinition[],
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `urbannexus-thu-vien-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Đã sao lưu ${userLayers.length} dữ liệu`, { description: "Bao gồm thư mục, thẻ, style và geometry." });
+  }, [layers]);
+
+  const importUserLibrary = useCallback(async (file: File) => {
+    setIsImportingLibrary(true);
+    try {
+      const parsed = JSON.parse(await file.text()) as Partial<UserLibraryBackup>;
+      if (parsed.version !== 1 || !Array.isArray(parsed.layers)) throw new Error("Tệp sao lưu UrbanNexus không hợp lệ.");
+      const candidates = parsed.layers.filter(isUserLibraryLayer);
+      if (!candidates.length) throw new Error("Tệp sao lưu không chứa dữ liệu người dùng hợp lệ.");
+      const existingIds = new Set(layers.map((layer) => layer.id));
+      const restored = candidates.map((layer, index) => ({
+        ...JSON.parse(JSON.stringify(layer)) as MapLayerDefinition,
+        id: existingIds.has(layer.id) ? `${layer.source}-restore-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 6)}` : layer.id,
+        folder: layer.folder?.replace(/\s+/g, " ").trim().slice(0, 48) ?? "",
+        tags: Array.from(new Set((layer.tags ?? []).map((tag) => String(tag).replace(/\s+/g, " ").trim().slice(0, 24)).filter(Boolean))).slice(0, 8),
+        style: { ...layer.style },
+        initialStyle: { ...layer.initialStyle },
+        visible: true,
+        dataRevision: Date.now() + index,
+      }));
+      setLayers((current) => [...current, ...restored]);
+      setSelectedLayerId(restored[0].id);
+      fitIds(restored.map((layer) => layer.id));
+      toast.success(`Đã khôi phục ${restored.length} dữ liệu`, { description: "Thư mục, thẻ, style và geometry đã được nạp." });
+    } catch (error) {
+      toast.error("Không thể khôi phục thư viện", { description: error instanceof Error ? error.message : "Tệp không hợp lệ." });
+    } finally {
+      setIsImportingLibrary(false);
+    }
+  }, [fitIds, layers]);
 
   const parseGeoJsonText = useCallback((text: string): FeatureCollection => {
     let parsed: unknown;
@@ -1529,10 +1605,14 @@ export default function Home() {
                   onRename={renameUserLayer}
                   onDuplicate={duplicateUserLayer}
                   onMetadataChange={updateUserMetadata}
+                  onMoveToFolder={moveUserLayerToFolder}
                   onDelete={deleteUserLayer}
                   onUndo={undoGeometryChange}
                   onRedo={redoGeometryChange}
                   geometryHistory={geometryHistory}
+                  onExportLibrary={exportUserLibrary}
+                  onImportLibrary={importUserLibrary}
+                  isImportingLibrary={isImportingLibrary}
                   onEditGeometry={(id) => {
                     setDrawingMode(null);
                     setMeasurementMode(null);
