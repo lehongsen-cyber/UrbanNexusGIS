@@ -672,58 +672,6 @@ export default function LayerSidebar({
             </div>
           </section>
 
-          <section className="sidebar-block infrastructure-overview">
-            <div className="sidebar-block-title">
-              <span>Loại hạ tầng</span>
-              <small>Danh mục dữ liệu đang hoạt động</small>
-            </div>
-            <div className="infrastructure-category-grid">
-              {nationalCategories.map((category) => {
-                const Icon = category.icon;
-                return (
-                  <article
-                    className="infrastructure-category-card"
-                    key={category.title}
-                    title={`${category.title}: ${category.detail}. ${category.visible} trên ${category.total} lớp đang hiển thị.`}
-                    style={{ "--category-color": category.color } as CSSProperties}
-                  >
-                    <Icon size={15} />
-                    <div>
-                      <strong>{category.title}</strong>
-                      <span>{category.visible}/{category.total} lớp</span>
-                    </div>
-                    <small>{category.detail}</small>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="sidebar-block metro-quick-block">
-              <div className="sidebar-block-title">
-                <span>Điều khiển Metro</span>
-                <small>Bật/tắt nhanh</small>
-              </div>
-              <div className="metro-quick-grid">
-                {metroQuickControls.map((item) => {
-                  const allVisible = item.total > 0 && item.visible === item.total;
-                  return (
-                    <button
-                      key={item.group}
-                      type="button"
-                      className={allVisible ? "is-active" : ""}
-                      onClick={() => onToggleGroup(item.group, !allVisible)}
-                      aria-pressed={allVisible}
-                    >
-                      <span>{item.label}</span>
-                      <strong>{item.visible}/{item.total}</strong>
-                      <small>{item.detail}</small>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
           <section className="sidebar-block basemap-block">
             <div className="sidebar-block-title">
               <span>Nền bản đồ</span>
@@ -803,6 +751,58 @@ export default function LayerSidebar({
             <p className="upload-note">
               KML dùng WGS84; Leaflet tự chiếu tọa độ lên bản đồ Web Mercator.
             </p>
+          </section>
+
+          <section className="sidebar-block infrastructure-overview">
+            <div className="sidebar-block-title">
+              <span>Loại hạ tầng</span>
+              <small>Danh mục dữ liệu đang hoạt động</small>
+            </div>
+            <div className="infrastructure-category-grid">
+              {nationalCategories.map((category) => {
+                const Icon = category.icon;
+                return (
+                  <article
+                    className="infrastructure-category-card"
+                    key={category.title}
+                    title={`${category.title}: ${category.detail}. ${category.visible} trên ${category.total} lớp đang hiển thị.`}
+                    style={{ "--category-color": category.color } as CSSProperties}
+                  >
+                    <Icon size={15} />
+                    <div>
+                      <strong>{category.title}</strong>
+                      <span>{category.visible}/{category.total} lớp</span>
+                    </div>
+                    <small>{category.detail}</small>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="sidebar-block metro-quick-block">
+            <div className="sidebar-block-title">
+              <span>Điều khiển Metro</span>
+              <small>Bật/tắt nhanh</small>
+            </div>
+            <div className="metro-quick-grid">
+              {metroQuickControls.map((item) => {
+                const allVisible = item.total > 0 && item.visible === item.total;
+                return (
+                  <button
+                    key={item.group}
+                    type="button"
+                    className={allVisible ? "is-active" : ""}
+                    onClick={() => onToggleGroup(item.group, !allVisible)}
+                    aria-pressed={allVisible}
+                  >
+                    <span>{item.label}</span>
+                    <strong>{item.visible}/{item.total}</strong>
+                    <small>{item.detail}</small>
+                  </button>
+                );
+              })}
+            </div>
           </section>
 
           <div className="layer-catalog-heading">

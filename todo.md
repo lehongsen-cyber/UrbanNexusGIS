@@ -239,6 +239,11 @@
 - [x] Thêm nhóm Cảng hàng không và danh sách từng cảng vào sidebar.
 - [x] Kiểm thử, production build và phát hành checkpoint.
 
+## Sắp xếp lại Sidebar
+
+- [x] Đưa các khối sidebar về thứ tự Tổng quan, Nền bản đồ, Yêu thích, Nhập dữ liệu, Loại hạ tầng, Điều khiển Metro.
+- [x] Kiểm thử bố cục, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
