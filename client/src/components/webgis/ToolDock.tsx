@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import {
   Download,
+  Edit3,
   MapPin,
   MousePointer2,
   Palette,
@@ -14,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 
-export type ToolId = "select" | "draw" | "style" | "effects" | "measure" | "label" | "export";
+export type ToolId = "select" | "draw" | "edit" | "style" | "effects" | "measure" | "label" | "export";
 
 interface ToolDockProps {
   activeTool: ToolId | null;
@@ -25,6 +26,7 @@ interface ToolDockProps {
 const TOOLS: Array<{ id: ToolId; label: string; hint: string; icon: typeof MousePointer2; separated?: boolean }> = [
   { id: "select", label: "Chọn", hint: "Chọn và di chuyển trên bản đồ", icon: MousePointer2 },
   { id: "draw", label: "Vẽ", hint: "Vẽ hình khối khảo sát", icon: PenLine },
+  { id: "edit", label: "Chỉnh shape", hint: "Kéo đỉnh, hoàn tác và hoàn tất shape", icon: Edit3 },
   { id: "style", label: "Tô màu", hint: "Tô màu và kiểu nét", icon: Palette },
   { id: "effects", label: "Hiệu ứng", hint: "Bóng, phát sáng, highlight", icon: Sparkles },
   { id: "measure", label: "Đo đạc", hint: "Khoảng cách và diện tích", icon: Ruler },

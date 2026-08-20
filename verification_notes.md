@@ -95,3 +95,9 @@ Xác nhận trực quan: trong **Shape & Xuất**, thư mục “Dự án ven bi
 Đổi màu thư mục “Dự án ven biển” sang `#D4513A` đã cập nhật cả chip và nhãn dữ liệu. Sau khi tải lại ứng dụng, thư mục và hai shape vẫn được khôi phục, sẵn sàng xác nhận màu đã lưu bằng mở lại Shape & Xuất.
 
 Sau khi tách khối người dùng, danh mục chuyên đề không còn chứa “Dữ liệu tải lên” và “Shape vẽ tay”. Khôi phục bố cục mặc định xác nhận thứ tự: Tổng quan → Nền bản đồ → Yêu thích → Nhập dữ liệu → Loại hạ tầng → Điều khiển Metro → **Dữ liệu tải lên** → **Shape vẽ tay** → Danh mục chuyên đề.
+
+ToolDock hiện có rail riêng **Chỉnh shape**, đặt giữa Vẽ và Tô màu; rail hiển thị rõ ở cả desktop và trạng thái ứng dụng đã nạp đầy đủ. Bước tiếp theo là mở panel để kiểm tra chọn shape, bắt đầu chỉnh, undo/redo và hoàn tất.
+
+Panel **Chỉnh shape** đã mở thành công: có danh sách shape vẽ tay, nút Bắt đầu chỉnh sửa, hướng dẫn kéo đỉnh amber và trạng thái thao tác. Nút được khóa cho đến khi chọn shape để tránh chỉnh nhầm.
+
+Chọn “Vùng khảo sát thử nghiệm” và bấm **Bắt đầu chỉnh sửa** đã kích hoạt đúng trạng thái: panel hiển thị shape đang chỉnh, hướng dẫn ba bước, nút Hoàn tác/Làm lại và Hoàn tất; các tay nắm đỉnh xuất hiện trên canvas để kéo-thả.

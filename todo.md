@@ -298,6 +298,13 @@
 - [x] Hiển thị hai mục ngang cấp với Danh mục chuyên đề, có tổng số và điều khiển riêng.
 - [x] Kiểm thử sidebar, production build và phát hành checkpoint.
 
+## Chỉnh sửa Shape dễ truy cập
+
+- [x] Rà soát ToolDock, Style Panel và Trình quản lý dữ liệu để xác định điểm đặt thao tác chỉnh shape.
+- [x] Thêm nút Chỉnh sửa shape rõ ràng khi chọn shape, kèm hướng dẫn kéo đỉnh/hoàn tất/hủy.
+- [x] Hiển thị hoàn tác/làm lại trong luồng chỉnh sửa trực tiếp trên canvas.
+- [x] Kiểm thử chỉnh đỉnh, persistence, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

@@ -28,6 +28,7 @@ import DrawingToolbar from "@/components/webgis/DrawingToolbar";
 import MeasureToolbar from "@/components/webgis/MeasureToolbar";
 import StylePanel from "@/components/webgis/StylePanel";
 import ShapeExchangePanel from "@/components/webgis/ShapeExchangePanel";
+import ShapeEditPanel from "@/components/webgis/ShapeEditPanel";
 import UserDataManager from "@/components/webgis/UserDataManager";
 import AdminDataPanel from "@/components/webgis/AdminDataPanel";
 import ToolDock, { type ToolId } from "@/components/webgis/ToolDock";
@@ -1566,6 +1567,28 @@ export default function Home() {
                   setDrawingMode(null);
                   setClearDrawingToken((token) => token + 1);
                 }}
+              />
+            ),
+            edit: (
+              <ShapeEditPanel
+                layers={layers}
+                selectedLayerId={selectedLayerId}
+                editingLayerId={editingGeometryLayerId}
+                geometryHistory={geometryHistory}
+                onSelect={(id) => { setSelectedLayerId(id); setEditingGeometryLayerId(null); }}
+                onStart={(id) => {
+                  setDrawingMode(null);
+                  setMeasurementMode(null);
+                  setSelectedLayerId(id);
+                  setEditingGeometryLayerId(id);
+                  toast.message("Kéo các đỉnh amber trực tiếp trên bản đồ để chỉnh shape");
+                }}
+                onFinish={() => {
+                  setEditingGeometryLayerId(null);
+                  toast.success("Đã hoàn tất chỉnh sửa shape");
+                }}
+                onUndo={undoGeometryChange}
+                onRedo={redoGeometryChange}
               />
             ),
             style: (

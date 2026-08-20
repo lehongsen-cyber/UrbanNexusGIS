@@ -4072,3 +4072,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
   .tool-dock-rail button.is-active::after { top: 0; right: 7px; bottom: auto; left: 7px; width: auto; height: 3px; }
   .tool-dock-panel { position: absolute; right: 0; bottom: 58px; left: 0; width: auto; max-height: min(62vh, 520px); margin: 0; box-shadow: 0 -10px 28px rgba(0,41,69,.2); }
 }
+
+/* Shape editor: công cụ độc lập, đặt sự rõ ràng khi kéo đỉnh lên trước mật độ thông tin. */
+.gis-app-shell .shape-edit-panel { display: grid; gap: 10px; color: var(--atlas-ink); }
+.gis-app-shell .shape-edit-intro { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px; align-items: center; padding: 9px; background: color-mix(in srgb, var(--atlas-amber) 15%, var(--atlas-surface)); border: 1px solid color-mix(in srgb, var(--atlas-amber) 70%, var(--atlas-line)); border-radius: 6px; }
+.gis-app-shell .shape-edit-intro > span { display: grid; width: 32px; height: 32px; place-items: center; color: #6f4300; background: var(--atlas-amber); border-radius: 5px; }
+.gis-app-shell .shape-edit-intro strong { display: block; font-size: 12px; font-weight: 850; }
+.gis-app-shell .shape-edit-intro small { display: block; margin-top: 2px; color: var(--atlas-muted); font-size: 9.5px; font-weight: 650; line-height: 1.4; }
+.gis-app-shell .shape-edit-picker { display: grid; gap: 5px; color: var(--atlas-muted); font-size: 9px; font-weight: 850; }
+.gis-app-shell .shape-edit-picker select { width: 100%; min-height: 32px; padding: 5px 7px; color: var(--atlas-ink); font: 750 10.5px/1 "IBM Plex Sans", sans-serif; background: var(--atlas-surface); border: 1px solid var(--atlas-line); border-radius: 4px; }
+.gis-app-shell .shape-edit-live { display: flex; gap: 6px; align-items: center; padding: 7px; color: var(--atlas-ink); font-size: 10px; background: color-mix(in srgb, var(--atlas-teal) 12%, var(--atlas-surface)); border-left: 3px solid var(--atlas-teal); }
+.gis-app-shell .shape-edit-live svg { color: var(--atlas-teal); }
+.gis-app-shell .shape-edit-steps { display: grid; gap: 4px; margin: 0; padding-left: 20px; color: var(--atlas-muted); font-size: 9.5px; font-weight: 650; line-height: 1.35; }
+.gis-app-shell .shape-edit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.gis-app-shell .shape-edit-actions button, .gis-app-shell .shape-edit-start { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 31px; padding: 5px 7px; color: var(--atlas-ink); font-size: 9.5px; font-weight: 850; background: var(--atlas-surface); border: 1px solid var(--atlas-line); border-radius: 4px; }
+.gis-app-shell .shape-edit-actions button:disabled, .gis-app-shell .shape-edit-start:disabled { cursor: not-allowed; opacity: .45; }
+.gis-app-shell .shape-edit-actions .is-finish { grid-column: 1 / -1; color: #173c34; background: color-mix(in srgb, var(--atlas-teal) 40%, var(--atlas-surface)); border-color: var(--atlas-teal); }
+.gis-app-shell .shape-edit-start { width: 100%; color: #4f3400; background: var(--atlas-amber); border-color: var(--atlas-amber); }
+.gis-app-shell .shape-edit-empty { padding: 12px; color: var(--atlas-muted); font-size: 10.5px; line-height: 1.5; background: color-mix(in srgb, var(--atlas-surface) 85%, var(--atlas-ink)); border: 1px dashed var(--atlas-line); border-radius: 6px; }
