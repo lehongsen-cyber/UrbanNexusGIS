@@ -246,6 +246,17 @@ function safeLayerName(value: string): string {
   return value.replace(/\.(kml|kmz)$/i, "").replaceAll("_", " ").trim();
 }
 
+interface GeometryHistoryEntry {
+  undo: Geometry[];
+  redo: Geometry[];
+}
+
+const MAX_GEOMETRY_HISTORY = 30;
+
+function cloneGeometry(geometry: Geometry): Geometry {
+  return JSON.parse(JSON.stringify(geometry)) as Geometry;
+}
+
 export default function Home() {
   const { theme, toggleTheme } = useTheme();
   const [initialWorkspace] = useState(loadWorkspace);
@@ -253,6 +264,7 @@ export default function Home() {
   const [basemap, setBasemap] = useState<BasemapId>(initialWorkspace.basemap);
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
   const [editingGeometryLayerId, setEditingGeometryLayerId] = useState<string | null>(null);
+  const [geometryHistory, setGeometryHistory] = useState<Record<string, GeometryHistoryEntry>>({});
   const [activeTool, setActiveTool] = useState<ToolId | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
     () => typeof window === "undefined" || window.innerWidth > 860,
@@ -762,6 +774,8 @@ export default function Home() {
         visible: true,
         source: "uploaded",
         fileName,
+        folder: "Dữ liệu tải lên",
+        tags: [],
       };
     },
     [],
@@ -779,10 +793,12 @@ export default function Home() {
       description: "Đối tượng được vẽ trực tiếp trên bản đồ. Có thể đổi màu, nét vẽ và hiệu ứng trong bảng hiển thị.",
       geojson: drawing.geometry,
       style: { ...style },
-      initialStyle: { ...style },
-      visible: true,
-      source: "drawn",
-    };
+        initialStyle: { ...style },
+        visible: true,
+        source: "drawn",
+        folder: "Shape của tôi",
+        tags: [],
+      };
   }, []);
 
   const createImportedShapeLayer = useCallback((collection: FeatureCollection, fileName: string): MapLayerDefinition => {
@@ -798,11 +814,13 @@ export default function Home() {
       description: `Shape được nhập từ ${fileName}. Có thể đổi tên, style và xuất lại ngay trên thiết bị này.`,
       geojson: collection,
       style: { ...style },
-      initialStyle: { ...style },
-      visible: true,
-      source: "drawn",
-      fileName,
-    };
+        initialStyle: { ...style },
+        visible: true,
+        source: "drawn",
+        fileName,
+        folder: "Shape nhập",
+        tags: [],
+      };
   }, []);
 
   const renameUserLayer = useCallback((layerId: string, rawName: string) => {
@@ -814,10 +832,48 @@ export default function Home() {
     ));
   }, []);
 
+  const updateUserMetadata = useCallback((layerId: string, patch: Pick<MapLayerDefinition, "folder" | "tags">) => {
+    const folder = typeof patch.folder === "string" ? patch.folder.replace(/\s+/g, " ").trim().slice(0, 48) : undefined;
+    const tags = patch.tags
+      ? Array.from(new Set(patch.tags.map((tag) => tag.replace(/\s+/g, " ").trim().slice(0, 24)).filter(Boolean))).slice(0, 8)
+      : undefined;
+    setLayers((current) => current.map((layer) =>
+      layer.id === layerId && (layer.source === "drawn" || layer.source === "uploaded")
+        ? { ...layer, ...(folder !== undefined ? { folder } : {}), ...(tags !== undefined ? { tags } : {}) }
+        : layer,
+    ));
+  }, []);
+
+  const duplicateUserLayer = useCallback((layerId: string) => {
+    const original = layers.find((layer) => layer.id === layerId && (layer.source === "drawn" || layer.source === "uploaded"));
+    if (!original) return;
+    const copy: MapLayerDefinition = {
+      ...original,
+      id: `${original.source}-copy-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: `${original.name} (bản sao)`,
+      geojson: JSON.parse(JSON.stringify(original.geojson)) as FeatureCollection,
+      style: { ...original.style },
+      initialStyle: { ...original.initialStyle },
+      tags: [...(original.tags ?? [])],
+      visible: true,
+      dataRevision: Date.now(),
+    };
+    setLayers((current) => [...current, copy]);
+    setSelectedLayerId(copy.id);
+    fitIds([copy.id]);
+    toast.success("Đã nhân bản dữ liệu", { description: "Bản sao được chọn để tiếp tục chỉnh sửa." });
+  }, [fitIds, layers]);
+
   // Geometry được cập nhật từ các đỉnh kéo-thả trên Leaflet. Tăng dataRevision
   // buộc MapCanvas tái dựng đúng GeoJSON thay vì giữ lại SVG path cũ.
   const updateDrawnGeometry = useCallback((layerId: string, geometry: Geometry | null) => {
     if (!geometry) return;
+    const previous = layers.find((layer) => layer.id === layerId && layer.source === "drawn")?.geojson.features[0]?.geometry as Geometry | null | undefined;
+    if (!previous || JSON.stringify(previous) === JSON.stringify(geometry)) return;
+    setGeometryHistory((current) => {
+      const entry = current[layerId] ?? { undo: [], redo: [] };
+      return { ...current, [layerId]: { undo: [...entry.undo, cloneGeometry(previous)].slice(-MAX_GEOMETRY_HISTORY), redo: [] } };
+    });
     setLayers((current) => current.map((layer) => {
       if (layer.id !== layerId || layer.source !== "drawn") return layer;
       return {
@@ -829,7 +885,42 @@ export default function Home() {
         dataRevision: (layer.dataRevision ?? 0) + 1,
       };
     }));
+  }, [layers]);
+
+  const applyGeometrySnapshot = useCallback((layerId: string, geometry: Geometry) => {
+    setLayers((current) => current.map((layer) => {
+      if (layer.id !== layerId || layer.source !== "drawn") return layer;
+      return {
+        ...layer,
+        geojson: { ...layer.geojson, features: layer.geojson.features.map((feature, index) => index === 0 ? { ...feature, geometry } : feature) },
+        dataRevision: (layer.dataRevision ?? 0) + 1,
+      };
+    }));
   }, []);
+
+  const undoGeometryChange = useCallback((layerId: string) => {
+    const entry = geometryHistory[layerId];
+    const currentGeometry = layers.find((layer) => layer.id === layerId)?.geojson.features[0]?.geometry as Geometry | null | undefined;
+    const previous = entry?.undo.at(-1);
+    if (!previous || !currentGeometry) return;
+    setGeometryHistory((current) => ({
+      ...current,
+      [layerId]: { undo: current[layerId].undo.slice(0, -1), redo: [...current[layerId].redo, cloneGeometry(currentGeometry)].slice(-MAX_GEOMETRY_HISTORY) },
+    }));
+    applyGeometrySnapshot(layerId, cloneGeometry(previous));
+  }, [applyGeometrySnapshot, geometryHistory, layers]);
+
+  const redoGeometryChange = useCallback((layerId: string) => {
+    const entry = geometryHistory[layerId];
+    const currentGeometry = layers.find((layer) => layer.id === layerId)?.geojson.features[0]?.geometry as Geometry | null | undefined;
+    const next = entry?.redo.at(-1);
+    if (!next || !currentGeometry) return;
+    setGeometryHistory((current) => ({
+      ...current,
+      [layerId]: { undo: [...current[layerId].undo, cloneGeometry(currentGeometry)].slice(-MAX_GEOMETRY_HISTORY), redo: current[layerId].redo.slice(0, -1) },
+    }));
+    applyGeometrySnapshot(layerId, cloneGeometry(next));
+  }, [applyGeometrySnapshot, geometryHistory, layers]);
 
   const parseGeoJsonText = useCallback((text: string): FeatureCollection => {
     let parsed: unknown;
@@ -1436,7 +1527,12 @@ export default function Home() {
                   onFit={(id) => fitIds([id])}
                   onToggle={toggleLayer}
                   onRename={renameUserLayer}
+                  onDuplicate={duplicateUserLayer}
+                  onMetadataChange={updateUserMetadata}
                   onDelete={deleteUserLayer}
+                  onUndo={undoGeometryChange}
+                  onRedo={redoGeometryChange}
+                  geometryHistory={geometryHistory}
                   onEditGeometry={(id) => {
                     setDrawingMode(null);
                     setMeasurementMode(null);

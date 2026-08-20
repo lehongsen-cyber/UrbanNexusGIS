@@ -2,7 +2,7 @@
  * UrbanNexus GIS: thư viện dữ liệu cục bộ gom KML/KMZ và shape người dùng tạo,
  * để các thao tác quản trị không lẫn trong danh mục hạ tầng mặc định.
  */
-import { Crosshair, Database, Eye, EyeOff, Pencil, Trash2, Undo2 } from "lucide-react";
+import { Copy, Crosshair, Database, Eye, EyeOff, Folder, Pencil, Redo2, Tags, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { MapLayerDefinition } from "@/types/webgis";
 
@@ -14,8 +14,13 @@ interface UserDataManagerProps {
   onFit: (id: string) => void;
   onToggle: (id: string) => void;
   onRename: (id: string, name: string) => void;
+  onDuplicate: (id: string) => void;
+  onMetadataChange: (id: string, patch: Pick<MapLayerDefinition, "folder" | "tags">) => void;
   onDelete: (id: string) => void;
   onEditGeometry: (id: string | null) => void;
+  onUndo: (id: string) => void;
+  onRedo: (id: string) => void;
+  geometryHistory: Record<string, { undo: unknown[]; redo: unknown[] }>;
 }
 
 function sourceLabel(layer: MapLayerDefinition): string {
@@ -35,11 +40,20 @@ export default function UserDataManager({
   onFit,
   onToggle,
   onRename,
+  onDuplicate,
+  onMetadataChange,
   onDelete,
   onEditGeometry,
+  onUndo,
+  onRedo,
+  geometryHistory,
 }: UserDataManagerProps) {
   const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [metadataId, setMetadataId] = useState<string | null>(null);
+  const [folderFilter, setFolderFilter] = useState<string>("all");
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const folders = Array.from(new Set(layers.map((layer) => layer.folder?.trim() || "Chưa phân loại"))).sort((a, b) => a.localeCompare(b, "vi"));
+  const visibleLayers = folderFilter === "all" ? layers : layers.filter((layer) => (layer.folder?.trim() || "Chưa phân loại") === folderFilter);
 
   useEffect(() => {
     if (renamingId) window.requestAnimationFrame(() => inputRef.current?.focus());
@@ -52,14 +66,21 @@ export default function UserDataManager({
         <strong>{layers.length}</strong>
       </div>
       <p>Quản lý KML/KMZ và shape đã tạo ngay trên thiết bị này.</p>
+      {folders.length > 1 && (
+        <div className="user-data-folder-filter" aria-label="Lọc dữ liệu theo thư mục">
+          <button type="button" className={folderFilter === "all" ? "is-active" : ""} onClick={() => setFolderFilter("all")}>Tất cả</button>
+          {folders.map((folder) => <button key={folder} type="button" className={folderFilter === folder ? "is-active" : ""} onClick={() => setFolderFilter(folder)}>{folder}</button>)}
+        </div>
+      )}
       {!layers.length ? (
         <div className="user-data-empty">Chưa có dữ liệu cá nhân. Hãy nhập KML/KMZ hoặc tạo shape trên bản đồ.</div>
       ) : (
         <div className="user-data-list">
-          {layers.map((layer) => {
+          {visibleLayers.map((layer) => {
             const editing = editingLayerId === layer.id;
             const selected = selectedLayerId === layer.id;
             const canEdit = supportsGeometryEdit(layer);
+            const history = geometryHistory[layer.id] ?? { undo: [], redo: [] };
             return (
               <article key={layer.id} className={`user-data-item ${selected ? "is-selected" : ""} ${editing ? "is-editing" : ""}`}>
                 <div className="user-data-item-main">
@@ -94,6 +115,8 @@ export default function UserDataManager({
                 <div className="user-data-actions">
                   <button type="button" onClick={() => onFit(layer.id)} title="Phóng đến lớp"><Crosshair size={13} /> Xem</button>
                   <button type="button" onClick={() => setRenamingId(layer.id)} title="Đổi tên"><Pencil size={13} /> Tên</button>
+                  <button type="button" onClick={() => onDuplicate(layer.id)} title="Nhân bản dữ liệu"><Copy size={13} /> Nhân bản</button>
+                  <button type="button" className={metadataId === layer.id ? "is-active" : ""} onClick={() => setMetadataId(metadataId === layer.id ? null : layer.id)} title="Tạo hoặc gắn thư mục và thẻ"><Folder size={13} /> Phân loại</button>
                   {canEdit && (
                     <button type="button" className={editing ? "is-active" : ""} onClick={() => onEditGeometry(editing ? null : layer.id)} title="Kéo các đỉnh để chỉnh hình học">
                       {editing ? <Undo2 size={13} /> : <Pencil size={13} />} {editing ? "Xong" : "Chỉnh đỉnh"}
@@ -101,7 +124,25 @@ export default function UserDataManager({
                   )}
                   <button type="button" className="is-danger" onClick={() => onDelete(layer.id)} title="Xóa dữ liệu"><Trash2 size={13} /> Xóa</button>
                 </div>
-                {editing && <small className="user-data-edit-note">Kéo các đỉnh amber trên bản đồ; thay đổi được lưu tự động.</small>}
+                <div className="user-data-meta">
+                  <span><Folder size={11} /> {layer.folder?.trim() || "Chưa phân loại"}</span>
+                  {(layer.tags ?? []).map((tag) => <span key={tag} className="is-tag"><Tags size={10} /> {tag}</span>)}
+                </div>
+                {metadataId === layer.id && (
+                  <div className="user-data-metadata-editor">
+                    <label><Folder size={12} /><span>Thư mục</span><input defaultValue={layer.folder ?? ""} placeholder="Nhập tên mới để tạo thư mục" maxLength={48} onBlur={(event) => onMetadataChange(layer.id, { folder: event.target.value })} /></label>
+                    <label><Tags size={12} /><span>Thẻ</span><input defaultValue={(layer.tags ?? []).join(", ")} placeholder="Ví dụ: khảo sát, ưu tiên" maxLength={190} onBlur={(event) => onMetadataChange(layer.id, { tags: event.target.value.split(",") })} /></label>
+                  </div>
+                )}
+                {editing && (
+                  <div className="user-data-edit-note">
+                    <span>Kéo các đỉnh amber; thay đổi được lưu tự động.</span>
+                    <div>
+                      <button type="button" disabled={!history.undo.length} onClick={() => onUndo(layer.id)} title="Hoàn tác bước chỉnh đỉnh gần nhất"><Undo2 size={12} /> Hoàn tác</button>
+                      <button type="button" disabled={!history.redo.length} onClick={() => onRedo(layer.id)} title="Làm lại bước vừa hoàn tác"><Redo2 size={12} /> Làm lại</button>
+                    </div>
+                  </div>
+                )}
               </article>
             );
           })}

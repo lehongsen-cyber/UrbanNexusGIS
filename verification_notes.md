@@ -71,3 +71,15 @@ Sau khi tách editor, trường **Tên dữ liệu** xuất hiện và nhận fo
 Đã xác nhận lưu đổi tên thành **“Vùng khảo sát thử nghiệm”**; sau khi rời editor, tên mới hiển thị trong danh sách và ToolDock vẫn ở Shape & Xuất.
 
 Chế độ **Chỉnh đỉnh** tạo đúng 48 tay nắm amber cho shape hình tròn thử nghiệm và hiển thị hướng dẫn lưu tự động. Sau khi tải lại ứng dụng, shape vẫn tồn tại trong danh mục Shape vẽ tay, xác nhận dữ liệu người dùng tiếp tục được lưu cục bộ.
+
+Sau khi triển khai quản lý nâng cao, ứng dụng nạp lại ổn định với 2.580 lớp dữ liệu hạ tầng. Shape thử nghiệm tiếp tục có mặt trong nhóm Shape vẽ tay để kiểm tra nhân bản, thư mục/thẻ và lịch sử chỉnh sửa.
+
+Trình quản lý nâng cao hiển thị đầy đủ nút **Nhân bản** và **Phân loại** trên item shape, cùng badge thư mục ban đầu “Chưa phân loại”. Shape được đổi tên trước đó vẫn còn sau khi tải lại.
+
+Nút **Nhân bản** đã tạo thành công shape thứ hai với tên “Vùng khảo sát thử nghiệm (bản sao)”. Giao diện metadata cho phép nhập thư mục và thẻ; tiếp tục xác nhận bằng sự kiện focus/blur thực để kiểm tra lưu phân loại.
+
+Đã tạo thành công thư mục **Dự án ven biển** bằng cách nhập trực tiếp trong panel Phân loại, đồng thời gắn hai thẻ **khảo sát** và **phương án A**. Bộ lọc thư mục xuất hiện ngay với Tất cả, Chưa phân loại và Dự án ven biển; các badge metadata của shape bản sao đã hiển thị đúng.
+
+Khi mở **Chỉnh đỉnh** trên shape bản sao, 48 tay nắm amber xuất hiện đúng và hai nút **Hoàn tác/Làm lại** hiển thị ở trạng thái vô hiệu trước khi có thay đổi geometry, như thiết kế.
+
+Kiểm tra trực quan sau khi phóng đến bản sao xác nhận hai shape được liệt kê, bộ lọc thư mục hoạt động, metadata thư mục/thẻ hiển thị trong item được phân loại và trạng thái chỉnh đỉnh được làm nổi bật trên canvas cùng panel quản lý.

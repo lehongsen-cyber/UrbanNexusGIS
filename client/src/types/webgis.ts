@@ -86,6 +86,10 @@ export interface MapLayerDefinition {
   portCategory?: PortCategory;
   /** Loại hình khu công nghiệp, chỉ áp dụng cho nhóm `industrial`. */
   industrialCategory?: IndustrialCategory;
+  /** Thư mục do người dùng đặt để gom KML/KMZ và shape theo dự án/chủ đề. */
+  folder?: string;
+  /** Nhãn ngắn do người dùng gắn để lọc và nhận diện nhanh dữ liệu cá nhân. */
+  tags?: string[];
   /** Tăng khi GeoJSON nạp bất đồng bộ thay đổi để MapCanvas dựng lại layer Leaflet. */
   dataRevision?: number;
 }

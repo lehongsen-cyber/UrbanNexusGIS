@@ -271,6 +271,13 @@
 - [x] Thêm chế độ chỉnh sửa geometry shape trực tiếp với đỉnh kéo-thả và lưu cập nhật.
 - [x] Kiểm thử chỉnh sửa, LocalStorage, production build và phát hành checkpoint.
 
+## Trình quản lý dữ liệu nâng cao
+
+- [x] Kiểm kê model dữ liệu shape, metadata và cơ chế lưu LocalStorage hiện có.
+- [x] Thêm nhân bản shape, thư mục và thẻ cho dữ liệu người dùng.
+- [x] Thêm undo/redo khi chỉnh sửa geometry bằng các đỉnh kéo-thả.
+- [x] Kiểm thử persistence, thao tác lịch sử, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
