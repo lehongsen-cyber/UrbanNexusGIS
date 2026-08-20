@@ -94,6 +94,13 @@ function portCategoryFor(name: string): PortCategory {
   return "seaport";
 }
 
+/** Loại các điểm phà/bến đò nhỏ; vẫn bảo toàn bến cảng và cảng logistics có tên. */
+function isPeripheralWaterTransport(name: string): boolean {
+  const compact = keyFor(name).replace(/đ/g, "d");
+  if (compact.startsWith("ben cang") || compact.startsWith("cang ")) return false;
+  return /^(ben|do|pha)\b|\b(do|ferry|boat|waterbus|pier|passenger ferry|tourists?)\b/.test(compact);
+}
+
 function withPortCategory(feature: TransportFeature, category: PortCategory): TransportFeature {
   return {
     ...feature,
@@ -143,7 +150,7 @@ export function buildNorthSouthRailLayers(source: FeatureCollection): MapLayerDe
 export function buildVietnamPortLayers(source: FeatureCollection): MapLayerDefinition[] {
   const namedFeatures = (source.features as TransportFeature[]).filter((feature) => {
     const name = normalizeName(feature.properties?.name);
-    return Boolean(name) && keyFor(name) !== "cang viet nam";
+    return Boolean(name) && keyFor(name) !== "cang viet nam" && !isPeripheralWaterTransport(name);
   });
 
   return groupByName(namedFeatures).map(({ name, features }) => {

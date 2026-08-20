@@ -25,3 +25,7 @@ Xác nhận sau khi tải lại: nhãn tuyến mặc định đã bị loại; n
 Lớp công nghiệp từ KCNCCNKCX.kml đã nạp thành 462 layer tên duy nhất. Sidebar hiển thị đúng bộ lọc theo loại: 346 Khu công nghiệp, 111 Cụm công nghiệp và 5 Khu chế xuất; từng hàng hỗ trợ chọn style, phóng đến và ẩn/hiện.
 
 Ẩn riêng **Khu chế xuất** làm nhóm công nghiệp giảm chính xác từ 462 xuống 457 layer và bộ lọc chuyển thành 0/5; bật lại khôi phục đầy đủ 462/462 layer cùng tổng bản đồ 2764 layer.
+
+Lớp Cảng Việt Nam được rút gọn từ 486 xuống 272 layer có tên sau khi loại 272 feature bến đò, bến phà, ferry và điểm vận tải thủy nhỏ. Khi kiểm tra danh sách, một vài tên có từ khóa đò/terminal du lịch nằm giữa chuỗi được phát hiện; quy tắc đã được mở rộng, phiên bản GeoJSON cuối giữ 919/1195 feature và loại 276 feature.
+
+Sau khi nạp GeoJSON cuối, sidebar còn 268 layer cảng có tên và tổng bản đồ là 2546 layer. Kiểm tra trực tiếp danh sách không tìm thấy nhãn `Đò`; các bến cảng logistics có tên vẫn được giữ lại.

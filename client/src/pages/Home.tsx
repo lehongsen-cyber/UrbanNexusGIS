@@ -68,7 +68,7 @@ import { ADMIN_STAT_SOURCE, PROVINCE_ADMIN_SOURCES, type ProvinceAdminSource } f
 
 const UPLOAD_COLORS = ["#4F46A5", "#C24172", "#0F766E", "#B45309", "#2563A8"];
 const VIETNAM_PROVINCES_GEOJSON_URL = "/manus-storage/vietnam_provinces_784b7ca6.geojson";
-const VIETNAM_PORTS_GEOJSON_URL = "/manus-storage/vietnam-ports_d1c58163.geojson";
+const VIETNAM_PORTS_GEOJSON_URL = "/manus-storage/vietnam-ports-clean_57de2d5b.geojson";
 const NORTH_SOUTH_RAILWAY_GEOJSON_URL = "/manus-storage/north-south-railway_ea0e2adb.geojson";
 const VIETNAM_INDUSTRIAL_GEOJSON_URL = "/manus-storage/vietnam-industrial-zones_df5dd361.geojson";
 const VIETNAM_EXPRESSWAYS_GEOJSON_URL = "/manus-storage/vietnam-expressways-by-name_945d1a73.geojson";

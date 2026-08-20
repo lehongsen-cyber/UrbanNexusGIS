@@ -211,6 +211,13 @@
 - [x] Thêm lớp công nghiệp vào sidebar với chọn, phóng đến, ẩn/hiện và style riêng.
 - [x] Kiểm thử dữ liệu, production build và phát hành checkpoint.
 
+## Làm sạch lớp Cảng Việt Nam
+
+- [x] Kiểm kê tên và số lượng các bến đò, bến phà, ferry và điểm vận tải thủy tương tự.
+- [x] Loại các đối tượng không cần thiết khỏi GeoJSON cảng, vẫn giữ các đầu mối cảng phù hợp.
+- [x] Nạp lại lớp cảng đã làm sạch, kiểm tra sidebar và bộ lọc loại cảng.
+- [x] Kiểm thử production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
