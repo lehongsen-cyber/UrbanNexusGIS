@@ -292,6 +292,12 @@
 - [x] Hiển thị màu thư mục ở chip lọc, nhãn dữ liệu và trạng thái kéo-thả.
 - [x] Kiểm thử persistence, Light/Dark, production build và phát hành checkpoint.
 
+## Dữ liệu người dùng thành mục chính
+
+- [x] Tách Dữ liệu tải lên và Shape vẽ tay khỏi Danh mục chuyên đề.
+- [x] Hiển thị hai mục ngang cấp với Danh mục chuyên đề, có tổng số và điều khiển riêng.
+- [x] Kiểm thử sidebar, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

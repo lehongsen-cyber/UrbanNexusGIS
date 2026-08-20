@@ -81,7 +81,7 @@ interface GroupMeta {
   icon: LucideIcon;
 }
 
-type SidebarBlockId = "overview" | "basemap" | "favorites" | "upload" | "infrastructure" | "metro" | "catalog";
+type SidebarBlockId = "overview" | "basemap" | "favorites" | "upload" | "infrastructure" | "metro" | "uploaded" | "drawn" | "catalog";
 
 interface SidebarLayoutPreference {
   version: 1;
@@ -90,7 +90,7 @@ interface SidebarLayoutPreference {
 }
 
 const SIDEBAR_LAYOUT_STORAGE_KEY = "hcmc-infrastructure-map:sidebar-layout:v1";
-const DEFAULT_SIDEBAR_BLOCK_ORDER: SidebarBlockId[] = ["overview", "basemap", "favorites", "upload", "infrastructure", "metro", "catalog"];
+const DEFAULT_SIDEBAR_BLOCK_ORDER: SidebarBlockId[] = ["overview", "basemap", "favorites", "upload", "infrastructure", "metro", "uploaded", "drawn", "catalog"];
 const SIDEBAR_BLOCK_TITLES: Record<SidebarBlockId, { title: string; subtitle: string }> = {
   overview: { title: "Tổng quan quốc gia", subtitle: "Tình trạng không gian dữ liệu" },
   basemap: { title: "Nền bản đồ", subtitle: "Chọn ngữ cảnh hiển thị" },
@@ -98,6 +98,8 @@ const SIDEBAR_BLOCK_TITLES: Record<SidebarBlockId, { title: string; subtitle: st
   upload: { title: "Nhập dữ liệu", subtitle: "KML/KMZ trên trình duyệt" },
   infrastructure: { title: "Loại hạ tầng", subtitle: "Danh mục dữ liệu đang hoạt động" },
   metro: { title: "Điều khiển Metro", subtitle: "Bật/tắt nhanh" },
+  uploaded: { title: "Dữ liệu tải lên", subtitle: "KML/KMZ của bạn" },
+  drawn: { title: "Shape vẽ tay", subtitle: "Đối tượng khảo sát" },
   catalog: { title: "Danh mục chuyên đề", subtitle: "Từng lớp bản đồ" },
 };
 
@@ -108,7 +110,11 @@ function loadSidebarLayoutPreference(): SidebarLayoutPreference {
     const saved = JSON.parse(window.localStorage.getItem(SIDEBAR_LAYOUT_STORAGE_KEY) ?? "") as Partial<SidebarLayoutPreference>;
     if (saved.version !== 1 || !Array.isArray(saved.order)) return fallback;
     const validOrder = saved.order.filter((id): id is SidebarBlockId => DEFAULT_SIDEBAR_BLOCK_ORDER.includes(id as SidebarBlockId));
-    const order = [...validOrder, ...DEFAULT_SIDEBAR_BLOCK_ORDER.filter((id) => !validOrder.includes(id))];
+    const order = [...validOrder];
+    DEFAULT_SIDEBAR_BLOCK_ORDER.filter((id) => !order.includes(id)).forEach((id) => {
+      const catalogIndex = order.indexOf("catalog");
+      order.splice(catalogIndex < 0 ? order.length : catalogIndex, 0, id);
+    });
     return { version: 1, order, collapsed: saved.collapsed ?? {} };
   } catch {
     return fallback;
@@ -709,6 +715,31 @@ export default function LayerSidebar({
     acceptFiles(event.dataTransfer.files);
   };
 
+  const renderLayerGroup = (group: GroupMeta) => (
+    <LayerGroup
+      key={group.id}
+      meta={group}
+      layers={groupedLayers[group.id]}
+      selectedLayerId={selectedLayerId}
+      onSelectLayer={onSelectLayer}
+      onToggleLayer={onToggleLayer}
+      onToggleGroup={onToggleGroup}
+      onFitLayer={onFitLayer}
+      metroStatusFilters={metroStatusFilters}
+      todGroupFilters={todGroupFilters}
+      todSizeFilters={todSizeFilters}
+      expresswayRegionFilters={expresswayRegionFilters}
+      portCategoryFilters={portCategoryFilters}
+      industrialCategoryFilters={industrialCategoryFilters}
+      onMetroStatusVisibility={onMetroStatusVisibility}
+      onTodGroupVisibility={onTodGroupVisibility}
+      onTodSizeVisibility={onTodSizeVisibility}
+      onExpresswayRegionVisibility={onExpresswayRegionVisibility}
+      onPortCategoryVisibility={onPortCategoryVisibility}
+      onIndustrialCategoryVisibility={onIndustrialCategoryVisibility}
+    />
+  );
+
   const renderSidebarBlockContent = (blockId: SidebarBlockId) => {
     switch (blockId) {
       case "overview":
@@ -764,12 +795,20 @@ export default function LayerSidebar({
             })}
           </div>
         );
+      case "uploaded": {
+        const group = GROUPS.find((item) => item.id === "uploaded");
+        return group ? renderLayerGroup(group) : null;
+      }
+      case "drawn": {
+        const group = GROUPS.find((item) => item.id === "drawn");
+        return group ? renderLayerGroup(group) : null;
+      }
       case "catalog":
         return (
           <>
             <div className="layer-catalog-heading"><div><Gauge size={14} /><span>Danh mục chuyên đề</span></div><small>{layers.length} lớp</small></div>
             <div className="layer-groups">
-              {GROUPS.map((group) => <LayerGroup key={group.id} meta={group} layers={groupedLayers[group.id]} selectedLayerId={selectedLayerId} onSelectLayer={onSelectLayer} onToggleLayer={onToggleLayer} onToggleGroup={onToggleGroup} onFitLayer={onFitLayer} metroStatusFilters={metroStatusFilters} todGroupFilters={todGroupFilters} todSizeFilters={todSizeFilters} expresswayRegionFilters={expresswayRegionFilters} portCategoryFilters={portCategoryFilters} industrialCategoryFilters={industrialCategoryFilters} onMetroStatusVisibility={onMetroStatusVisibility} onTodGroupVisibility={onTodGroupVisibility} onTodSizeVisibility={onTodSizeVisibility} onExpresswayRegionVisibility={onExpresswayRegionVisibility} onPortCategoryVisibility={onPortCategoryVisibility} onIndustrialCategoryVisibility={onIndustrialCategoryVisibility} />)}
+              {GROUPS.filter((group) => group.id !== "uploaded" && group.id !== "drawn").map(renderLayerGroup)}
             </div>
           </>
         );

@@ -93,3 +93,5 @@ Sau khi thêm state màu thư mục, ứng dụng tải lại ổn định và t
 Xác nhận trực quan: trong **Shape & Xuất**, thư mục “Dự án ven biển” có chip với viền màu, một hàng chỉnh màu riêng và chấm màu trên từng nhãn shape. Cấu trúc hiển thị vẫn rõ ở Light mode.
 
 Đổi màu thư mục “Dự án ven biển” sang `#D4513A` đã cập nhật cả chip và nhãn dữ liệu. Sau khi tải lại ứng dụng, thư mục và hai shape vẫn được khôi phục, sẵn sàng xác nhận màu đã lưu bằng mở lại Shape & Xuất.
+
+Sau khi tách khối người dùng, danh mục chuyên đề không còn chứa “Dữ liệu tải lên” và “Shape vẽ tay”. Khôi phục bố cục mặc định xác nhận thứ tự: Tổng quan → Nền bản đồ → Yêu thích → Nhập dữ liệu → Loại hạ tầng → Điều khiển Metro → **Dữ liệu tải lên** → **Shape vẽ tay** → Danh mục chuyên đề.
