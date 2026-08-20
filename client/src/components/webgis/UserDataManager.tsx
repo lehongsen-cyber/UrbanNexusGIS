@@ -17,6 +17,8 @@ interface UserDataManagerProps {
   onDuplicate: (id: string) => void;
   onMetadataChange: (id: string, patch: Pick<MapLayerDefinition, "folder" | "tags">) => void;
   onMoveToFolder: (id: string, folder: string) => void;
+  folderColors: Record<string, string>;
+  onFolderColorChange: (folder: string, color: string) => void;
   onDelete: (id: string) => void;
   onEditGeometry: (id: string | null) => void;
   onUndo: (id: string) => void;
@@ -36,6 +38,14 @@ function supportsGeometryEdit(layer: MapLayerDefinition): boolean {
   return layer.source === "drawn" && layer.geojson.features.length === 1 && Boolean(geometry && ["Point", "LineString", "Polygon"].includes(geometry.type));
 }
 
+const FOLDER_COLOR_PALETTE = ["#0C7C75", "#D68B00", "#D4513A", "#5B57B6", "#2E7DB2", "#8B5A2B"];
+
+function folderColor(folder: string, colors: Record<string, string>): string {
+  if (colors[folder]) return colors[folder];
+  const seed = Array.from(folder).reduce((total, character) => total + character.charCodeAt(0), 0);
+  return FOLDER_COLOR_PALETTE[seed % FOLDER_COLOR_PALETTE.length];
+}
+
 export default function UserDataManager({
   layers,
   selectedLayerId,
@@ -47,6 +57,8 @@ export default function UserDataManager({
   onDuplicate,
   onMetadataChange,
   onMoveToFolder,
+  folderColors,
+  onFolderColorChange,
   onDelete,
   onEditGeometry,
   onUndo,
@@ -89,12 +101,27 @@ export default function UserDataManager({
               key={folder}
               type="button"
               className={`${folderFilter === folder ? "is-active" : ""} ${draggingId ? "is-drop-target" : ""}`}
+              style={{ "--folder-color": folderColor(folder, folderColors) } as React.CSSProperties}
               onClick={() => setFolderFilter(folder)}
               onDragOver={(event) => { if (draggingId) event.preventDefault(); }}
               onDrop={(event) => { event.preventDefault(); if (draggingId) onMoveToFolder(draggingId, folder); setDraggingId(null); }}
               title={draggingId ? `Thả để chuyển vào ${folder}` : `Lọc thư mục ${folder}`}
             >{folder}</button>
           ))}
+        </div>
+      )}
+      {folders.length > 0 && (
+        <div className="user-data-folder-colors" aria-label="Tùy chỉnh màu thư mục">
+          {folders.map((folder) => {
+            const color = folderColor(folder, folderColors);
+            return (
+              <label key={folder} title={`Đổi màu thư mục ${folder}`}>
+                <span className="user-data-folder-color-dot" style={{ backgroundColor: color }} />
+                <span>{folder}</span>
+                <input type="color" value={color} aria-label={`Màu thư mục ${folder}`} onChange={(event) => onFolderColorChange(folder, event.target.value.toUpperCase())} />
+              </label>
+            );
+          })}
         </div>
       )}
       {!layers.length ? (
@@ -106,6 +133,8 @@ export default function UserDataManager({
             const selected = selectedLayerId === layer.id;
             const canEdit = supportsGeometryEdit(layer);
             const history = geometryHistory[layer.id] ?? { undo: [], redo: [] };
+            const currentFolder = layer.folder?.trim() || "Chưa phân loại";
+            const currentFolderColor = folderColor(currentFolder, folderColors);
             return (
               <article
                 key={layer.id}
@@ -157,7 +186,7 @@ export default function UserDataManager({
                   <button type="button" className="is-danger" onClick={() => onDelete(layer.id)} title="Xóa dữ liệu"><Trash2 size={13} /> Xóa</button>
                 </div>
                 <div className="user-data-meta">
-                  <span><Folder size={11} /> {layer.folder?.trim() || "Chưa phân loại"}</span>
+                  <span className="is-folder" style={{ "--folder-color": currentFolderColor } as React.CSSProperties}><i style={{ backgroundColor: currentFolderColor }} /><Folder size={11} /> {currentFolder}</span>
                   {(layer.tags ?? []).map((tag) => <span key={tag} className="is-tag"><Tags size={10} /> {tag}</span>)}
                 </div>
                 {metadataId === layer.id && (

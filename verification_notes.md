@@ -87,3 +87,9 @@ Kiểm tra trực quan sau khi phóng đến bản sao xác nhận hai shape đ�
 Sau khi bổ sung thư viện có thể kéo-thả và sao lưu, ứng dụng tải lại ổn định với hai shape thử nghiệm còn lưu cục bộ; lớp hạ tầng động tiếp tục nạp tuần tự sau khi giao diện khởi tạo.
 
 Trình quản lý hiển thị nút **Sao lưu/Khôi phục**, tay nắm kéo shape và chip thư mục làm vùng thả. Kiểm thử cho thấy shape “Vùng khảo sát thử nghiệm” đã được kéo-thả thành công từ “Chưa phân loại” sang **Dự án ven biển**, hai item hiện cùng thuộc thư mục đích.
+
+Sau khi thêm state màu thư mục, ứng dụng tải lại ổn định và tiếp tục khôi phục hai shape thử nghiệm cùng lớp hạ tầng động. Bước tiếp theo là mở Shape & Xuất để xác nhận các chip, nhãn và bộ chọn màu hiển thị đúng.
+
+Xác nhận trực quan: trong **Shape & Xuất**, thư mục “Dự án ven biển” có chip với viền màu, một hàng chỉnh màu riêng và chấm màu trên từng nhãn shape. Cấu trúc hiển thị vẫn rõ ở Light mode.
+
+Đổi màu thư mục “Dự án ven biển” sang `#D4513A` đã cập nhật cả chip và nhãn dữ liệu. Sau khi tải lại ứng dụng, thư mục và hai shape vẫn được khôi phục, sẵn sàng xác nhận màu đã lưu bằng mở lại Shape & Xuất.

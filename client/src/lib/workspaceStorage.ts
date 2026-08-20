@@ -26,12 +26,24 @@ interface SavedWorkspace {
   layerStates: SavedLayerState[];
   uploadedLayers: MapLayerDefinition[];
   drawnLayers: MapLayerDefinition[];
+  folderColors?: Record<string, string>;
 }
 
 export interface HydratedWorkspace {
   layers: MapLayerDefinition[];
   basemap: BasemapId;
+  folderColors: Record<string, string>;
   restored: boolean;
+}
+
+function sanitizeFolderColors(value: unknown): Record<string, string> {
+  if (!value || typeof value !== "object") return {};
+  return Object.entries(value as Record<string, unknown>).reduce<Record<string, string>>((colors, [folder, color]) => {
+    const normalizedFolder = folder.replace(/\s+/g, " ").trim().slice(0, 48);
+    const normalizedColor = typeof color === "string" ? color.trim() : "";
+    if (normalizedFolder && /^#[0-9a-fA-F]{6}$/.test(normalizedColor)) colors[normalizedFolder] = normalizedColor;
+    return colors;
+  }, {});
 }
 
 export function createDefaultLayers(): MapLayerDefinition[] {
@@ -64,6 +76,7 @@ export function loadWorkspace(): HydratedWorkspace {
   const fallback = {
     layers: createDefaultLayers(),
     basemap: "satellite" as BasemapId,
+    folderColors: {},
     restored: false,
   };
 
@@ -101,6 +114,7 @@ export function loadWorkspace(): HydratedWorkspace {
     return {
       layers: [...defaults, ...uploaded, ...drawn],
       basemap: isBasemap(saved.basemap) ? saved.basemap : "satellite",
+      folderColors: sanitizeFolderColors(saved.folderColors),
       restored: true,
     };
   } catch {
@@ -111,6 +125,7 @@ export function loadWorkspace(): HydratedWorkspace {
 export function saveWorkspace(
   layers: MapLayerDefinition[],
   basemap: BasemapId,
+  folderColors: Record<string, string> = {},
 ): number {
   const payload: SavedWorkspace = {
     version: 5,
@@ -121,6 +136,7 @@ export function saveWorkspace(
       .map(({ id, visible, style }) => ({ id, visible, style })),
     uploadedLayers: layers.filter((layer) => layer.source === "uploaded"),
     drawnLayers: layers.filter((layer) => layer.source === "drawn"),
+    folderColors: sanitizeFolderColors(folderColors),
   };
 
   const serialized = JSON.stringify(payload);

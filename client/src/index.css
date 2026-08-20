@@ -3949,6 +3949,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .gis-app-shell .user-data-folder-filter button.is-active { color: #102a43; background: var(--atlas-amber); border-color: var(--atlas-amber); }
 .gis-app-shell .user-data-folder-filter button.is-drop-target { border-style: dashed; border-color: var(--atlas-teal); }
 .gis-app-shell .user-data-folder-filter button.is-drop-target:hover { color: #102a43; background: var(--atlas-teal); border-color: var(--atlas-teal); }
+.gis-app-shell .user-data-folder-filter button:not(:first-child) { border-color: var(--folder-color, var(--atlas-line)); box-shadow: inset 3px 0 0 var(--folder-color, transparent); }
+.gis-app-shell .user-data-folder-filter button:not(:first-child).is-active { background: color-mix(in srgb, var(--folder-color) 20%, var(--atlas-surface)); color: var(--atlas-ink); }
+.gis-app-shell .user-data-folder-colors { display: grid; gap: 4px; margin: 0 0 9px; padding: 6px; border: 1px solid var(--atlas-line); border-radius: 6px; background: color-mix(in srgb, var(--atlas-surface) 88%, var(--atlas-ink)); }
+.gis-app-shell .user-data-folder-colors label { display: grid; grid-template-columns: 10px minmax(0, 1fr) 25px; gap: 6px; align-items: center; min-height: 25px; color: var(--atlas-ink); font-size: 9px; font-weight: 800; }
+.gis-app-shell .user-data-folder-color-dot { width: 9px; height: 9px; border: 1px solid color-mix(in srgb, var(--atlas-ink) 28%, transparent); border-radius: 50%; }
+.gis-app-shell .user-data-folder-colors input[type="color"] { width: 25px; height: 21px; padding: 1px; border: 1px solid var(--atlas-line); border-radius: 4px; background: var(--atlas-surface); cursor: pointer; }
 .gis-app-shell .user-data-library-actions { display: flex; gap: 6px; margin: 0 0 9px; }
 .gis-app-shell .user-data-library-actions button { display: inline-flex; align-items: center; gap: 5px; min-height: 29px; padding: 5px 8px; font-size: 9.5px; font-weight: 800; color: var(--atlas-ink); background: color-mix(in srgb, var(--atlas-surface) 88%, var(--atlas-teal)); border: 1px solid var(--atlas-line); border-radius: 5px; }
 .gis-app-shell .user-data-library-actions button:hover { color: #102a43; background: var(--atlas-amber); border-color: var(--atlas-amber); }
@@ -3978,6 +3984,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .gis-app-shell .user-data-actions button.is-danger:hover { color: #fff; background: #c7372f; border-color: #c7372f; }
 .gis-app-shell .user-data-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
 .gis-app-shell .user-data-meta span { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 3px 5px; overflow: hidden; font-size: 8.5px; font-weight: 750; color: var(--atlas-muted); text-overflow: ellipsis; white-space: nowrap; background: color-mix(in srgb, var(--atlas-surface) 80%, var(--atlas-teal)); border-radius: 4px; }
+.gis-app-shell .user-data-meta span.is-folder { color: var(--atlas-ink); border: 1px solid color-mix(in srgb, var(--folder-color) 55%, var(--atlas-line)); }
+.gis-app-shell .user-data-meta span.is-folder i { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; }
 .gis-app-shell .user-data-meta span.is-tag { color: #155a50; background: color-mix(in srgb, var(--atlas-teal) 18%, var(--atlas-surface)); }
 .dark .gis-app-shell .user-data-meta span.is-tag { color: #9cf0df; }
 .gis-app-shell .user-data-metadata-editor { display: grid; gap: 6px; margin-top: 8px; padding: 8px; background: color-mix(in srgb, var(--atlas-teal) 10%, var(--atlas-surface)); border: 1px dashed color-mix(in srgb, var(--atlas-teal) 55%, var(--atlas-line)); border-radius: 5px; }

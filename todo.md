@@ -285,6 +285,13 @@
 - [x] Thêm xuất/nhập toàn bộ thư viện dữ liệu kèm folder, tag, style và geometry.
 - [x] Kiểm thử kéo-thả, sao lưu/khôi phục, persistence, production build và phát hành checkpoint.
 
+## Màu thư mục dữ liệu
+
+- [x] Kiểm kê metadata thư mục và cơ chế lưu cục bộ hiện có.
+- [x] Thêm chọn và lưu màu riêng cho từng thư mục.
+- [x] Hiển thị màu thư mục ở chip lọc, nhãn dữ liệu và trạng thái kéo-thả.
+- [x] Kiểm thử persistence, Light/Dark, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

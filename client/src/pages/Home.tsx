@@ -258,6 +258,7 @@ interface UserLibraryBackup {
   exportedAt: string;
   application: "UrbanNexus GIS";
   layers: MapLayerDefinition[];
+  folderColors?: Record<string, string>;
 }
 
 function cloneGeometry(geometry: Geometry): Geometry {
@@ -282,6 +283,7 @@ export default function Home() {
   const [initialWorkspace] = useState(loadWorkspace);
   const [layers, setLayers] = useState<MapLayerDefinition[]>(initialWorkspace.layers);
   const [basemap, setBasemap] = useState<BasemapId>(initialWorkspace.basemap);
+  const [folderColors, setFolderColors] = useState<Record<string, string>>(initialWorkspace.folderColors);
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
   const [editingGeometryLayerId, setEditingGeometryLayerId] = useState<string | null>(null);
   const [geometryHistory, setGeometryHistory] = useState<Record<string, GeometryHistoryEntry>>({});
@@ -596,14 +598,14 @@ export default function Home() {
     setPersistenceStatus("saving");
     const timer = window.setTimeout(() => {
       try {
-        saveWorkspace(layers, basemap);
+        saveWorkspace(layers, basemap, folderColors);
         setPersistenceStatus("saved");
       } catch {
         setPersistenceStatus("error");
       }
     }, 320);
     return () => window.clearTimeout(timer);
-  }, [layers, basemap]);
+  }, [layers, basemap, folderColors]);
 
   useEffect(() => {
     saveFavorites(favorites);
@@ -870,6 +872,10 @@ export default function Home() {
     toast.success(`Đã chuyển dữ liệu vào ${targetFolder}`);
   }, [updateUserMetadata]);
 
+  const updateFolderColor = useCallback((folder: string, color: string) => {
+    setFolderColors((current) => ({ ...current, [folder]: color }));
+  }, []);
+
   const duplicateUserLayer = useCallback((layerId: string) => {
     const original = layers.find((layer) => layer.id === layerId && (layer.source === "drawn" || layer.source === "uploaded"));
     if (!original) return;
@@ -959,6 +965,7 @@ export default function Home() {
       exportedAt: new Date().toISOString(),
       application: "UrbanNexus GIS",
       layers: JSON.parse(JSON.stringify(userLayers)) as MapLayerDefinition[],
+      folderColors,
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" }));
     const link = document.createElement("a");
@@ -988,6 +995,12 @@ export default function Home() {
         dataRevision: Date.now() + index,
       }));
       setLayers((current) => [...current, ...restored]);
+      const importedColors = Object.entries(parsed.folderColors ?? {}).reduce<Record<string, string>>((colors, [folder, color]) => {
+        const safeFolder = folder.replace(/\s+/g, " ").trim().slice(0, 48);
+        if (safeFolder && typeof color === "string" && /^#[0-9a-fA-F]{6}$/.test(color)) colors[safeFolder] = color;
+        return colors;
+      }, {});
+      setFolderColors((current) => ({ ...current, ...importedColors }));
       setSelectedLayerId(restored[0].id);
       fitIds(restored.map((layer) => layer.id));
       toast.success(`Đã khôi phục ${restored.length} dữ liệu`, { description: "Thư mục, thẻ, style và geometry đã được nạp." });
@@ -996,7 +1009,7 @@ export default function Home() {
     } finally {
       setIsImportingLibrary(false);
     }
-  }, [fitIds, layers]);
+  }, [fitIds, folderColors, layers]);
 
   const parseGeoJsonText = useCallback((text: string): FeatureCollection => {
     let parsed: unknown;
@@ -1606,6 +1619,8 @@ export default function Home() {
                   onDuplicate={duplicateUserLayer}
                   onMetadataChange={updateUserMetadata}
                   onMoveToFolder={moveUserLayerToFolder}
+                  folderColors={folderColors}
+                  onFolderColorChange={updateFolderColor}
                   onDelete={deleteUserLayer}
                   onUndo={undoGeometryChange}
                   onRedo={redoGeometryChange}
