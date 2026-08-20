@@ -29,3 +29,9 @@ Lớp công nghiệp từ KCNCCNKCX.kml đã nạp thành 462 layer tên duy nh�
 Lớp Cảng Việt Nam được rút gọn từ 486 xuống 272 layer có tên sau khi loại 272 feature bến đò, bến phà, ferry và điểm vận tải thủy nhỏ. Khi kiểm tra danh sách, một vài tên có từ khóa đò/terminal du lịch nằm giữa chuỗi được phát hiện; quy tắc đã được mở rộng, phiên bản GeoJSON cuối giữ 919/1195 feature và loại 276 feature.
 
 Sau khi nạp GeoJSON cuối, sidebar còn 268 layer cảng có tên và tổng bản đồ là 2546 layer. Kiểm tra trực tiếp danh sách không tìm thấy nhãn `Đò`; các bến cảng logistics có tên vẫn được giữ lại.
+
+Kiểm kê dữ liệu ĐSTĐC xác nhận có 23 điểm ga; bản ghi tọa độ 105.6191486, 18.6935336 trong KMZ mang mã `ga-vinh` nhưng nhãn bị trùng Thanh Hóa. Sau hiệu chỉnh nhãn trình bày thành **Ga Vinh**, sidebar hiển thị đủ 23/23 ga và cụm ĐS tốc độ cao hiển thị 24/24 lớp.
+
+Giao diện sáng đã kiểm tra sau pass accessibility: tiêu đề nhóm, số lượng, hàng layer, công cụ, ô tìm kiếm và chú giải đều được tăng cỡ chữ/độ đậm và chuyển sang token tương phản cao.
+
+Đã chuyển qua lại cả hai chế độ Light/Dark. Sidebar, ToolDock và trạng thái chọn ở Dark dùng surface petroleum cùng chữ sáng rõ; Light dùng nền sáng và chữ navy/teal có độ tương phản cao. Nút theme phản ánh đúng hành động chuyển đổi giữa hai chế độ.

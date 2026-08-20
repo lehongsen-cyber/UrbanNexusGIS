@@ -218,6 +218,14 @@
 - [x] Nạp lại lớp cảng đã làm sạch, kiểm tra sidebar và bộ lọc loại cảng.
 - [x] Kiểm thử production build và phát hành checkpoint.
 
+## Ga tốc độ cao và khả năng đọc Light/Dark
+
+- [x] Kiểm kê danh sách ga Đường sắt tốc độ cao Bắc–Nam hiện có và xác định phần thiếu.
+- [x] Bổ sung dữ liệu ga còn thiếu vào lớp ga tốc độ cao.
+- [x] Tăng cỡ chữ, độ đậm và tương phản cho sidebar, bảng công cụ, chip và panel ở cả Light/Dark.
+- [x] Chuẩn hóa màu shape/layer và trạng thái chọn để không bị mờ hoặc khó phân biệt.
+- [x] Kiểm thử hai chế độ giao diện, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

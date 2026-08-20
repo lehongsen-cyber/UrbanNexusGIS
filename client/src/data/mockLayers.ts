@@ -18,7 +18,7 @@ import type {
 } from "@/types/webgis";
 import { HCMC_METRO_DETAILED_SOURCE } from "@/data/hcmcMetroDetailedSource";
 import { HANOI_METRO_DETAILED_SOURCE } from "@/data/hanoiMetroDetailedSource";
-import { NATIONAL_HIGH_SPEED_RAIL_SOURCE } from "@/data/nationalHighSpeedRailSource";
+import { NATIONAL_HIGH_SPEED_RAIL_SOURCE } from "@/data/nationalHighSpeedRailPresentation";
 import { PROVINCE_ADMIN_SOURCES } from "@/data/adminSources";
 import { EXPRESSWAY_ROUTE_SOURCES } from "@/data/expresswayRouteSources";
 import { HCMC_ROAD_SOURCES, HANOI_ROAD_SOURCES, NATIONAL_ROAD_SOURCES } from "@/data/roadSystemSources";

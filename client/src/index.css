@@ -3808,6 +3808,99 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .dark .gis-app-shell .favorites-block,
 .dark .gis-app-shell .upload-block { background: #162a31 !important; }
 
+/* Pass khả năng đọc: giữ đúng ngôn ngữ Atlas, nhưng tăng cỡ chữ và tương phản ở mọi surface. */
+.gis-app-shell {
+  --atlas-paper: #f1f4f3;
+  --atlas-surface: #fbfcfc;
+  --atlas-ink: #102f38;
+  --atlas-muted: #4f666d;
+  --atlas-line: #b9c8cc;
+  --atlas-teal: #087b78;
+  --atlas-amber: #a86412;
+  font-size: 15px;
+}
+.dark .gis-app-shell {
+  --atlas-paper: #08161c;
+  --atlas-surface: #10242c;
+  --atlas-ink: #f2fafb;
+  --atlas-muted: #b9cbd0;
+  --atlas-line: #40616b;
+  --atlas-teal: #53d4c0;
+  --atlas-amber: #ffc24d;
+}
+.gis-app-shell .app-header { min-height: 68px; }
+.gis-app-shell .brand-lockup-minimal .brand-copy strong { font-size: 19px; font-weight: 800; }
+.gis-app-shell .brand-lockup-minimal .brand-copy span { margin-top: 5px; font-size: 11px; font-weight: 500; }
+.gis-app-shell .theme-toggle { min-width: 94px; height: 42px; justify-content: center; font-size: 11px; letter-spacing: .09em; }
+.gis-app-shell .map-search { min-height: 44px; border-width: 1px; }
+.gis-app-shell .map-search input { height: 42px; font-size: 12px; font-weight: 500; }
+
+.gis-app-shell .overview-kicker { font-size: 10px; color: var(--atlas-muted); }
+.gis-app-shell .overview-stats span { font-size: 9px; color: var(--atlas-muted); }
+.gis-app-shell .sidebar-block-title > span,
+.gis-app-shell .layer-catalog-heading span { font-size: 16px; color: var(--atlas-ink); }
+.gis-app-shell .sidebar-block-title small,
+.gis-app-shell .layer-catalog-heading small { font-size: 10px; color: var(--atlas-muted); }
+.gis-app-shell .layer-group-header { min-height: 60px; background: color-mix(in srgb, var(--atlas-surface) 92%, var(--group-color)); }
+.gis-app-shell .group-icon { width: 31px; height: 31px; flex-basis: 31px; background: color-mix(in srgb, var(--group-color) 14%, var(--atlas-surface)); }
+.gis-app-shell .group-copy strong { font-family: "Space Grotesk", "IBM Plex Sans", sans-serif; font-size: 13px; font-weight: 750; line-height: 1.2; color: var(--atlas-ink); letter-spacing: .025em; }
+.gis-app-shell .group-copy small { margin-top: 4px; font-size: 10px; font-weight: 500; color: var(--atlas-muted); }
+.gis-app-shell .group-count { min-width: 42px; height: 24px; font-size: 12px; font-weight: 800; color: var(--atlas-ink); background: var(--atlas-surface); border-color: var(--atlas-line); }
+.gis-app-shell .group-visibility { width: 42px; color: var(--atlas-ink); }
+.gis-app-shell .layer-row { min-height: 52px; }
+.gis-app-shell .layer-main { gap: 12px; padding: 8px 9px 8px 15px; }
+.gis-app-shell .layer-copy strong { font-size: 12px; font-weight: 700; line-height: 1.28; color: var(--atlas-ink); }
+.gis-app-shell .layer-copy small { margin-top: 4px; font-size: 9.5px; font-weight: 600; color: var(--atlas-muted); letter-spacing: .035em; }
+.gis-app-shell .layer-action { width: 38px; color: var(--atlas-ink); opacity: .82; }
+.gis-app-shell .layer-row.is-hidden { opacity: .58; }
+.gis-app-shell .group-filter-panel { color: var(--atlas-ink); background: color-mix(in srgb, var(--atlas-surface) 94%, var(--atlas-teal)); border-color: var(--atlas-line); }
+.gis-app-shell .group-filter-panel button { min-height: 34px; font-size: 11px; font-weight: 700; color: var(--atlas-ink); background: var(--atlas-surface); border-color: var(--atlas-line); }
+.gis-app-shell .group-filter-panel button.is-active { color: #fff; background: var(--atlas-teal); border-color: var(--atlas-teal); }
+
+.gis-app-shell .tool-dock-rail { width: 64px; background: var(--atlas-surface); }
+.gis-app-shell .tool-dock-rail button { min-height: 66px; gap: 6px; color: var(--atlas-ink); }
+.gis-app-shell .tool-dock-rail button span { font-size: 10px; font-weight: 800; letter-spacing: .02em; }
+.gis-app-shell .tool-dock-rail button.is-active,
+.gis-app-shell .tool-dock-rail button:hover { color: var(--atlas-teal); background: color-mix(in srgb, var(--atlas-teal) 16%, var(--atlas-surface)); }
+.gis-app-shell .tool-dock-panel { width: 320px; margin: 10px 0; background: var(--atlas-surface); border-left: 1px solid var(--atlas-line); }
+.gis-app-shell .tool-dock-panel-head,
+.gis-app-shell .style-panel-head { background: #0d4855; border-bottom-color: var(--atlas-amber); }
+.dark .gis-app-shell .tool-dock-panel-head,
+.dark .gis-app-shell .style-panel-head { background: #063640; }
+.gis-app-shell .tool-dock-panel-head small,
+.gis-app-shell .style-panel-head span { font-size: 10px; font-weight: 700; color: #d4edef; }
+.gis-app-shell .tool-dock-panel-head strong,
+.gis-app-shell .style-panel-head strong { font-family: "Space Grotesk", "IBM Plex Sans", sans-serif; font-size: 19px; font-weight: 800; }
+.gis-app-shell .tool-dock-panel-body { padding: 14px; background: var(--atlas-surface); }
+
+.gis-app-shell .style-panel,
+.gis-app-shell .tool-dock-panel-body .style-panel { color: var(--atlas-ink); background: var(--atlas-surface); border-color: var(--atlas-line); }
+.gis-app-shell .style-panel-meta,
+.gis-app-shell .style-panel-actions { background: color-mix(in srgb, var(--atlas-surface) 90%, var(--atlas-teal)); border-color: var(--atlas-line); }
+.gis-app-shell .style-panel-meta span { min-height: 26px; font-size: 11px; color: var(--atlas-ink); background: var(--atlas-surface); border-color: var(--atlas-line); }
+.gis-app-shell .style-panel-meta p { font-size: 11px; font-weight: 500; line-height: 1.45; color: var(--atlas-muted); }
+.gis-app-shell .style-section { padding: 15px; border-color: var(--atlas-line); }
+.gis-app-shell .style-section-title span { width: 25px; height: 25px; font-size: 12px; color: #182a25; background: var(--atlas-amber); border-color: var(--atlas-amber); }
+.gis-app-shell .style-section-title strong { font-family: "Space Grotesk", "IBM Plex Sans", sans-serif; font-size: 14px; font-weight: 800; color: var(--atlas-ink); }
+.gis-app-shell .color-grid label > span,
+.gis-app-shell .range-control > div > span { font-size: 10px; font-weight: 800; color: var(--atlas-muted); }
+.gis-app-shell .color-control { min-height: 42px; background: var(--atlas-surface); border-color: var(--atlas-line); }
+.gis-app-shell .color-control code { font-size: 11px; font-weight: 700; color: var(--atlas-ink); }
+.gis-app-shell .range-control > div > strong { font-size: 12px; color: var(--atlas-ink); }
+.gis-app-shell .range-control input[type="range"] { height: 6px; background: linear-gradient(90deg, var(--atlas-amber), color-mix(in srgb, var(--atlas-line) 75%, transparent)); }
+.gis-app-shell .range-control input[type="range"]::-webkit-slider-thumb { width: 16px; height: 16px; background: var(--atlas-teal); border-color: var(--atlas-surface); box-shadow: 0 0 0 2px var(--atlas-teal); }
+.gis-app-shell .line-style-options button,
+.gis-app-shell .effect-toggle,
+.gis-app-shell .style-panel-actions button { font-size: 10px; font-weight: 700; color: var(--atlas-ink); background: var(--atlas-surface); border-color: var(--atlas-line); }
+.gis-app-shell .line-style-options button.is-active,
+.gis-app-shell .effect-toggle.is-active { background: color-mix(in srgb, var(--atlas-amber) 22%, var(--atlas-surface)); border-color: var(--atlas-amber); }
+.gis-app-shell .effect-toggle strong { font-size: 12px; color: var(--atlas-ink); }
+.gis-app-shell .effect-toggle small { font-size: 10px; color: var(--atlas-muted); }
+.gis-app-shell .effect-icon { background: var(--atlas-surface); border-color: var(--atlas-line); }
+.gis-app-shell .map-legend { font-size: 12px; font-weight: 700; color: var(--atlas-ink); border-color: var(--atlas-line); }
+.gis-app-shell .map-legend small { font-size: 10px; font-weight: 600; color: var(--atlas-muted); }
+.gis-app-shell .status-bar { min-height: 34px; font-size: 10px; font-weight: 600; color: var(--atlas-muted); background: var(--atlas-surface); border-top-color: var(--atlas-line); }
+
 /* Điều khiển sidebar nằm trên mép canvas, không can thiệp cụm thương hiệu. */
 .sidebar-edge-toggle { position: absolute; z-index: 660; top: 13px; left: 12px; display: grid; width: 32px; height: 32px; place-items: center; color: #e5f0f4; background: #173e55; border: 1px solid rgba(164, 201, 217, .5); border-radius: 7px; box-shadow: 0 5px 13px rgba(0,0,0,.24); transition: transform 160ms var(--ease-out), background 160ms var(--ease-out); }
 .sidebar-edge-toggle:hover { background: #24556e; }
