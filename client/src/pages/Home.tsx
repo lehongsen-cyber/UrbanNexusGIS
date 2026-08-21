@@ -64,6 +64,7 @@ import type {
   MapFavorite,
   MeasurementMode,
   MeasurementSummary,
+  MeasurementUnit,
   PortCategory,
   TodSizeFilter,
 } from "@/types/webgis";
@@ -298,6 +299,8 @@ export default function Home() {
   const [coordinates, setCoordinates] = useState({ lat: 15.9031, lng: 105.8067 });
   const [measurementMode, setMeasurementMode] = useState<MeasurementMode>(null);
   const [measurement, setMeasurement] = useState<MeasurementSummary | null>(null);
+  const [measurementUnit, setMeasurementUnit] = useState<MeasurementUnit>("km");
+  const [circleRadiusMeters, setCircleRadiusMeters] = useState(1_000);
   const [clearMeasurementToken, setClearMeasurementToken] = useState(0);
   const [drawingMode, setDrawingMode] = useState<DrawingMode | null>(null);
   const [clearDrawingToken, setClearDrawingToken] = useState(0);
@@ -1501,6 +1504,8 @@ export default function Home() {
             selectedLayerId={selectedLayerId}
             fitRequest={fitRequest}
             measurementMode={measurementMode}
+            measurementUnit={measurementUnit}
+            circleRadiusMeters={circleRadiusMeters}
             clearMeasurementToken={clearMeasurementToken}
             drawingMode={drawingMode}
             clearDrawingToken={clearDrawingToken}
@@ -1511,6 +1516,7 @@ export default function Home() {
             }}
             onCoordinatesChange={setCoordinates}
             onMeasurementChange={setMeasurement}
+            onCircleRadiusChange={setCircleRadiusMeters}
             onDrawingComplete={completeDrawing}
             onDrawingCancel={() => setDrawingMode(null)}
             editingGeometryLayerId={editingGeometryLayerId}
@@ -1617,10 +1623,15 @@ export default function Home() {
               <MeasureToolbar
                 mode={measurementMode}
                 summary={measurement}
+                unit={measurementUnit}
+                circleRadiusMeters={circleRadiusMeters}
                 onModeChange={(mode) => {
                   setMeasurementMode(mode);
-                  if (mode) setSelectedLayerId(null);
+                  // Đo shape cần giữ đối tượng đã chọn; các mode đo khác dọn selection để tránh nhiễu thao tác.
+                  if (mode && mode !== "shape") setSelectedLayerId(null);
                 }}
+                onUnitChange={setMeasurementUnit}
+                onCircleRadiusChange={setCircleRadiusMeters}
                 onFinish={() => setMeasurementMode(null)}
                 onClear={() => {
                   setMeasurementMode(null);

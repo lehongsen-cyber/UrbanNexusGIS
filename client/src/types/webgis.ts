@@ -6,7 +6,9 @@ import type { FeatureCollection } from "geojson";
 
 export type BasemapId = "osm" | "satellite" | "dark";
 
-export type MeasurementMode = "distance" | "area" | null;
+export type MeasurementMode = "distance" | "area" | "circle" | "shape" | null;
+
+export type MeasurementUnit = "m" | "km";
 
 export type ExportFormat = "png" | "jpeg" | "pdf";
 
@@ -27,6 +29,8 @@ export interface MeasurementSummary {
   primary: string;
   secondary: string;
   points: number;
+  /** Các chỉ số bổ sung hiển thị trong bảng đo nâng cao. */
+  details?: Array<{ label: string; value: string }>;
 }
 
 export type LayerGroupId =

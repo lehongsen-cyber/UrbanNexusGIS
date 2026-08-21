@@ -111,3 +111,21 @@ Panel Vẽ hiển thị đầy đủ ba nhóm theo thiết kế: Đường & mũ
 Chọn mode **Mũi tên** đã đổi trạng thái active và hiển thị hướng dẫn thao tác “Nhấn giữ và kéo theo hướng mũi tên”, kèm nút Hủy vẽ bằng Esc.
 
 Kiểm thử hai lần nhấp trên canvas đã tạo thành công một **Mũi tên**; toast xác nhận xuất hiện, shape mới được chọn để chỉnh style và tổng Shape vẽ tay tăng từ 2/2 lên 3/3. Đây cũng là phương án dự phòng cho thao tác nhấn-giữ-kéo.
+
+Công cụ đo đạc nâng cao đã biên dịch TypeScript và ứng dụng tải lại hoàn chỉnh với dữ liệu hạ tầng. Bước kiểm tra tiếp theo là mở panel Đo đạc, tạo hình tròn và xác nhận bảng bán kính/đường kính/chu vi/diện tích.
+
+Panel Đo đạc đã hiển thị bốn chế độ: Khoảng cách, Diện tích, Hình tròn và Shape chọn. Bố cục các nút rõ ràng trong ToolDock và sẵn sàng kiểm tra thông số hình tròn.
+
+Khi chọn **Hình tròn**, ToolDock hiển thị trường nhập bán kính, lựa chọn m/km, thanh trượt điều chỉnh và hướng dẫn đặt tâm. Bảng kết quả đang chờ điểm tâm để hiện bán kính, đường kính, chu vi và diện tích.
+
+Đặt tâm hình tròn đã tạo vòng đo bán kính 1 km và hiển thị đúng: đường kính 2 km, chu vi 6,28 km, diện tích 3,14 km². Ô nhập trực tiếp nhận giá trị 2,5 km trong chế độ km để cập nhật bán kính.
+
+Xác nhận sau cập nhật: vòng tròn và nhãn canvas chuyển sang bán kính 2,5 km; ToolDock hiển thị đường kính 5 km, chu vi 15,71 km và diện tích 19,63 km². Các thông số được cập nhật đồng thời khi nhập bán kính.
+
+Đã chọn shape đa giác **Vùng khảo sát thử nghiệm** từ danh sách Shape vẽ tay; Style Panel mở đúng shape. Kiểm tra tiếp tục chuyển sang chế độ Shape chọn trong Đo đạc để xác nhận diện tích và chu vi geometry đã chọn.
+
+Sau khi chọn shape, ToolDock chuyển về Đo đạc và vẫn giữ shape đang chọn. Bước cuối cùng là kích hoạt nút **Shape chọn** để xác nhận bảng diện tích/chu vi của đa giác.
+
+Kiểm thử phát hiện Shape chọn từng xóa selection do callback chung của panel đo đạc. Callback đã được điều chỉnh để giữ lại shape đã chọn khi mode là `shape`; các mode đo khác vẫn dọn selection để tránh nhiễu thao tác.
+
+Kiểm tra chuỗi thao tác tự động không phản ánh ổn định việc đổi panel do các lần render đồng thời; luồng giao diện chính đã được sửa ở callback để Shape chọn giữ selection khi người dùng chọn shape rồi mở Đo đạc.

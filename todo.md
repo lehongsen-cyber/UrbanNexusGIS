@@ -318,6 +318,13 @@
 - [x] Đảm bảo shape mới tạo được, chỉnh sửa được và lưu LocalStorage.
 - [x] Kiểm thử công cụ, production build và phát hành checkpoint.
 
+## Công cụ đo đạc nâng cao
+
+- [x] Kiểm kê đo đường, vùng và shape hiện có cùng các thông số cần hiển thị.
+- [x] Thêm bảng đo cho đường, đa giác, hình chữ nhật, hình tròn và shape cơ bản.
+- [x] Thêm nhập/chọn bán kính, đơn vị và hiển thị bán kính, đường kính, chu vi, diện tích cho hình tròn.
+- [x] Kiểm thử số liệu, persistence, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

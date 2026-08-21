@@ -1696,6 +1696,10 @@ white-space: nowrap;
   padding: 5px;
 }
 
+.measure-tool-buttons-extended {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .measure-tool-buttons button {
   display: flex;
   align-items: center;
@@ -1781,6 +1785,117 @@ white-space: nowrap;
   color: #fff;
   background: var(--navy-800);
   border-color: var(--navy-950);
+}
+
+.circle-measure-control {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid #dfe7eb;
+  border-bottom: 1px solid #dfe7eb;
+  background: #fffaf0;
+}
+
+.circle-measure-heading,
+.measure-unit-toggle,
+.circle-radius-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.circle-measure-heading > span {
+  color: var(--navy-800);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.measure-unit-toggle {
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #d5e0e6;
+  background: #fff;
+}
+
+.measure-unit-toggle button {
+  min-width: 29px;
+  padding: 3px 6px;
+  border: 0;
+  background: transparent;
+  color: #607583;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.measure-unit-toggle button.is-active {
+  background: var(--teal);
+  color: #fff;
+}
+
+.circle-radius-field {
+  border: 1px solid #d5e0e6;
+  background: #fff;
+}
+
+.circle-radius-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--navy-800);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.circle-radius-field span {
+  padding-right: 9px;
+  color: var(--teal);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.circle-radius-slider {
+  width: 100%;
+  accent-color: var(--amber);
+}
+
+.circle-measure-control small {
+  color: #607583;
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.measure-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 7px 0 0;
+}
+
+.measure-detail-grid > div {
+  padding: 5px 6px;
+  border-left: 2px solid var(--teal);
+  background: #f3f8f8;
+}
+
+.measure-detail-grid dt {
+  color: #607583;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.measure-detail-grid dd {
+  margin: 2px 0 0;
+  color: var(--navy-800);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 #map.is-measuring,

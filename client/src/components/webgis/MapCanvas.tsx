@@ -21,6 +21,7 @@ import type {
   MapRegionPreset,
   MeasurementMode,
   MeasurementSummary,
+  MeasurementUnit,
 } from "@/types/webgis";
 
 const BASEMAPS: Record<
@@ -158,6 +159,8 @@ interface MapCanvasProps {
   selectedLayerId: string | null;
   fitRequest: FitRequest | null;
   measurementMode: MeasurementMode;
+  measurementUnit: MeasurementUnit;
+  circleRadiusMeters: number;
   clearMeasurementToken: number;
   drawingMode: DrawingMode | null;
   clearDrawingToken: number;
@@ -165,6 +168,7 @@ interface MapCanvasProps {
   onSelectLayer: (layerId: string | null) => void;
   onCoordinatesChange: (coordinates: { lat: number; lng: number }) => void;
   onMeasurementChange: (summary: MeasurementSummary | null) => void;
+  onCircleRadiusChange: (meters: number) => void;
   onDrawingComplete: (drawing: DrawingCompletion) => void;
   onDrawingCancel: () => void;
   editingGeometryLayerId: string | null;
@@ -231,6 +235,75 @@ function areaSummary(points: L.LatLng[]): MeasurementSummary | null {
     secondary: `${squareMeters.toLocaleString("vi-VN", { maximumFractionDigits: 0 })} m² · ${points.length} đỉnh`,
     points: points.length,
   };
+}
+
+function formatDistance(meters: number): string {
+  return meters >= 1_000
+    ? `${(meters / 1_000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} km`
+    : `${meters.toLocaleString("vi-VN", { maximumFractionDigits: 0 })} m`;
+}
+
+function formatArea(squareMeters: number): string {
+  const hectares = squareMeters / 10_000;
+  const squareKilometers = squareMeters / 1_000_000;
+  return squareKilometers >= 1
+    ? `${squareKilometers.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} km²`
+    : hectares >= 1
+      ? `${hectares.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} ha`
+      : `${squareMeters.toLocaleString("vi-VN", { maximumFractionDigits: 0 })} m²`;
+}
+
+function circleSummary(radiusMeters: number): MeasurementSummary {
+  const circumference = Math.PI * radiusMeters * 2;
+  const squareMeters = Math.PI * radiusMeters ** 2;
+  return {
+    mode: "circle",
+    primary: `Bán kính ${formatDistance(radiusMeters)}`,
+    secondary: `Chu vi ${formatDistance(circumference)} · Diện tích ${formatArea(squareMeters)}`,
+    points: 1,
+    details: [
+      { label: "Bán kính", value: formatDistance(radiusMeters) },
+      { label: "Đường kính", value: formatDistance(radiusMeters * 2) },
+      { label: "Chu vi", value: formatDistance(circumference) },
+      { label: "Diện tích", value: formatArea(squareMeters) },
+    ],
+  };
+}
+
+function selectedShapeSummary(layer: MapLayerDefinition | undefined): MeasurementSummary | null {
+  const geometry = layer?.geojson.features.find((item) => item.geometry)?.geometry;
+  if (!layer || !geometry) return null;
+  if (geometry.type === "LineString") {
+    const points = geometry.coordinates.map(([lng, lat]) => L.latLng(lat, lng));
+    const length = calculateDistance(points);
+    return {
+      mode: "shape",
+      primary: formatDistance(length),
+      secondary: `${layer.name} · ${points.length} đỉnh`,
+      points: points.length,
+      details: [{ label: "Chiều dài", value: formatDistance(length) }, { label: "Số đỉnh", value: String(points.length) }],
+    };
+  }
+  if (geometry.type === "Polygon") {
+    const ring = geometry.coordinates[0] ?? [];
+    const openRing = ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1] ? ring.slice(0, -1) : ring;
+    const points = openRing.map(([lng, lat]) => L.latLng(lat, lng));
+    if (points.length < 3) return null;
+    const area = calculateArea(points);
+    const perimeter = calculateDistance([...points, points[0]]);
+    return {
+      mode: "shape",
+      primary: formatArea(area),
+      secondary: `${layer.name} · Chu vi ${formatDistance(perimeter)}`,
+      points: points.length,
+      details: [
+        { label: "Diện tích", value: formatArea(area) },
+        { label: "Chu vi", value: formatDistance(perimeter) },
+        { label: "Số đỉnh", value: String(points.length) },
+      ],
+    };
+  }
+  return null;
 }
 
 function closedCoordinates(points: L.LatLng[]): [number, number][] {
@@ -687,6 +760,8 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   selectedLayerId,
   fitRequest,
   measurementMode,
+  measurementUnit,
+  circleRadiusMeters,
   clearMeasurementToken,
   drawingMode,
   clearDrawingToken,
@@ -694,6 +769,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   onSelectLayer,
   onCoordinatesChange,
   onMeasurementChange,
+  onCircleRadiusChange,
   onDrawingComplete,
   onDrawingCancel,
   editingGeometryLayerId,
@@ -710,7 +786,10 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   const selectLayerRef = useRef(onSelectLayer);
   const coordinateRef = useRef(onCoordinatesChange);
   const measurementModeRef = useRef<MeasurementMode>(measurementMode);
+  const measurementUnitRef = useRef<MeasurementUnit>(measurementUnit);
+  const circleRadiusMetersRef = useRef(circleRadiusMeters);
   const measurementChangeRef = useRef(onMeasurementChange);
+  const circleRadiusChangeRef = useRef(onCircleRadiusChange);
   const drawingModeRef = useRef<DrawingMode>(drawingMode);
   const drawingCompleteRef = useRef(onDrawingComplete);
   const drawingCancelRef = useRef(onDrawingCancel);
@@ -734,7 +813,10 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   coordinateRef.current = onCoordinatesChange;
   layerSnapshotRef.current = layers;
   measurementModeRef.current = measurementMode;
+  measurementUnitRef.current = measurementUnit;
+  circleRadiusMetersRef.current = circleRadiusMeters;
   measurementChangeRef.current = onMeasurementChange;
+  circleRadiusChangeRef.current = onCircleRadiusChange;
   drawingModeRef.current = drawingMode;
   drawingCompleteRef.current = onDrawingComplete;
   drawingCancelRef.current = onDrawingCancel;
@@ -748,6 +830,40 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
 
     const points = measurementPointsRef.current;
     group.clearLayers();
+    if (mode === "shape") {
+      measurementChangeRef.current(selectedShapeSummary(layerSnapshotRef.current.find((layer) => layer.id === selectedLayerId)));
+      return;
+    }
+    if (mode === "circle") {
+      const center = points[0];
+      if (!center) {
+        measurementChangeRef.current(null);
+        return;
+      }
+      const radius = points[1] ? center.distanceTo(points[1]) : circleRadiusMetersRef.current;
+      const safeRadius = Math.min(250_000, Math.max(10, radius));
+      if (points[1] && Math.abs(safeRadius - circleRadiusMetersRef.current) > 1) {
+        circleRadiusChangeRef.current(safeRadius);
+      }
+      const circle = L.circle(center, {
+        pane: "measurementPane",
+        radius: safeRadius,
+        color: "#F2A900",
+        weight: 3.5,
+        opacity: 1,
+        fillColor: "#F2A900",
+        fillOpacity: 0.14,
+        interactive: false,
+      }).addTo(group);
+      L.circleMarker(center, { pane: "measurementPane", radius: 5.5, color: "#102A43", weight: 2, fillColor: "#F2A900", fillOpacity: 1, interactive: false })
+        .bindTooltip("Tâm", { permanent: true, direction: "top", className: "measure-vertex-label" })
+        .addTo(group);
+      const east = circle.getBounds().getEast();
+      const summary = circleSummary(safeRadius);
+      L.marker(L.latLng(center.lat, east), { pane: "measurementPane", interactive: false, icon: L.divIcon({ className: "measure-total-marker", html: `<span>${summary.primary}</span>`, iconAnchor: [-8, 18] }) }).addTo(group);
+      measurementChangeRef.current(summary);
+      return;
+    }
     points.forEach((point, index) => {
       L.circleMarker(point, {
         pane: "measurementPane",
@@ -802,7 +918,9 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   };
 
   appendMeasurementPointRef.current = (latlng) => {
-    measurementPointsRef.current = [...measurementPointsRef.current, latlng];
+    const mode = measurementModeRef.current;
+    const current = measurementPointsRef.current;
+    measurementPointsRef.current = mode === "circle" && current.length ? [current[0], latlng] : [...current, latlng];
     redrawMeasurement();
   };
 
@@ -1232,6 +1350,16 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       map.doubleClickZoom.enable();
     }
   }, [measurementMode]);
+
+  useEffect(() => {
+    if (measurementMode === "circle" && measurementPointsRef.current.length) {
+      redrawMeasurement();
+    }
+  }, [circleRadiusMeters, measurementUnit, measurementMode]);
+
+  useEffect(() => {
+    if (measurementMode === "shape") redrawMeasurement();
+  }, [measurementMode, selectedLayerId, layers]);
 
   useEffect(() => {
     measurementPointsRef.current = [];
