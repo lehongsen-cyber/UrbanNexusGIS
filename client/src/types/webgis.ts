@@ -110,10 +110,21 @@ export type TodSizeFilter = "all" | "small" | "medium" | "large";
 
 export type DrawingMode =
   | "polyline"
+  | "arrow"
+  | "doubleArrow"
   | "polygon"
   | "rectangle"
   | "square"
   | "circle"
+  | "triangle"
+  | "diamond"
+  | "pentagon"
+  | "hexagon"
+  | "star"
+  | "callout"
+  | "note"
+  | "flowTerminator"
+  | "flowDecision"
   | "point"
   | "label";
 

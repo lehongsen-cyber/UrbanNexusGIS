@@ -311,6 +311,13 @@
 - [x] Thêm Lê Hồng Sến · 0903376818 và đảm bảo đọc được ở Light/Dark.
 - [x] Kiểm thử giao diện, production build và phát hành checkpoint.
 
+## Thư viện công cụ vẽ mở rộng
+
+- [x] Kiểm kê mode vẽ hiện có và xác định shape nâng cao phù hợp với bản đồ.
+- [x] Thêm nhóm Đường & Mũi tên, Shape cơ bản, Callout và Sơ đồ trực quan.
+- [x] Đảm bảo shape mới tạo được, chỉnh sửa được và lưu LocalStorage.
+- [x] Kiểm thử công cụ, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

@@ -103,3 +103,11 @@ Panel **Chỉnh shape** đã mở thành công: có danh sách shape vẽ tay, n
 Chọn “Vùng khảo sát thử nghiệm” và bấm **Bắt đầu chỉnh sửa** đã kích hoạt đúng trạng thái: panel hiển thị shape đang chỉnh, hướng dẫn ba bước, nút Hoàn tác/Làm lại và Hoàn tất; các tay nắm đỉnh xuất hiện trên canvas để kéo-thả.
 
 Thanh trạng thái hiển thị rõ “Phát triển — Lê Hồng Sến · 0903376818” trước chỉ số CRS. Nhận diện sử dụng teal tương phản với nền và được ẩn có chủ đích tại màn hình hẹp để bảo toàn không gian thao tác.
+
+Thư viện shape mở rộng đã nạp cùng ToolDock, gồm mode mới cho mũi tên, shape cơ bản, callout và sơ đồ. Bước tiếp theo là mở panel Vẽ và tạo một shape nâng cao trực tiếp trên canvas.
+
+Panel Vẽ hiển thị đầy đủ ba nhóm theo thiết kế: Đường & mũi tên; Shape cơ bản; Callout & sơ đồ. Các mục Mũi tên, Hai đầu, Tam giác, Hình thoi, Ngũ giác, Lục giác, Ngôi sao, Callout, Ghi chú, Bắt đầu và Quyết định đều xuất hiện rõ trong ToolDock.
+
+Chọn mode **Mũi tên** đã đổi trạng thái active và hiển thị hướng dẫn thao tác “Nhấn giữ và kéo theo hướng mũi tên”, kèm nút Hủy vẽ bằng Esc.
+
+Kiểm thử hai lần nhấp trên canvas đã tạo thành công một **Mũi tên**; toast xác nhận xuất hiện, shape mới được chọn để chỉnh style và tổng Shape vẽ tay tăng từ 2/2 lên 3/3. Đây cũng là phương án dự phòng cho thao tác nhấn-giữ-kéo.

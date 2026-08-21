@@ -3230,6 +3230,15 @@ white-space: nowrap;
   letter-spacing: 0.025em;
 }
 
+/* Thư viện shape mở rộng: chia theo mục đích để số tool lớn vẫn dễ quét trong ToolDock. */
+.drawing-tool-groups { display: grid; gap: 9px; padding: 8px; }
+.drawing-tool-group { overflow: hidden; border: 1px solid color-mix(in srgb, var(--atlas-line) 82%, var(--atlas-amber)); border-radius: 7px; }
+.drawing-tool-group-title { padding: 5px 7px; font-family: "Space Grotesk", sans-serif; font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--atlas-ink); background: color-mix(in srgb, var(--atlas-surface) 88%, var(--atlas-amber)); }
+.drawing-tool-group .drawing-tool-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 4px; }
+.drawing-tool-group .drawing-tool-grid button { min-height: 50px; border-radius: 4px; }
+.dark .drawing-tool-group { border-color: color-mix(in srgb, var(--atlas-line) 80%, var(--atlas-teal)); }
+.dark .drawing-tool-group-title { background: color-mix(in srgb, var(--atlas-surface) 83%, var(--atlas-teal)); }
+
 .map-utility-actions {
   align-items: stretch;
   gap: 5px;

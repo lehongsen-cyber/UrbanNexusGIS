@@ -267,6 +267,104 @@ function circleCoordinates(center: L.LatLng, edge: L.LatLng): [number, number][]
   return points;
 }
 
+function frameCoordinates(start: L.LatLng, end: L.LatLng): { minLat: number; maxLat: number; minLng: number; maxLng: number; center: L.LatLng } {
+  const minLat = Math.min(start.lat, end.lat);
+  const maxLat = Math.max(start.lat, end.lat);
+  const minLng = Math.min(start.lng, end.lng);
+  const maxLng = Math.max(start.lng, end.lng);
+  return { minLat, maxLat, minLng, maxLng, center: L.latLng((minLat + maxLat) / 2, (minLng + maxLng) / 2) };
+}
+
+function regularPolygonCoordinates(start: L.LatLng, end: L.LatLng, sides: number, rotation = -Math.PI / 2): [number, number][] {
+  const frame = frameCoordinates(start, end);
+  const radiusLng = Math.max((frame.maxLng - frame.minLng) / 2, 0.000001);
+  const radiusLat = Math.max((frame.maxLat - frame.minLat) / 2, 0.000001);
+  const points: [number, number][] = [];
+  for (let index = 0; index < sides; index += 1) {
+    const angle = rotation + (index / sides) * Math.PI * 2;
+    points.push([frame.center.lng + Math.cos(angle) * radiusLng, frame.center.lat + Math.sin(angle) * radiusLat]);
+  }
+  return [...points, [...points[0]] as [number, number]];
+}
+
+function starCoordinates(start: L.LatLng, end: L.LatLng): [number, number][] {
+  const frame = frameCoordinates(start, end);
+  const outerLng = Math.max((frame.maxLng - frame.minLng) / 2, 0.000001);
+  const outerLat = Math.max((frame.maxLat - frame.minLat) / 2, 0.000001);
+  const points: [number, number][] = [];
+  for (let index = 0; index < 10; index += 1) {
+    const angle = -Math.PI / 2 + (index / 10) * Math.PI * 2;
+    const ratio = index % 2 === 0 ? 1 : 0.44;
+    points.push([frame.center.lng + Math.cos(angle) * outerLng * ratio, frame.center.lat + Math.sin(angle) * outerLat * ratio]);
+  }
+  return [...points, [...points[0]] as [number, number]];
+}
+
+function arrowCoordinates(start: L.LatLng, end: L.LatLng, doubleEnded = false): [number, number][] {
+  const dx = end.lng - start.lng;
+  const dy = end.lat - start.lat;
+  const length = Math.hypot(dx, dy);
+  if (length < 0.000001) return rectangleCoordinates(start, end, false);
+  const ux = dx / length;
+  const uy = dy / length;
+  const px = -uy;
+  const py = ux;
+  const point = (along: number, across: number): [number, number] => [start.lng + ux * along + px * across, start.lat + uy * along + py * across];
+  const head = Math.min(length * 0.34, length * 0.47);
+  const shaft = Math.max(length * 0.09, 0.000002);
+  const wing = Math.max(length * 0.22, 0.000004);
+  const tailStart = doubleEnded ? head : 0;
+  const tailWing = doubleEnded ? wing : shaft;
+  return [
+    point(tailStart, tailWing),
+    point(length - head, shaft),
+    point(length - head, wing),
+    point(length, 0),
+    point(length - head, -wing),
+    point(length - head, -shaft),
+    point(tailStart, -tailWing),
+    ...(doubleEnded ? [point(0, 0)] : []),
+    point(tailStart, tailWing),
+  ];
+}
+
+function calloutCoordinates(start: L.LatLng, end: L.LatLng, folded = false): [number, number][] {
+  const frame = frameCoordinates(start, end);
+  const width = frame.maxLng - frame.minLng;
+  const height = frame.maxLat - frame.minLat;
+  const tailLng = frame.minLng + width * 0.26;
+  const tailLat = frame.minLat - Math.max(height * 0.35, 0.00001);
+  if (folded) {
+    const fold = Math.min(width, height) * 0.26;
+    return [
+      [frame.minLng, frame.minLat], [frame.maxLng - fold, frame.minLat], [frame.maxLng, frame.minLat + fold],
+      [frame.maxLng, frame.maxLat], [frame.minLng, frame.maxLat], [frame.minLng, frame.minLat],
+    ];
+  }
+  return [
+    [frame.minLng, frame.minLat], [frame.maxLng, frame.minLat], [frame.maxLng, frame.maxLat],
+    [tailLng + width * 0.16, frame.maxLat], [tailLng, tailLat], [tailLng - width * 0.16, frame.maxLat],
+    [frame.minLng, frame.maxLat], [frame.minLng, frame.minLat],
+  ];
+}
+
+function terminatorCoordinates(start: L.LatLng, end: L.LatLng): [number, number][] {
+  const frame = frameCoordinates(start, end);
+  const center = frame.center;
+  const radiusLng = Math.max((frame.maxLng - frame.minLng) / 2, 0.000001);
+  const radiusLat = Math.max((frame.maxLat - frame.minLat) / 2, 0.000001);
+  const points: [number, number][] = [];
+  for (let index = 0; index <= 24; index += 1) {
+    const angle = (index / 24) * Math.PI * 2;
+    points.push([center.lng + Math.cos(angle) * radiusLng, center.lat + Math.sin(angle) * radiusLat]);
+  }
+  return points;
+}
+
+const DRAG_DRAWING_MODES: DrawingMode[] = [
+  "rectangle", "square", "circle", "arrow", "doubleArrow", "triangle", "diamond", "pentagon", "hexagon", "star", "callout", "note", "flowTerminator", "flowDecision",
+];
+
 function drawingCompletion(mode: DrawingMode, points: L.LatLng[]): DrawingCompletion | null {
   if (mode === "label" && points.length >= 1) {
     const point = points[0];
@@ -300,8 +398,33 @@ function drawingCompletion(mode: DrawingMode, points: L.LatLng[]): DrawingComple
   }
   if (points.length < 2) return null;
   const [start, end] = points;
-  const coordinates = mode === "circle" ? circleCoordinates(start, end) : rectangleCoordinates(start, end, mode === "square");
-  const labels: Record<Exclude<DrawingMode, "polyline" | "polygon">, string> = { rectangle: "Hình chữ nhật", square: "Hình vuông", circle: "Hình tròn", point: "Điểm đánh dấu", label: "Nhãn bản đồ" };
+  const coordinates = mode === "circle"
+    ? circleCoordinates(start, end)
+    : mode === "square" || mode === "rectangle"
+      ? rectangleCoordinates(start, end, mode === "square")
+      : mode === "arrow"
+        ? arrowCoordinates(start, end)
+        : mode === "doubleArrow"
+          ? arrowCoordinates(start, end, true)
+          : mode === "triangle"
+            ? regularPolygonCoordinates(start, end, 3)
+            : mode === "diamond" || mode === "flowDecision"
+              ? regularPolygonCoordinates(start, end, 4)
+              : mode === "pentagon"
+                ? regularPolygonCoordinates(start, end, 5)
+                : mode === "hexagon"
+                  ? regularPolygonCoordinates(start, end, 6)
+                  : mode === "star"
+                    ? starCoordinates(start, end)
+                    : mode === "callout"
+                      ? calloutCoordinates(start, end)
+                      : mode === "note"
+                        ? calloutCoordinates(start, end, true)
+                        : terminatorCoordinates(start, end);
+  const labels: Record<Exclude<DrawingMode, "polyline" | "polygon">, string> = {
+    rectangle: "Hình chữ nhật", square: "Hình vuông", circle: "Hình tròn", point: "Điểm đánh dấu", label: "Nhãn bản đồ",
+    arrow: "Mũi tên", doubleArrow: "Mũi tên hai đầu", triangle: "Hình tam giác", diamond: "Hình thoi", pentagon: "Hình ngũ giác", hexagon: "Hình lục giác", star: "Ngôi sao", callout: "Callout", note: "Ghi chú", flowTerminator: "Bắt đầu / Kết thúc", flowDecision: "Nút quyết định",
+  };
   return {
     geometry: { type: "FeatureCollection", features: [{ type: "Feature", properties: { drawingType: mode }, geometry: { type: "Polygon", coordinates: [coordinates] } }] } as FeatureCollection,
     kind: "polygon",
@@ -690,7 +813,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     const points = drawingPointsRef.current;
     const previewPoint = drawingPreviewPointRef.current;
     const pointerStart = drawingPointerStartRef.current;
-    const basePoints = ["rectangle", "square", "circle"].includes(mode) && pointerStart && !points.length
+    const basePoints = DRAG_DRAWING_MODES.includes(mode) && pointerStart && !points.length
       ? [pointerStart]
       : points;
     const renderPoints = previewPoint && !["point", "label"].includes(mode) ? [...basePoints, previewPoint] : basePoints;
@@ -716,7 +839,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       if (renderPoints.length >= 3) L.polygon(renderPoints, options).addTo(group);
       else if (renderPoints.length >= 2) L.polyline(renderPoints, options).addTo(group);
     }
-    if (["rectangle", "square", "circle"].includes(mode) && renderPoints.length >= 2) {
+    if (DRAG_DRAWING_MODES.includes(mode) && renderPoints.length >= 2) {
       const preview = drawingCompletion(mode, renderPoints);
       if (preview) L.geoJSON(preview.geometry as GeoJsonObject, { pane: "drawingPane", style: options }).addTo(group);
     }
@@ -738,13 +861,13 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     const mode = drawingModeRef.current;
     if (!mode) return;
     const current = drawingPointsRef.current;
-    const next = ["point", "label"].includes(mode) ? [latlng] : ["rectangle", "square", "circle"].includes(mode) && current.length >= 1
+    const next = ["point", "label"].includes(mode) ? [latlng] : DRAG_DRAWING_MODES.includes(mode) && current.length >= 1
       ? [current[0], latlng]
       : [...current, latlng];
     drawingPointsRef.current = next;
     drawingPreviewPointRef.current = null;
     redrawDrawing();
-    if (["point", "label"].includes(mode) || (["rectangle", "square", "circle"].includes(mode) && next.length === 2)) finalizeDrawing();
+    if (["point", "label"].includes(mode) || (DRAG_DRAWING_MODES.includes(mode) && next.length === 2)) finalizeDrawing();
   };
 
   useImperativeHandle(
@@ -847,12 +970,12 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       selectLayerRef.current(null);
     });
 
-    // Kéo trực tiếp trên canvas cho hình tròn, vuông, chữ nhật; còn đa giác/đường
+    // Kéo trực tiếp trên canvas cho các shape theo khung; còn đa giác/đường
     // giữ mô hình đặt đỉnh. Tắt pointer của lớp dữ liệu khi đang vẽ giúp click luôn
     // đi vào canvas thay vì bị popup/layer chặn, tương tự trải nghiệm Google Earth Pro.
     map.on("mousedown", (event) => {
       const mode = drawingModeRef.current;
-      if (!mode || !["rectangle", "square", "circle"].includes(mode)) return;
+      if (!mode || !DRAG_DRAWING_MODES.includes(mode)) return;
       drawingPointerStartRef.current = drawingPointsRef.current[0] ?? event.latlng;
       drawingPreviewPointRef.current = event.latlng;
       redrawDrawing();
@@ -860,7 +983,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     map.on("mousemove", (event) => {
       if (!drawingModeRef.current || !drawingPointsRef.current.length && !drawingPointerStartRef.current) return;
       const mode = drawingModeRef.current;
-      if (["rectangle", "square", "circle"].includes(mode) && drawingPointerStartRef.current) {
+      if (DRAG_DRAWING_MODES.includes(mode) && drawingPointerStartRef.current) {
         drawingPreviewPointRef.current = event.latlng;
         redrawDrawing();
       } else if (["polyline", "polygon"].includes(mode) && drawingPointsRef.current.length) {
@@ -871,7 +994,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     map.on("mouseup", (event) => {
       const mode = drawingModeRef.current;
       const start = drawingPointerStartRef.current;
-      if (!mode || !start || !["rectangle", "square", "circle"].includes(mode)) return;
+      if (!mode || !start || !DRAG_DRAWING_MODES.includes(mode)) return;
       const movedPixels = map.latLngToContainerPoint(start).distanceTo(map.latLngToContainerPoint(event.latlng));
       drawingPointerStartRef.current = null;
       if (movedPixels < 5) {
