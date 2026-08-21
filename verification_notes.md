@@ -101,3 +101,5 @@ ToolDock hiện có rail riêng **Chỉnh shape**, đặt giữa Vẽ và Tô m�
 Panel **Chỉnh shape** đã mở thành công: có danh sách shape vẽ tay, nút Bắt đầu chỉnh sửa, hướng dẫn kéo đỉnh amber và trạng thái thao tác. Nút được khóa cho đến khi chọn shape để tránh chỉnh nhầm.
 
 Chọn “Vùng khảo sát thử nghiệm” và bấm **Bắt đầu chỉnh sửa** đã kích hoạt đúng trạng thái: panel hiển thị shape đang chỉnh, hướng dẫn ba bước, nút Hoàn tác/Làm lại và Hoàn tất; các tay nắm đỉnh xuất hiện trên canvas để kéo-thả.
+
+Thanh trạng thái hiển thị rõ “Phát triển — Lê Hồng Sến · 0903376818” trước chỉ số CRS. Nhận diện sử dụng teal tương phản với nền và được ẩn có chủ đích tại màn hình hẹp để bảo toàn không gian thao tác.

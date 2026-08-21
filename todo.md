@@ -305,6 +305,12 @@
 - [x] Hiển thị hoàn tác/làm lại trong luồng chỉnh sửa trực tiếp trên canvas.
 - [x] Kiểm thử chỉnh đỉnh, persistence, production build và phát hành checkpoint.
 
+## Nhận diện người phát triển
+
+- [x] Xác định vị trí hiển thị gọn cho tên và số liên hệ người phát triển.
+- [x] Thêm Lê Hồng Sến · 0903376818 và đảm bảo đọc được ở Light/Dark.
+- [x] Kiểm thử giao diện, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

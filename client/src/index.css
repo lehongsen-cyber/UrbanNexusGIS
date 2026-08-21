@@ -4015,6 +4015,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .gis-app-shell .map-legend { font-size: 12px; font-weight: 700; color: var(--atlas-ink); border-color: var(--atlas-line); }
 .gis-app-shell .map-legend small { font-size: 10px; font-weight: 600; color: var(--atlas-muted); }
 .gis-app-shell .status-bar { min-height: 34px; font-size: 10px; font-weight: 600; color: var(--atlas-muted); background: var(--atlas-surface); border-top-color: var(--atlas-line); }
+.gis-app-shell .status-developer { display: inline-flex; gap: 5px; align-items: baseline; white-space: nowrap; }
+.gis-app-shell .status-developer span { color: var(--atlas-muted); font-size: 9px; font-weight: 700; }
+.gis-app-shell .status-developer strong { color: var(--atlas-teal); font-size: 10px; font-weight: 850; letter-spacing: .01em; }
+.dark .gis-app-shell .status-developer strong { color: #55d1c0; }
+@media (max-width: 760px) { .gis-app-shell .status-developer, .gis-app-shell .status-developer-divider { display: none; } }
 
 /* Tổng quan hạ tầng: tám nhóm giúp phản ánh toàn bộ dữ liệu mà vẫn giữ nhịp hai cột. */
 .gis-app-shell .infrastructure-category-grid { gap: 8px; }
