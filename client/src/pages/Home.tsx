@@ -1709,7 +1709,7 @@ export default function Home() {
         </button>
         <div className="status-spacer" />
         <div className="status-developer" title="Người phát triển UrbanNexus GIS">
-          <span>Phát triển</span><strong>Lê Hồng Sến · 0903376818</strong>
+          <span>Phát triển bởi</span><strong>Lê Hồng Sến · 0903376818</strong>
         </div>
         <i className="status-developer-divider" />
         <div><span>CRS</span><strong>EPSG:4326 → 3857</strong></div>
