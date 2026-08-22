@@ -325,6 +325,20 @@
 - [x] Thêm nhập/chọn bán kính, đơn vị và hiển thị bán kính, đường kính, chu vi, diện tích cho hình tròn.
 - [x] Kiểm thử số liệu, persistence, production build và phát hành checkpoint.
 
+## Nghiên cứu MapEffect
+
+- [x] Khảo sát trải nghiệm, bố cục, hiệu ứng và tương tác bản đồ của MapEffect.
+- [x] Đối chiếu các ý tưởng phù hợp với UrbanNexus GIS hiện có.
+- [x] Đề xuất lộ trình cải tiến UI/UX có thứ tự ưu tiên để người dùng quyết định triển khai.
+
+## Trình bày dự án
+
+- [ ] Lưu checkpoint bảo tồn đầy đủ phiên bản hiện tại trước khi mở rộng.
+- [ ] Thiết kế và thêm khung nhìn dự án: camera, nền bản đồ, lớp hiển thị, tiêu đề và ghi chú.
+- [ ] Thêm callout neo đối tượng theo mẫu Dự án, Kết nối, Quy hoạch và KPI.
+- [ ] Thêm preset xuất báo cáo dùng lại nhận diện UrbanNexus.
+- [ ] Kiểm thử persistence, xuất báo cáo, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
