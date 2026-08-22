@@ -4219,3 +4219,48 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .gis-app-shell .shape-edit-actions .is-finish { grid-column: 1 / -1; color: #173c34; background: color-mix(in srgb, var(--atlas-teal) 40%, var(--atlas-surface)); border-color: var(--atlas-teal); }
 .gis-app-shell .shape-edit-start { width: 100%; color: #4f3400; background: var(--atlas-amber); border-color: var(--atlas-amber); }
 .gis-app-shell .shape-edit-empty { padding: 12px; color: var(--atlas-muted); font-size: 10.5px; line-height: 1.5; background: color-mix(in srgb, var(--atlas-surface) 85%, var(--atlas-ink)); border: 1px dashed var(--atlas-line); border-radius: 6px; }
+
+/* Trình bày dự án: chuyển lớp GIS thành cảnh họp/báo cáo, không làm rối ToolDock. */
+.gis-app-shell .presentation-panel { display: grid; gap: 12px; color: var(--atlas-ink); }
+.gis-app-shell .presentation-intro { padding: 11px; color: var(--atlas-ink); background: linear-gradient(135deg, color-mix(in srgb, var(--atlas-teal) 22%, var(--atlas-surface)), color-mix(in srgb, var(--atlas-amber) 14%, var(--atlas-surface))); border: 1px solid color-mix(in srgb, var(--atlas-teal) 60%, var(--atlas-line)); border-radius: 7px; }
+.gis-app-shell .presentation-intro > span { display: inline-flex; gap: 5px; align-items: center; color: #07585a; font-size: 9px; font-weight: 900; letter-spacing: .07em; }
+.gis-app-shell .presentation-intro p { margin: 6px 0 0; color: var(--atlas-muted); font-size: 10px; font-weight: 650; line-height: 1.45; }
+.gis-app-shell .presentation-section { display: grid; gap: 8px; padding: 10px; background: color-mix(in srgb, var(--atlas-surface) 92%, var(--atlas-ink)); border: 1px solid var(--atlas-line); border-radius: 6px; }
+.gis-app-shell .presentation-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gis-app-shell .presentation-section-head strong { display: inline-flex; gap: 5px; align-items: center; font-size: 11px; font-weight: 900; }
+.gis-app-shell .presentation-section-head small { color: var(--atlas-muted); font-size: 9px; font-weight: 800; }
+.gis-app-shell .presentation-form { display: grid; gap: 6px; }
+.gis-app-shell .presentation-form input, .gis-app-shell .presentation-form textarea { width: 100%; box-sizing: border-box; padding: 7px; color: var(--atlas-ink); font: 700 10.5px/1.35 "IBM Plex Sans", sans-serif; background: var(--atlas-surface); border: 1px solid var(--atlas-line); border-radius: 4px; outline-color: var(--atlas-teal); resize: vertical; }
+.gis-app-shell .presentation-primary, .gis-app-shell .presentation-export { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 33px; padding: 6px 8px; color: #173c34; font-size: 10px; font-weight: 900; background: color-mix(in srgb, var(--atlas-teal) 34%, var(--atlas-surface)); border: 1px solid var(--atlas-teal); border-radius: 4px; }
+.gis-app-shell .presentation-export { color: #4f3400; background: var(--atlas-amber); border-color: var(--atlas-amber); }
+.gis-app-shell .presentation-export:disabled { cursor: wait; opacity: .55; }
+.gis-app-shell .viewpoint-list { display: grid; gap: 5px; }
+.gis-app-shell .viewpoint-row { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 4px; align-items: stretch; border: 1px solid color-mix(in srgb, var(--atlas-line) 85%, transparent); border-radius: 4px; overflow: hidden; }
+.gis-app-shell .viewpoint-open { display: grid; grid-template-columns: 17px minmax(0, 1fr) 14px; gap: 5px; align-items: center; padding: 7px; color: var(--atlas-ink); text-align: left; background: var(--atlas-surface); }
+.gis-app-shell .viewpoint-open:hover { background: color-mix(in srgb, var(--atlas-teal) 10%, var(--atlas-surface)); }
+.gis-app-shell .viewpoint-open svg:first-child { color: var(--atlas-teal); }
+.gis-app-shell .viewpoint-open strong, .gis-app-shell .viewpoint-open small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gis-app-shell .viewpoint-open strong { font-size: 10px; font-weight: 900; }
+.gis-app-shell .viewpoint-open small { margin-top: 2px; color: var(--atlas-muted); font-size: 8.5px; font-weight: 650; }
+.gis-app-shell .viewpoint-delete { display: grid; place-items: center; color: #a13325; background: color-mix(in srgb, #d94b3d 10%, var(--atlas-surface)); border-left: 1px solid var(--atlas-line); }
+.gis-app-shell .presentation-helper { margin: -2px 0 0; color: var(--atlas-muted); font-size: 9.5px; font-weight: 650; line-height: 1.4; }
+.gis-app-shell .presentation-template-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.gis-app-shell .presentation-template { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 5px; align-items: center; min-height: 42px; padding: 6px; color: var(--atlas-ink); text-align: left; background: var(--atlas-surface); border: 1px solid var(--atlas-line); border-radius: 4px; }
+.gis-app-shell .presentation-template:hover:not(:disabled) { border-color: var(--atlas-teal); background: color-mix(in srgb, var(--atlas-teal) 8%, var(--atlas-surface)); }
+.gis-app-shell .presentation-template:disabled { cursor: not-allowed; opacity: .45; }
+.gis-app-shell .presentation-template svg { color: var(--atlas-teal); }
+.gis-app-shell .presentation-template strong, .gis-app-shell .presentation-template small { display: block; }
+.gis-app-shell .presentation-template strong { font-size: 9.5px; font-weight: 900; }
+.gis-app-shell .presentation-template small { margin-top: 2px; color: var(--atlas-muted); font-size: 8px; font-weight: 650; line-height: 1.2; }
+.gis-app-shell .presentation-preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.gis-app-shell .presentation-preset-grid button { min-height: 45px; padding: 5px; color: var(--atlas-muted); text-align: left; background: var(--atlas-surface); border: 1px solid var(--atlas-line); border-radius: 4px; }
+.gis-app-shell .presentation-preset-grid button.is-active { color: var(--atlas-ink); background: color-mix(in srgb, var(--atlas-amber) 15%, var(--atlas-surface)); border-color: var(--atlas-amber); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--atlas-amber) 45%, transparent); }
+.gis-app-shell .presentation-preset-grid strong, .gis-app-shell .presentation-preset-grid small { display: block; }
+.gis-app-shell .presentation-preset-grid strong { font-size: 9px; font-weight: 900; }
+.gis-app-shell .presentation-preset-grid small { margin-top: 2px; font-size: 7.5px; font-weight: 650; line-height: 1.2; }
+.leaflet-marker-icon.project-callout-marker { width: max-content !important; height: auto !important; margin: -14px 0 0 10px !important; background: transparent; border: 0; }
+.project-callout-marker span { position: relative; display: grid; min-width: 114px; gap: 1px; padding: 7px 9px; color: #fff; background: #102a43; border: 2px solid var(--callout-color); border-radius: 5px; box-shadow: 0 7px 18px rgba(16, 42, 67, .34); }
+.project-callout-marker span::before { position: absolute; bottom: -8px; left: -2px; width: 10px; height: 10px; content: ""; background: #102a43; border-right: 2px solid var(--callout-color); border-bottom: 2px solid var(--callout-color); transform: skewY(42deg); }
+.project-callout-marker b { color: var(--callout-color); font: 900 8px/1 "IBM Plex Sans", sans-serif; letter-spacing: .08em; }
+.project-callout-marker strong { font: 900 10px/1.2 "IBM Plex Sans", sans-serif; }
+.project-callout-marker small { color: rgba(255,255,255,.72); font: 650 8px/1.2 "IBM Plex Sans", sans-serif; }

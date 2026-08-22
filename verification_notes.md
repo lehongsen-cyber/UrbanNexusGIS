@@ -1,5 +1,11 @@
 # Xác nhận tích hợp Cảng và Đường sắt Bắc–Nam
 
+## Trình bày dự án
+
+ToolDock đã hiển thị rail **Trình bày** độc lập, nằm trước Shape & Xuất. Công cụ có thể mở bằng thao tác người dùng và được xác nhận qua nút có nhãn “Trình bày”. Bước kiểm thử tiếp theo là lưu/áp dụng khung nhìn, tạo callout neo layer và xác nhận preset PDF.
+
+Khung nhìn **“Cảnh dự án mới”** đã được lưu thành công với Zoom 6.0 và 2.582 lớp hiện hành; danh sách cảnh tăng từ 0/24 lên 1/24. Sau đó đã chọn lớp Đường sắt tốc độ cao và mở lại Trình bày để kiểm thử callout neo đối tượng.
+
 Ngày kiểm tra: 19/08/2026.
 
 Trang chính đã hiển thị hai danh mục mới trong sidebar: **Đường sắt Bắc–Nam** và **Cảng Việt Nam**. Mỗi danh mục có một lớp tổng hợp, trạng thái bật/tắt riêng và có thể mở rộng để chọn lớp, phóng đến khu vực dữ liệu hoặc ẩn/hiện. Bộ đếm tổng lớp hiển thị là **1516**, phù hợp với việc bổ sung hai lớp sau tập dữ liệu hiện có.

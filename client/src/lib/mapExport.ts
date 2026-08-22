@@ -2,13 +2,16 @@
  * Triết lý “Bản đồ quy hoạch điều hành”: bản xuất giữ nguyên canvas phân tích,
  * bổ sung nhận diện báo cáo nhưng mọi xử lý vẫn diễn ra trong trình duyệt.
  */
-import type { BasemapId, ExportFormat } from "@/types/webgis";
+import type { BasemapId, ExportFormat, PresentationExportPreset } from "@/types/webgis";
 
 export interface ReportMetadata {
   visibleLayers: number;
   totalLayers: number;
   basemap: BasemapId;
   measurement?: string;
+  presentationPreset?: PresentationExportPreset;
+  viewpointName?: string;
+  viewpointNote?: string;
 }
 
 function timestamp(): string {
@@ -44,6 +47,16 @@ function basemapLabel(basemap: BasemapId): string {
   return "OpenStreetMap";
 }
 
+function reportTheme(preset: PresentationExportPreset = "executive") {
+  if (preset === "technical") {
+    return { page: "#EFF5F8", header: "#123C5A", accent: "#13A4B6", title: "BẢN ĐỒ PHÂN TÍCH KỸ THUẬT", footer: "#123C5A" };
+  }
+  if (preset === "dark") {
+    return { page: "#101820", header: "#101820", accent: "#6EE7D9", title: "BẢN ĐỒ TRÌNH CHIẾU DỰ ÁN", footer: "#101820" };
+  }
+  return { page: "#F4F6F7", header: "#102A43", accent: "#F2A900", title: "BÁO CÁO ĐIỀU HÀNH · DỰ ÁN & HẠ TẦNG", footer: "#102A43" };
+}
+
 export async function downloadPdfReport(
   mapDataUrl: string,
   fileName: string,
@@ -62,29 +75,30 @@ export async function downloadPdfReport(
   const margin = 54;
   const headerHeight = 150;
   const footerHeight = 54;
+  const theme = reportTheme(metadata.presentationPreset);
   const canvas = document.createElement("canvas");
   canvas.width = pageWidth;
   canvas.height = pageHeight;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Trình duyệt không hỗ trợ Canvas xuất báo cáo.");
 
-  context.fillStyle = "#F4F6F7";
+  context.fillStyle = theme.page;
   context.fillRect(0, 0, pageWidth, pageHeight);
-  context.fillStyle = "#102A43";
+  context.fillStyle = theme.header;
   context.fillRect(0, 0, pageWidth, headerHeight);
-  context.fillStyle = "#F2A900";
+  context.fillStyle = theme.accent;
   context.fillRect(0, headerHeight - 8, pageWidth, 8);
 
-  context.fillStyle = "#F2A900";
+  context.fillStyle = theme.accent;
   context.font = '700 19px "IBM Plex Sans", sans-serif';
-  context.fillText("BÁO CÁO KHÔNG GIAN · HẠ TẦNG & PHÁT TRIỂN DỰ ÁN", margin, 48);
+  context.fillText(theme.title, margin, 48);
   context.fillStyle = "#FFFFFF";
   context.font = '700 38px "Barlow Condensed", "IBM Plex Sans", sans-serif';
-  context.fillText("HỆ THỐNG BẢN ĐỒ HẠ TẦNG TP.HCM", margin, 95);
+  context.fillText(metadata.viewpointName || "URBANNEXUS GIS · HẠ TẦNG GIAO THÔNG & TOD", margin, 95);
   context.fillStyle = "rgba(255,255,255,0.66)";
   context.font = '500 16px "IBM Plex Sans", sans-serif';
   context.fillText(
-    `Xuất lúc ${new Date().toLocaleString("vi-VN")} · CRS EPSG:4326 → 3857`,
+    `${metadata.viewpointNote || "Không gian dữ liệu dự án"} · ${new Date().toLocaleString("vi-VN")} · EPSG:4326 → 3857`,
     margin,
     124,
   );
@@ -102,7 +116,7 @@ export async function downloadPdfReport(
   context.fillRect(margin - 2, mapTop - 2, mapWidth + 4, mapHeight + 4);
   context.drawImage(mapImage, drawX, drawY, drawWidth, drawHeight);
 
-  context.fillStyle = "#102A43";
+  context.fillStyle = theme.footer;
   context.fillRect(0, pageHeight - footerHeight, pageWidth, footerHeight);
   context.fillStyle = "rgba(255,255,255,0.72)";
   context.font = '600 15px "IBM Plex Sans", sans-serif';
@@ -115,7 +129,7 @@ export async function downloadPdfReport(
     pageHeight - 20,
   );
   context.textAlign = "right";
-  context.fillStyle = "#F2A900";
+  context.fillStyle = theme.accent;
   context.fillText("Dữ liệu xử lý cục bộ trên thiết bị", pageWidth - margin, pageHeight - 20);
   context.textAlign = "left";
 

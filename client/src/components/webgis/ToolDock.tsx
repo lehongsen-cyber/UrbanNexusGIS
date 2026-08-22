@@ -4,6 +4,7 @@
  */
 import type { ReactNode } from "react";
 import {
+  Clapperboard,
   Download,
   Edit3,
   MapPin,
@@ -15,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 
-export type ToolId = "select" | "draw" | "edit" | "style" | "effects" | "measure" | "label" | "export";
+export type ToolId = "select" | "draw" | "edit" | "style" | "effects" | "measure" | "label" | "present" | "export";
 
 interface ToolDockProps {
   activeTool: ToolId | null;
@@ -31,6 +32,7 @@ const TOOLS: Array<{ id: ToolId; label: string; hint: string; icon: typeof Mouse
   { id: "effects", label: "Hiệu ứng", hint: "Bóng, phát sáng, highlight", icon: Sparkles },
   { id: "measure", label: "Đo đạc", hint: "Khoảng cách và diện tích", icon: Ruler },
   { id: "label", label: "Nhãn", hint: "Nhãn và ghi chú bản đồ", icon: MapPin },
+  { id: "present", label: "Trình bày", hint: "Khung nhìn, callout và báo cáo dự án", icon: Clapperboard, separated: true },
   { id: "export", label: "Shape & Xuất", hint: "Trao đổi shape và xuất báo cáo", icon: Download, separated: true },
 ];
 

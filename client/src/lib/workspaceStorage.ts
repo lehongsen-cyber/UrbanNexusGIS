@@ -7,6 +7,9 @@ import type {
   BasemapId,
   LayerStyle,
   MapLayerDefinition,
+  PresentationExportPreset,
+  PresentationWorkspace,
+  ProjectViewpoint,
 } from "@/types/webgis";
 
 // v5 bổ sung point/label UrbanNexus; vẫn đọc v4 để không mất workspace đã lưu.
@@ -27,13 +30,61 @@ interface SavedWorkspace {
   uploadedLayers: MapLayerDefinition[];
   drawnLayers: MapLayerDefinition[];
   folderColors?: Record<string, string>;
+  presentation?: PresentationWorkspace;
 }
 
 export interface HydratedWorkspace {
   layers: MapLayerDefinition[];
   basemap: BasemapId;
   folderColors: Record<string, string>;
+  presentation: PresentationWorkspace;
   restored: boolean;
+}
+
+function defaultPresentation(): PresentationWorkspace {
+  return { viewpoints: [], exportPreset: "executive" };
+}
+
+function isPresentationPreset(value: unknown): value is PresentationExportPreset {
+  return value === "executive" || value === "technical" || value === "dark";
+}
+
+function isViewpoint(value: unknown): value is ProjectViewpoint {
+  if (!value || typeof value !== "object") return false;
+  const point = value as Partial<ProjectViewpoint>;
+  return Boolean(
+    typeof point.id === "string" &&
+      typeof point.name === "string" &&
+      typeof point.note === "string" &&
+      typeof point.createdAt === "string" &&
+      Array.isArray(point.center) &&
+      point.center.length === 2 &&
+      point.center.every((coordinate) => typeof coordinate === "number" && Number.isFinite(coordinate)) &&
+      typeof point.zoom === "number" && Number.isFinite(point.zoom) &&
+      isBasemap(point.basemap) &&
+      Array.isArray(point.visibleLayerIds),
+  );
+}
+
+function sanitizePresentation(value: unknown): PresentationWorkspace {
+  if (!value || typeof value !== "object") return defaultPresentation();
+  const candidate = value as Partial<PresentationWorkspace>;
+  const viewpoints = Array.isArray(candidate.viewpoints)
+    ? candidate.viewpoints
+      .filter(isViewpoint)
+      .slice(0, 24)
+      .map((viewpoint) => ({
+        ...viewpoint,
+        id: viewpoint.id.slice(0, 96),
+        name: viewpoint.name.trim().slice(0, 72) || "Khung nhìn dự án",
+        note: viewpoint.note.trim().slice(0, 360),
+        visibleLayerIds: viewpoint.visibleLayerIds.filter((id) => typeof id === "string").slice(0, 500),
+      }))
+    : [];
+  return {
+    viewpoints,
+    exportPreset: isPresentationPreset(candidate.exportPreset) ? candidate.exportPreset : "executive",
+  };
 }
 
 function sanitizeFolderColors(value: unknown): Record<string, string> {
@@ -77,6 +128,7 @@ export function loadWorkspace(): HydratedWorkspace {
     layers: createDefaultLayers(),
     basemap: "satellite" as BasemapId,
     folderColors: {},
+    presentation: defaultPresentation(),
     restored: false,
   };
 
@@ -115,6 +167,7 @@ export function loadWorkspace(): HydratedWorkspace {
       layers: [...defaults, ...uploaded, ...drawn],
       basemap: isBasemap(saved.basemap) ? saved.basemap : "satellite",
       folderColors: sanitizeFolderColors(saved.folderColors),
+      presentation: sanitizePresentation(saved.presentation),
       restored: true,
     };
   } catch {
@@ -126,6 +179,7 @@ export function saveWorkspace(
   layers: MapLayerDefinition[],
   basemap: BasemapId,
   folderColors: Record<string, string> = {},
+  presentation: PresentationWorkspace = defaultPresentation(),
 ): number {
   const payload: SavedWorkspace = {
     version: 5,
@@ -137,6 +191,7 @@ export function saveWorkspace(
     uploadedLayers: layers.filter((layer) => layer.source === "uploaded"),
     drawnLayers: layers.filter((layer) => layer.source === "drawn"),
     folderColors: sanitizeFolderColors(folderColors),
+    presentation: sanitizePresentation(presentation),
   };
 
   const serialized = JSON.stringify(payload);

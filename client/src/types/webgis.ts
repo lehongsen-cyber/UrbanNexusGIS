@@ -12,6 +12,28 @@ export type MeasurementUnit = "m" | "km";
 
 export type ExportFormat = "png" | "jpeg" | "pdf";
 
+/** Preset bố cục báo cáo dành cho chế độ Trình bày dự án. */
+export type PresentationExportPreset = "executive" | "technical" | "dark";
+
+/** Các callout chuyên đề có thể neo vào layer hoặc shape đã chọn. */
+export type PresentationCalloutTemplate = "project" | "connection" | "planning" | "kpi";
+
+export interface ProjectViewpoint {
+  id: string;
+  name: string;
+  note: string;
+  createdAt: string;
+  center: [latitude: number, longitude: number];
+  zoom: number;
+  basemap: BasemapId;
+  visibleLayerIds: string[];
+}
+
+export interface PresentationWorkspace {
+  viewpoints: ProjectViewpoint[];
+  exportPreset: PresentationExportPreset;
+}
+
 export type ChoroplethMetric = "none" | "population" | "grdp" | "density";
 
 export type ExpresswayRegion = "north" | "central" | "south";

@@ -30,6 +30,7 @@ import StylePanel from "@/components/webgis/StylePanel";
 import ShapeExchangePanel from "@/components/webgis/ShapeExchangePanel";
 import ShapeEditPanel from "@/components/webgis/ShapeEditPanel";
 import UserDataManager from "@/components/webgis/UserDataManager";
+import PresentationPanel from "@/components/webgis/PresentationPanel";
 import AdminDataPanel from "@/components/webgis/AdminDataPanel";
 import ToolDock, { type ToolId } from "@/components/webgis/ToolDock";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -66,6 +67,9 @@ import type {
   MeasurementSummary,
   MeasurementUnit,
   PortCategory,
+  PresentationCalloutTemplate,
+  PresentationExportPreset,
+  ProjectViewpoint,
   TodSizeFilter,
 } from "@/types/webgis";
 import { ADMIN_STAT_SOURCE, PROVINCE_ADMIN_SOURCES, type ProvinceAdminSource } from "@/data/adminSources";
@@ -197,6 +201,43 @@ function inferGeometryKind(collection: FeatureCollection): LayerGeometryKind {
   return "line";
 }
 
+/** Tính tâm gần đúng của GeoJSON để neo callout vào layer hoặc shape đã chọn. */
+function layerAnchorCenter(layer: MapLayerDefinition): [number, number] | null {
+  const coordinates: Array<[number, number]> = [];
+  const collect = (value: unknown): void => {
+    if (!Array.isArray(value)) return;
+    if (typeof value[0] === "number" && typeof value[1] === "number") {
+      const [longitude, latitude] = value as [number, number];
+      if (Number.isFinite(latitude) && Number.isFinite(longitude)) coordinates.push([latitude, longitude]);
+      return;
+    }
+    value.forEach(collect);
+  };
+  const collectGeometry = (geometry: Geometry): void => {
+    if (geometry.type === "GeometryCollection") {
+      geometry.geometries.forEach(collectGeometry);
+      return;
+    }
+    collect(geometry.coordinates);
+  };
+  layer.geojson.features.forEach((feature) => {
+    const geometry = feature.geometry;
+    if (!geometry) return;
+    collectGeometry(geometry);
+  });
+  if (!coordinates.length) return null;
+  const latitude = coordinates.reduce((sum, item) => sum + item[0], 0) / coordinates.length;
+  const longitude = coordinates.reduce((sum, item) => sum + item[1], 0) / coordinates.length;
+  return Number.isFinite(latitude) && Number.isFinite(longitude) ? [latitude, longitude] : null;
+}
+
+const PRESENTATION_TEMPLATE_META: Record<PresentationCalloutTemplate, { title: string; detail: string; color: string }> = {
+  project: { title: "DỰ ÁN", detail: "Khu vực trọng tâm", color: "#E8562A" },
+  connection: { title: "KẾT NỐI", detail: "Tuyến và đầu mối", color: "#2679C7" },
+  planning: { title: "QUY HOẠCH", detail: "Lớp dữ liệu chuyên đề", color: "#8B5CF6" },
+  kpi: { title: "KPI", detail: "Chỉ số cần nhấn mạnh", color: "#0F8B8D" },
+};
+
 function uploadedStyle(kind: LayerGeometryKind, index: number): LayerStyle {
   const color = UPLOAD_COLORS[index % UPLOAD_COLORS.length];
   return {
@@ -286,6 +327,8 @@ export default function Home() {
   const [layers, setLayers] = useState<MapLayerDefinition[]>(initialWorkspace.layers);
   const [basemap, setBasemap] = useState<BasemapId>(initialWorkspace.basemap);
   const [folderColors, setFolderColors] = useState<Record<string, string>>(initialWorkspace.folderColors);
+  const [presentation, setPresentation] = useState(initialWorkspace.presentation);
+  const [activeViewpointId, setActiveViewpointId] = useState<string | null>(null);
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
   const [editingGeometryLayerId, setEditingGeometryLayerId] = useState<string | null>(null);
   const [geometryHistory, setGeometryHistory] = useState<Record<string, GeometryHistoryEntry>>({});
@@ -602,14 +645,14 @@ export default function Home() {
     setPersistenceStatus("saving");
     const timer = window.setTimeout(() => {
       try {
-        saveWorkspace(layers, basemap, folderColors);
+        saveWorkspace(layers, basemap, folderColors, presentation);
         setPersistenceStatus("saved");
       } catch {
         setPersistenceStatus("error");
       }
     }, 320);
     return () => window.clearTimeout(timer);
-  }, [layers, basemap, folderColors]);
+  }, [layers, basemap, folderColors, presentation]);
 
   useEffect(() => {
     saveFavorites(favorites);
@@ -1382,7 +1425,89 @@ export default function Home() {
     toast.success("Đã đặt lại phiên bản đồ về mặc định");
   };
 
-  const exportMap = async (format: ExportFormat) => {
+  const saveProjectViewpoint = useCallback((name: string, note: string) => {
+    const view = mapCanvasRef.current?.getView();
+    if (!view) {
+      toast.error("Bản đồ chưa sẵn sàng để lưu khung nhìn");
+      return;
+    }
+    const viewpoint: ProjectViewpoint = {
+      id: `viewpoint-${Date.now()}`,
+      name,
+      note,
+      createdAt: new Date().toISOString(),
+      center: view.center,
+      zoom: view.zoom,
+      basemap,
+      visibleLayerIds: layers.filter((layer) => layer.visible).map((layer) => layer.id),
+    };
+    setPresentation((current) => ({ ...current, viewpoints: [...current.viewpoints, viewpoint].slice(-24) }));
+    setActiveViewpointId(viewpoint.id);
+    toast.success(`Đã lưu khung nhìn “${viewpoint.name}”`);
+  }, [basemap, layers]);
+
+  const applyProjectViewpoint = useCallback((viewpoint: ProjectViewpoint) => {
+    const visibleIds = new Set(viewpoint.visibleLayerIds);
+    setBasemap(viewpoint.basemap);
+    setLayers((current) => current.map((layer) => ({ ...layer, visible: visibleIds.has(layer.id) })));
+    setFitRequest({ ids: [], token: Date.now(), center: viewpoint.center, zoom: viewpoint.zoom });
+    setActiveViewpointId(viewpoint.id);
+    toast.success(`Đang mở cảnh “${viewpoint.name}”`);
+  }, []);
+
+  const deleteProjectViewpoint = useCallback((id: string) => {
+    setPresentation((current) => ({ ...current, viewpoints: current.viewpoints.filter((viewpoint) => viewpoint.id !== id) }));
+    setActiveViewpointId((current) => current === id ? null : current);
+  }, []);
+
+  const createPresentationCallout = useCallback((template: PresentationCalloutTemplate) => {
+    if (!selectedLayer) {
+      toast.error("Hãy chọn một layer hoặc shape trước khi tạo callout");
+      return;
+    }
+    const anchor = layerAnchorCenter(selectedLayer);
+    if (!anchor) {
+      toast.error("Không thể xác định vị trí neo của đối tượng đã chọn");
+      return;
+    }
+    const meta = PRESENTATION_TEMPLATE_META[template];
+    const id = `presentation-callout-${Date.now()}`;
+    const callout: MapLayerDefinition = {
+      id,
+      name: `${meta.title} · ${selectedLayer.name}`,
+      group: "drawn",
+      kind: "point",
+      tag: "Callout dự án",
+      description: `${meta.detail} · Neo vào ${selectedLayer.name}`,
+      source: "drawn",
+      folder: "Trình bày dự án",
+      tags: ["callout", template],
+      geojson: {
+        type: "FeatureCollection",
+        features: [{
+          type: "Feature",
+          properties: {
+            name: selectedLayer.name,
+            presentationCallout: true,
+            calloutTemplate: template,
+            anchorLayerId: selectedLayer.id,
+            headline: meta.title,
+            detail: meta.detail,
+            color: meta.color,
+          },
+          geometry: { type: "Point", coordinates: [anchor[1], anchor[0]] },
+        }],
+      },
+      style: { ...drawnStyle("point"), strokeColor: meta.color, fillColor: meta.color, radius: 9, shadow: true },
+      initialStyle: { ...drawnStyle("point"), strokeColor: meta.color, fillColor: meta.color, radius: 9, shadow: true },
+      visible: true,
+    };
+    setLayers((current) => [...current, callout]);
+    setSelectedLayerId(id);
+    toast.success(`Đã tạo callout ${meta.title.toLowerCase()} neo vào ${selectedLayer.name}`);
+  }, [selectedLayer]);
+
+  const exportMap = async (format: ExportFormat, presentationPreset?: PresentationExportPreset) => {
     const toastId = toast.loading(`Đang tạo ${format === "pdf" ? "báo cáo PDF" : "ảnh bản đồ"}…`);
     setExportingFormat(format);
     try {
@@ -1392,11 +1517,15 @@ export default function Home() {
 
       const fileName = mapFileName(format);
       if (format === "pdf") {
+        const activeViewpoint = presentation.viewpoints.find((viewpoint) => viewpoint.id === activeViewpointId);
         await downloadPdfReport(dataUrl, fileName, {
           visibleLayers: visibleCount,
           totalLayers: layers.length,
           basemap,
           measurement: measurement?.primary,
+          presentationPreset: presentationPreset ?? presentation.exportPreset,
+          viewpointName: activeViewpoint?.name,
+          viewpointNote: activeViewpoint?.note,
         });
       } else {
         downloadDataUrl(dataUrl, fileName);
@@ -1481,7 +1610,8 @@ export default function Home() {
             const provinceCode = provinceCodeFromLayerId(id);
             if (provinceCode) handleAdministrativeFeatureSelect(provinceCode);
             else setSelectedLayerId(id);
-            setActiveTool("style");
+            // Khi Trình bày đang mở, giữ panel này để người dùng chọn đối tượng rồi tạo callout ngay.
+            setActiveTool((current) => current === "present" ? current : "style");
             setLayers((current) =>
               current.map((layer) =>
                 layer.id === id && !layer.visible
@@ -1512,7 +1642,8 @@ export default function Home() {
             finishDrawingToken={finishDrawingToken}
             onSelectLayer={(id) => {
               setSelectedLayerId(id);
-              setActiveTool("style");
+              // Click trực tiếp lên bản đồ cũng không được làm gián đoạn luồng tạo callout.
+              setActiveTool((current) => current === "present" ? current : "style");
             }}
             onCoordinatesChange={setCoordinates}
             onMeasurementChange={setMeasurement}
@@ -1640,6 +1771,20 @@ export default function Home() {
               />
             ),
             label: <button type="button" className="tool-dock-label-action" onClick={() => { setDrawingMode("label"); setMeasurementMode(null); setSelectedLayerId(null); }}>Đặt nhãn trên bản đồ</button>,
+            present: (
+              <PresentationPanel
+                viewpoints={presentation.viewpoints}
+                exportPreset={presentation.exportPreset}
+                selectedLayer={selectedLayer}
+                onSaveViewpoint={saveProjectViewpoint}
+                onApplyViewpoint={applyProjectViewpoint}
+                onDeleteViewpoint={deleteProjectViewpoint}
+                onPresetChange={(exportPreset) => setPresentation((current) => ({ ...current, exportPreset }))}
+                onCreateCallout={createPresentationCallout}
+                onExportReport={() => void exportMap("pdf", presentation.exportPreset)}
+                exporting={exportingFormat === "pdf"}
+              />
+            ),
             export: (
               <div className="tool-dock-export-stack">
                 <UserDataManager

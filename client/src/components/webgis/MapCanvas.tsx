@@ -179,6 +179,7 @@ interface MapCanvasProps {
 export interface MapCanvasHandle {
   capture: (format: "png" | "jpeg") => Promise<string>;
   invalidateSize: () => void;
+  getView: () => { center: [number, number]; zoom: number } | null;
 }
 
 function calculateDistance(points: L.LatLng[]): number {
@@ -997,6 +998,12 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
         // Chờ transition grid/sidebar hoàn tất trước khi Leaflet đọc lại kích thước canvas.
         window.setTimeout(() => map.invalidateSize({ pan: false, debounceMoveend: true }), 180);
       },
+      getView: () => {
+        const map = mapRef.current;
+        if (!map) return null;
+        const center = map.getCenter();
+        return { center: [center.lat, center.lng], zoom: map.getZoom() };
+      },
       capture: async (format) => {
         const target = containerRef.current;
         const map = mapRef.current;
@@ -1220,6 +1227,20 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
           ),
           pointToLayer: (feature, latlng) => {
             const properties = feature.properties as Record<string, unknown> | null | undefined;
+            if (properties?.presentationCallout) {
+              const color = escapeHtml(properties.color || definition.style.strokeColor);
+              const headline = escapeHtml(properties.headline || "DỰ ÁN");
+              const name = escapeHtml(properties.name || definition.name);
+              const detail = escapeHtml(properties.detail || "Callout neo đối tượng");
+              return L.marker(latlng, {
+                pane: getPaneName(definition),
+                interactive: true,
+                icon: L.divIcon({
+                  className: "project-callout-marker",
+                  html: `<span style="--callout-color:${color}"><b>${headline}</b><strong>${name}</strong><small>${detail}</small></span>`,
+                }),
+              });
+            }
             if (properties?.drawingType === "label") {
               return L.marker(latlng, {
                 pane: getPaneName(definition),

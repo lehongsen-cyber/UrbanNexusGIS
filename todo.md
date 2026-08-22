@@ -333,11 +333,11 @@
 
 ## Trình bày dự án
 
-- [ ] Lưu checkpoint bảo tồn đầy đủ phiên bản hiện tại trước khi mở rộng.
-- [ ] Thiết kế và thêm khung nhìn dự án: camera, nền bản đồ, lớp hiển thị, tiêu đề và ghi chú.
-- [ ] Thêm callout neo đối tượng theo mẫu Dự án, Kết nối, Quy hoạch và KPI.
-- [ ] Thêm preset xuất báo cáo dùng lại nhận diện UrbanNexus.
-- [ ] Kiểm thử persistence, xuất báo cáo, production build và phát hành checkpoint.
+- [x] Lưu checkpoint bảo tồn đầy đủ phiên bản hiện tại trước khi mở rộng.
+- [x] Thiết kế và thêm khung nhìn dự án: camera, nền bản đồ, lớp hiển thị, tiêu đề và ghi chú.
+- [x] Thêm callout neo đối tượng theo mẫu Dự án, Kết nối, Quy hoạch và KPI.
+- [x] Thêm preset xuất báo cáo dùng lại nhận diện UrbanNexus.
+- [x] Kiểm thử persistence, xuất báo cáo, production build và phát hành checkpoint.
 
 ## Dữ liệu hành chính Việt Nam
 
