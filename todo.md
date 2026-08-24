@@ -367,10 +367,10 @@
 
 ## Xuất GitHub private và chuẩn bị Vercel
 
-- [ ] Kiểm tra lại trạng thái Git, repository hiện có và quyền GitHub đã kết nối.
+- [x] Kiểm tra lại trạng thái Git, repository hiện có và quyền GitHub đã kết nối.
 - [x] Thêm cấu hình Vercel cùng hướng dẫn assets/dữ liệu khi deploy ngoài Manus.
-- [ ] Người dùng upload gói source UrbanNexusGIS vào repository private đã tạo.
-- [ ] Kiểm thử build Vercel-ready, bàn giao repository và hướng dẫn publish.
+- [x] Người dùng upload gói source UrbanNexusGIS vào repository private đã tạo.
+- [x] Kiểm thử build Vercel-ready, bàn giao repository và hướng dẫn publish.
 
 ## Dữ liệu hành chính Việt Nam
 
