@@ -380,9 +380,9 @@
 
 ## Làm mới metadata Vercel
 
-- [ ] Kiểm tra metadata đang được Vercel serve và commit deployment hiện hành.
-- [ ] Cập nhật metadata Việt Nam cùng hướng dẫn làm mới deployment/cache preview.
-- [ ] Đẩy cập nhật lên GitHub private và xác nhận lại preview Vercel.
+- [x] Kiểm tra metadata đang được Vercel serve và commit deployment hiện hành.
+- [x] Cập nhật metadata Việt Nam cùng hướng dẫn làm mới deployment/cache preview.
+- [x] Đẩy cập nhật lên GitHub private và xác nhận lại preview Vercel.
 
 ## Dữ liệu hành chính Việt Nam
 
