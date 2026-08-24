@@ -372,6 +372,12 @@
 - [x] Người dùng upload gói source UrbanNexusGIS vào repository private đã tạo.
 - [x] Kiểm thử build Vercel-ready, bàn giao repository và hướng dẫn publish.
 
+## Cập nhật mô tả phạm vi Việt Nam
+
+- [ ] Đổi mô tả ứng dụng từ TP.HCM sang Việt Nam.
+- [ ] Kiểm tra production build sau thay đổi.
+- [ ] Đẩy cập nhật mô tả lên GitHub private UrbanNexusGIS.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
