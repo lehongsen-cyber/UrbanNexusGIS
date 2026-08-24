@@ -378,6 +378,12 @@
 - [x] Kiểm tra production build sau thay đổi.
 - [x] Đẩy cập nhật mô tả lên GitHub private UrbanNexusGIS.
 
+## Làm mới metadata Vercel
+
+- [ ] Kiểm tra metadata đang được Vercel serve và commit deployment hiện hành.
+- [ ] Cập nhật metadata Việt Nam cùng hướng dẫn làm mới deployment/cache preview.
+- [ ] Đẩy cập nhật lên GitHub private và xác nhận lại preview Vercel.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.
