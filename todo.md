@@ -374,9 +374,9 @@
 
 ## Cập nhật mô tả phạm vi Việt Nam
 
-- [ ] Đổi mô tả ứng dụng từ TP.HCM sang Việt Nam.
-- [ ] Kiểm tra production build sau thay đổi.
-- [ ] Đẩy cập nhật mô tả lên GitHub private UrbanNexusGIS.
+- [x] Đổi mô tả ứng dụng từ TP.HCM sang Việt Nam.
+- [x] Kiểm tra production build sau thay đổi.
+- [x] Đẩy cập nhật mô tả lên GitHub private UrbanNexusGIS.
 
 ## Dữ liệu hành chính Việt Nam
 
