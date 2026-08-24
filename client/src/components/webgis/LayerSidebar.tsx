@@ -30,7 +30,6 @@ import {
   Orbit,
   Plane,
   PenTool,
-  RotateCcw,
   Route,
   Satellite,
   TrainFront,
@@ -833,11 +832,6 @@ export default function LayerSidebar({
         </div>
 
         <div className="sidebar-scroll">
-          <div className="sidebar-layout-actions">
-            <button type="button" className="sidebar-layout-reset" onClick={resetSidebarLayout} title="Đặt lại thứ tự và trạng thái các khối sidebar">
-              <RotateCcw size={14} /> <span>Khôi phục mặc định</span>
-            </button>
-          </div>
           {sidebarLayout.order.map((blockId) => {
             const block = SIDEBAR_BLOCK_TITLES[blockId];
             const isCollapsed = Boolean(sidebarLayout.collapsed[blockId]);

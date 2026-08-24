@@ -359,6 +359,12 @@
 - [x] Thêm preset xuất 16:9 và 9:16 bên cạnh báo cáo hiện có.
 - [x] Kiểm thử trình chiếu, export đa tỷ lệ, production build và phát hành checkpoint.
 
+## Tinh gọn nút và chú giải bản đồ
+
+- [x] Loại bỏ nút Khôi phục mặc định ở đầu sidebar.
+- [x] Loại bỏ chú giải Đường sắt & Metro / Đường bộ / Nhà ga / Khu TOD dưới canvas.
+- [x] Kiểm thử giao diện, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

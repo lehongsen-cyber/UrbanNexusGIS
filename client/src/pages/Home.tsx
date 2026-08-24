@@ -1769,14 +1769,6 @@ export default function Home() {
             {sidebarOpen ? <PanelLeftClose size={17} /> : <PanelLeftOpen size={17} />}
           </button>
 
-          <aside className="map-legend" aria-label="Chú giải hạ tầng">
-            <span><i className="legend-line legend-rail" />Đường sắt & Metro</span>
-            <span><i className="legend-line legend-road" />Đường bộ</span>
-            <span><i className="legend-point" />Nhà ga</span>
-            <span><i className="legend-tod" />Khu TOD</span>
-            <small>Nét đứt · thi công / quy hoạch</small>
-          </aside>
-
         </section>
         <ToolDock
           activeTool={activeTool}
