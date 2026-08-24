@@ -4145,6 +4145,32 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .dark .gis-app-shell .status-developer strong { color: #55d1c0; }
 @media (max-width: 760px) { .gis-app-shell .status-developer, .gis-app-shell .status-developer-divider { display: none; } }
 
+/* Trình bày theo cảnh: nhịp timeline gọn trong ToolDock, tương phản ổn định ở Light/Dark. */
+.gis-app-shell .sequence-section { background: color-mix(in srgb, var(--atlas-surface) 91%, var(--atlas-teal)); }
+.gis-app-shell .sequence-player { display: flex; align-items: center; justify-content: space-between; gap: 9px; margin: 9px 0; padding: 8px; color: var(--atlas-ink); background: color-mix(in srgb, var(--atlas-amber) 14%, var(--atlas-surface)); border: 1px solid color-mix(in srgb, var(--atlas-amber) 58%, var(--atlas-line)); border-radius: 7px; }
+.gis-app-shell .sequence-player > div:first-child { display: grid; min-width: 0; gap: 2px; }
+.gis-app-shell .sequence-player strong { overflow: hidden; font-size: 11px; font-weight: 850; text-overflow: ellipsis; white-space: nowrap; }
+.gis-app-shell .sequence-player small { font-size: 9px; font-weight: 700; color: var(--atlas-muted); }
+.gis-app-shell .sequence-player-actions { display: inline-flex; flex: 0 0 auto; gap: 4px; }
+.gis-app-shell .sequence-player-actions button { display: grid; width: 29px; height: 28px; place-items: center; color: var(--atlas-ink); background: var(--atlas-surface); border: 1px solid var(--atlas-line); border-radius: 5px; }
+.gis-app-shell .sequence-player-actions button:hover { color: #102a43; background: var(--atlas-amber); border-color: var(--atlas-amber); }
+.gis-app-shell .sequence-player-actions button:disabled { opacity: .42; cursor: not-allowed; }
+.gis-app-shell .sequence-list { display: grid; gap: 6px; margin-top: 9px; }
+.gis-app-shell .sequence-row { display: flex; align-items: stretch; overflow: hidden; background: var(--atlas-surface); border: 1px solid var(--atlas-line); border-radius: 7px; }
+.gis-app-shell .sequence-row.is-active { border-color: var(--atlas-amber); box-shadow: 0 0 0 1px color-mix(in srgb, var(--atlas-amber) 46%, transparent); }
+.gis-app-shell .sequence-open { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; padding: 8px; color: var(--atlas-ink); text-align: left; }
+.gis-app-shell .sequence-open > svg { flex: 0 0 auto; color: var(--atlas-teal); }
+.gis-app-shell .sequence-open span { display: grid; min-width: 0; gap: 2px; }
+.gis-app-shell .sequence-open strong { overflow: hidden; font-size: 11px; font-weight: 850; text-overflow: ellipsis; white-space: nowrap; }
+.gis-app-shell .sequence-open small { overflow: hidden; font-size: 9px; font-weight: 650; color: var(--atlas-muted); text-overflow: ellipsis; white-space: nowrap; }
+.gis-app-shell .presentation-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 34px; margin-top: 1px; font-size: 10px; font-weight: 800; color: var(--atlas-ink); background: color-mix(in srgb, var(--atlas-teal) 15%, var(--atlas-surface)); border: 1px solid color-mix(in srgb, var(--atlas-teal) 52%, var(--atlas-line)); border-radius: 6px; }
+.gis-app-shell .presentation-secondary:hover:not(:disabled) { color: #fff; background: var(--atlas-teal); border-color: var(--atlas-teal); }
+.gis-app-shell .presentation-secondary:disabled { opacity: .5; cursor: not-allowed; }
+.gis-app-shell .presentation-frame-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.gis-app-shell .presentation-frame-grid button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 32px; font-size: 10px; font-weight: 800; color: var(--atlas-ink); background: var(--atlas-surface); border: 1px solid var(--atlas-line); border-radius: 6px; }
+.gis-app-shell .presentation-frame-grid button:hover:not(:disabled) { color: #102a43; background: var(--atlas-amber); border-color: var(--atlas-amber); }
+.gis-app-shell .presentation-frame-grid button:disabled { opacity: .55; cursor: wait; }
+
 /* Tổng quan hạ tầng: tám nhóm giúp phản ánh toàn bộ dữ liệu mà vẫn giữ nhịp hai cột. */
 .gis-app-shell .infrastructure-category-grid { gap: 8px; }
 .gis-app-shell .infrastructure-category-card { min-height: 86px; padding: 11px; background: color-mix(in srgb, var(--atlas-surface) 93%, var(--category-color)); border-color: var(--atlas-line); }

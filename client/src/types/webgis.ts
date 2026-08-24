@@ -29,8 +29,18 @@ export interface ProjectViewpoint {
   visibleLayerIds: string[];
 }
 
+/** Một kịch bản họp gồm các khung nhìn được trình chiếu theo thứ tự. */
+export interface PresentationSequence {
+  id: string;
+  name: string;
+  note: string;
+  createdAt: string;
+  viewpointIds: string[];
+}
+
 export interface PresentationWorkspace {
   viewpoints: ProjectViewpoint[];
+  sequences: PresentationSequence[];
   exportPreset: PresentationExportPreset;
 }
 

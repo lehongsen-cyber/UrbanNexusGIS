@@ -339,6 +339,26 @@
 - [x] Thêm preset xuất báo cáo dùng lại nhận diện UrbanNexus.
 - [x] Kiểm thử persistence, xuất báo cáo, production build và phát hành checkpoint.
 
+## Lưu trữ source và nghiên cứu tiếp
+
+- [x] Kiểm kê source, cấu hình, tài liệu và asset tham chiếu cần đóng gói.
+- [x] Tạo ZIP lưu trữ toàn bộ source, loại trừ dependency và tệp build có thể tái tạo.
+- [x] Nghiên cứu bổ sung các pattern Web GIS trình bày dự án và quản lý kịch bản.
+- [x] Tổng hợp đề xuất cải tiến tiếp theo và bàn giao gói lưu trữ.
+
+## Nghiên cứu GEOlayers 3 và Geomini
+
+- [x] Khảo sát GEOlayers 3 và Geomini từ tài liệu/sản phẩm chính thức.
+- [x] Đối chiếu khả năng đồ họa địa lý, animation và trình bày với UrbanNexus.
+- [x] Đề xuất danh sách tính năng ưu tiên có thể áp dụng trên Web GIS hiện có.
+
+## Bộ trình bày theo đề xuất GEOlayers
+
+- [x] Thiết kế và thêm Chuỗi cảnh họp trên nền khung nhìn, callout và lớp hiển thị hiện có.
+- [x] Thêm theme trình bày áp dụng đồng bộ màu, basemap, label và legend.
+- [x] Thêm preset xuất 16:9 và 9:16 bên cạnh báo cáo hiện có.
+- [x] Kiểm thử trình chiếu, export đa tỷ lệ, production build và phát hành checkpoint.
+
 ## Dữ liệu hành chính Việt Nam
 
 - [x] Đọc README, giấy phép và cấu trúc dữ liệu của repository Vietnamese Provinces Database.

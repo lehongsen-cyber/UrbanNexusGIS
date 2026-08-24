@@ -46,9 +46,12 @@ import {
 } from "@/lib/workspaceStorage";
 import { loadFavorites, saveFavorites } from "@/lib/favoritesStorage";
 import {
+  createPresentationFrame,
   downloadDataUrl,
   downloadPdfReport,
   mapFileName,
+  presentationFrameFileName,
+  type PresentationFrameAspect,
 } from "@/lib/mapExport";
 import type {
   BasemapId,
@@ -69,6 +72,7 @@ import type {
   PortCategory,
   PresentationCalloutTemplate,
   PresentationExportPreset,
+  PresentationSequence,
   ProjectViewpoint,
   TodSizeFilter,
 } from "@/types/webgis";
@@ -329,6 +333,8 @@ export default function Home() {
   const [folderColors, setFolderColors] = useState<Record<string, string>>(initialWorkspace.folderColors);
   const [presentation, setPresentation] = useState(initialWorkspace.presentation);
   const [activeViewpointId, setActiveViewpointId] = useState<string | null>(null);
+  const [activeSequenceId, setActiveSequenceId] = useState<string | null>(null);
+  const [activeSceneIndex, setActiveSceneIndex] = useState(0);
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
   const [editingGeometryLayerId, setEditingGeometryLayerId] = useState<string | null>(null);
   const [geometryHistory, setGeometryHistory] = useState<Record<string, GeometryHistoryEntry>>({});
@@ -1456,8 +1462,78 @@ export default function Home() {
   }, []);
 
   const deleteProjectViewpoint = useCallback((id: string) => {
-    setPresentation((current) => ({ ...current, viewpoints: current.viewpoints.filter((viewpoint) => viewpoint.id !== id) }));
+    setPresentation((current) => ({
+      ...current,
+      viewpoints: current.viewpoints.filter((viewpoint) => viewpoint.id !== id),
+      sequences: current.sequences.map((sequence) => ({
+        ...sequence,
+        viewpointIds: sequence.viewpointIds.filter((viewpointId) => viewpointId !== id),
+      })).filter((sequence) => sequence.viewpointIds.length > 0),
+    }));
     setActiveViewpointId((current) => current === id ? null : current);
+  }, []);
+
+  const savePresentationSequence = useCallback((name: string, note: string) => {
+    const viewpointIds = presentation.viewpoints.map((viewpoint) => viewpoint.id);
+    if (!viewpointIds.length) {
+      toast.error("Hãy lưu ít nhất một khung nhìn trước khi tạo kịch bản");
+      return;
+    }
+    const sequence: PresentationSequence = {
+      id: `sequence-${Date.now()}`,
+      name,
+      note,
+      createdAt: new Date().toISOString(),
+      viewpointIds,
+    };
+    setPresentation((current) => ({ ...current, sequences: [...current.sequences, sequence].slice(-12) }));
+    toast.success(`Đã tạo kịch bản “${name}” từ ${viewpointIds.length} cảnh`);
+  }, [presentation.viewpoints]);
+
+  const startPresentationSequence = useCallback((sequence: PresentationSequence) => {
+    const firstScene = sequence.viewpointIds
+      .map((id) => presentation.viewpoints.find((viewpoint) => viewpoint.id === id))
+      .find((viewpoint): viewpoint is ProjectViewpoint => Boolean(viewpoint));
+    if (!firstScene) {
+      toast.error("Kịch bản chưa có cảnh hợp lệ");
+      return;
+    }
+    setActiveSequenceId(sequence.id);
+    setActiveSceneIndex(0);
+    applyProjectViewpoint(firstScene);
+    toast.success(`Bắt đầu trình chiếu “${sequence.name}”`);
+  }, [applyProjectViewpoint, presentation.viewpoints]);
+
+  const movePresentationSequence = useCallback((direction: -1 | 1) => {
+    const sequence = presentation.sequences.find((item) => item.id === activeSequenceId);
+    if (!sequence) return;
+    const scenes = sequence.viewpointIds
+      .map((id) => presentation.viewpoints.find((viewpoint) => viewpoint.id === id))
+      .filter((viewpoint): viewpoint is ProjectViewpoint => Boolean(viewpoint));
+    const nextIndex = Math.max(0, Math.min(activeSceneIndex + direction, scenes.length - 1));
+    const nextScene = scenes[nextIndex];
+    if (!nextScene) return;
+    setActiveSceneIndex(nextIndex);
+    applyProjectViewpoint(nextScene);
+  }, [activeSceneIndex, activeSequenceId, applyProjectViewpoint, presentation.sequences, presentation.viewpoints]);
+
+  const deletePresentationSequence = useCallback((id: string) => {
+    setPresentation((current) => ({ ...current, sequences: current.sequences.filter((sequence) => sequence.id !== id) }));
+    if (activeSequenceId === id) {
+      setActiveSequenceId(null);
+      setActiveSceneIndex(0);
+    }
+  }, [activeSequenceId]);
+
+  const applyPresentationPreset = useCallback((exportPreset: PresentationExportPreset) => {
+    setPresentation((current) => ({ ...current, exportPreset }));
+    const presetBasemap: Record<PresentationExportPreset, BasemapId> = {
+      executive: "osm",
+      technical: "satellite",
+      dark: "dark",
+    };
+    setBasemap(presetBasemap[exportPreset]);
+    toast.success(`Đã áp dụng theme ${exportPreset === "executive" ? "Điều hành" : exportPreset === "technical" ? "Kỹ thuật" : "Trình chiếu"}`);
   }, []);
 
   const createPresentationCallout = useCallback((template: PresentationCalloutTemplate) => {
@@ -1543,6 +1619,34 @@ export default function Home() {
             ? error.message
             : "Hãy chờ nền bản đồ tải xong rồi thử lại.",
       });
+    } finally {
+      setExportingFormat(null);
+    }
+  };
+
+  const exportPresentationFrame = async (aspect: PresentationFrameAspect) => {
+    const toastId = toast.loading(`Đang tạo khung ${aspect === "wide" ? "16:9" : "9:16"}…`);
+    setExportingFormat("png");
+    try {
+      // Dựng khung 16:9/9:16 bằng canvas riêng, dùng capture 1x để export nhẹ
+      // và ổn định ngay cả khi bản đồ đang có nhiều layer hạ tầng hiển thị.
+      const mapDataUrl = await mapCanvasRef.current?.capture("png", 1);
+      if (!mapDataUrl) throw new Error("Không thể lấy nội dung canvas bản đồ.");
+      const activeViewpoint = presentation.viewpoints.find((viewpoint) => viewpoint.id === activeViewpointId);
+      const frame = await createPresentationFrame(mapDataUrl, {
+        visibleLayers: visibleCount,
+        totalLayers: layers.length,
+        basemap,
+        measurement: measurement?.primary,
+        presentationPreset: presentation.exportPreset,
+        viewpointName: activeViewpoint?.name,
+        viewpointNote: activeViewpoint?.note,
+      }, aspect);
+      const fileName = presentationFrameFileName(aspect);
+      downloadDataUrl(frame, fileName);
+      toast.success(`Đã xuất ${fileName}`, { id: toastId });
+    } catch (error) {
+      toast.error("Không thể xuất khung trình bày", { id: toastId, description: error instanceof Error ? error.message : undefined });
     } finally {
       setExportingFormat(null);
     }
@@ -1774,15 +1878,24 @@ export default function Home() {
             present: (
               <PresentationPanel
                 viewpoints={presentation.viewpoints}
+                sequences={presentation.sequences}
                 exportPreset={presentation.exportPreset}
                 selectedLayer={selectedLayer}
+                activeSequenceId={activeSequenceId}
+                activeSceneIndex={activeSceneIndex}
                 onSaveViewpoint={saveProjectViewpoint}
                 onApplyViewpoint={applyProjectViewpoint}
                 onDeleteViewpoint={deleteProjectViewpoint}
-                onPresetChange={(exportPreset) => setPresentation((current) => ({ ...current, exportPreset }))}
+                onSaveSequence={savePresentationSequence}
+                onPlaySequence={startPresentationSequence}
+                onStopSequence={() => { setActiveSequenceId(null); setActiveSceneIndex(0); }}
+                onMoveSequence={movePresentationSequence}
+                onDeleteSequence={deletePresentationSequence}
+                onPresetChange={applyPresentationPreset}
                 onCreateCallout={createPresentationCallout}
                 onExportReport={() => void exportMap("pdf", presentation.exportPreset)}
-                exporting={exportingFormat === "pdf"}
+                onExportFrame={(aspect) => void exportPresentationFrame(aspect)}
+                exporting={Boolean(exportingFormat)}
               />
             ),
             export: (

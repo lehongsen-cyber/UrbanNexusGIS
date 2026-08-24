@@ -177,7 +177,7 @@ interface MapCanvasProps {
 }
 
 export interface MapCanvasHandle {
-  capture: (format: "png" | "jpeg") => Promise<string>;
+  capture: (format: "png" | "jpeg", pixelRatio?: number) => Promise<string>;
   invalidateSize: () => void;
   getView: () => { center: [number, number]; zoom: number } | null;
 }
@@ -1004,7 +1004,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
         const center = map.getCenter();
         return { center: [center.lat, center.lng], zoom: map.getZoom() };
       },
-      capture: async (format) => {
+      capture: async (format, requestedPixelRatio = 2) => {
         const target = containerRef.current;
         const map = mapRef.current;
         if (!target || !map) throw new Error("Bản đồ chưa sẵn sàng để xuất.");
@@ -1016,7 +1016,10 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
 
         const options = {
           cacheBust: true,
-          pixelRatio: 2,
+          // Khung trình bày có canvas riêng 16:9/9:16 nên chỉ cần ảnh nguồn 1x;
+          // giữ 2x cho PNG/JPEG báo cáo thông thường nhưng tránh treo trình duyệt
+          // khi bản đồ đang hiển thị hàng nghìn lớp.
+          pixelRatio: Math.min(Math.max(requestedPixelRatio, 1), 2),
           // Khung bản đồ không cần typography của giao diện. Tắt nhúng font để
           // tránh html-to-image đọc stylesheet Google Fonts chéo miền.
           skipFonts: true,

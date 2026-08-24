@@ -8,6 +8,7 @@ import type {
   LayerStyle,
   MapLayerDefinition,
   PresentationExportPreset,
+  PresentationSequence,
   PresentationWorkspace,
   ProjectViewpoint,
 } from "@/types/webgis";
@@ -42,7 +43,7 @@ export interface HydratedWorkspace {
 }
 
 function defaultPresentation(): PresentationWorkspace {
-  return { viewpoints: [], exportPreset: "executive" };
+  return { viewpoints: [], sequences: [], exportPreset: "executive" };
 }
 
 function isPresentationPreset(value: unknown): value is PresentationExportPreset {
@@ -66,6 +67,18 @@ function isViewpoint(value: unknown): value is ProjectViewpoint {
   );
 }
 
+function isSequence(value: unknown): value is PresentationSequence {
+  if (!value || typeof value !== "object") return false;
+  const sequence = value as Partial<PresentationSequence>;
+  return Boolean(
+    typeof sequence.id === "string" &&
+      typeof sequence.name === "string" &&
+      typeof sequence.note === "string" &&
+      typeof sequence.createdAt === "string" &&
+      Array.isArray(sequence.viewpointIds),
+  );
+}
+
 function sanitizePresentation(value: unknown): PresentationWorkspace {
   if (!value || typeof value !== "object") return defaultPresentation();
   const candidate = value as Partial<PresentationWorkspace>;
@@ -81,8 +94,21 @@ function sanitizePresentation(value: unknown): PresentationWorkspace {
         visibleLayerIds: viewpoint.visibleLayerIds.filter((id) => typeof id === "string").slice(0, 500),
       }))
     : [];
+  const sequences = Array.isArray(candidate.sequences)
+    ? candidate.sequences
+      .filter(isSequence)
+      .slice(0, 12)
+      .map((sequence) => ({
+        ...sequence,
+        id: sequence.id.slice(0, 96),
+        name: sequence.name.trim().slice(0, 72) || "Chuỗi cảnh họp",
+        note: sequence.note.trim().slice(0, 360),
+        viewpointIds: sequence.viewpointIds.filter((id) => typeof id === "string").slice(0, 24),
+      }))
+    : [];
   return {
     viewpoints,
+    sequences,
     exportPreset: isPresentationPreset(candidate.exportPreset) ? candidate.exportPreset : "executive",
   };
 }
